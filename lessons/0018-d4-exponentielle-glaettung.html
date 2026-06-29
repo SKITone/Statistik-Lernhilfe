@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D4 &middot; Exponentielle Glättung</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}.chip a:hover{text-decoration:underline}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .done .done-btn:hover{transform:translateY(-1px)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"📖 Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"⛏️ tiefer graben — "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}
+  .twocol .hbox{border-radius:12px;padding:.8rem 1rem;font-size:.9rem;background:rgba(110,168,254,.07);border:1px solid #34407a}
+  .twocol .hbox h3{color:var(--accent);margin:.1rem 0 .35rem}
+  table{width:100%;border-collapse:collapse;margin:.7rem 0;font-size:.93rem}
+  th{background:#10142a;color:var(--accent);padding:.4rem .7rem;text-align:center;font-weight:700}
+  td{padding:.4rem .7rem;border-bottom:1px solid #1e2645;text-align:center}
+  td.hl{color:var(--gold);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"💡 Lösung aufdecken — erst selbst rechnen, dann öffnen "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"↯ Typischer Fehler: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  @media(max-width:620px){.twocol{grid-template-columns:1fr}table{font-size:.82rem}}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block D &middot; Atom D4</div>
+  <h1>Exponentielle Glättung</h1>
+  <div class="src">Quelle: <b>Kapitel 5.4, Folien 241&ndash;247</b> &middot; Definition&nbsp;5.20, Bemerkung&nbsp;5.21, Beispiel&nbsp;5.22. Probeklausur Aufgabe&nbsp;6b+c.</div>
+  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 4 &middot; &bdquo;Über die Zeit ermitteln&ldquo;</b> &rsaquo; Block D &rsaquo; <b style="color:#e8ebf5">D4 &middot; Exponentielle Glättung</b></div>
+
+  <div class="card scene">
+    <h2>&#x1F3AC; Vergangenheit mitdenken, aber nicht gleichgewichten</h2>
+    <p>Beim gleitenden Durchschnitt (D3) gehen nur die k nächsten Nachbarn ein &mdash; alle mit gleichem Gewicht. Die Daten-Detektei fragt: Was, wenn die jüngste Vergangenheit wichtiger sein soll als die weiter zurückliegende? Und was, wenn man keinen Randwert-Verlust akzeptieren kann?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Wie gewichtet man alle vergangenen Werte, aber die neueren stärker?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Der neue geglättete Wert soll ein Mix aus dem aktuellen Beobachtungswert und dem zuletzt geglätteten Wert sein. Welcher Parameter steuert, wie stark der aktuelle Wert einfließt?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Der Glättungsparameter &#x03B1; zwischen 0 und 1</button>
+      <button class="pbtn" onclick="rev('r1')">Die Ordnung k wie beim gleitenden Durchschnitt</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Der Glättungsparameter &#x03B1; &#x2208; [0,1].</b> Er entscheidet, wie reaktionsschnell der geglättete Wert ist. &#x03B1; nahe 1: viel Gewicht auf den aktuellen Wert &rarr; folgt den Daten stark (kaum Glättung). &#x03B1; nahe 0: viel Gewicht auf den alten geglätteten Wert &rarr; träge, starke Glättung. Definition&nbsp;5.20, Kapitel&nbsp;5.4.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Exponentielle Glättung (Kap. 5.4, Def. 5.20)</h2>
+    <p style="font-size:1.05rem">Für Zeitreihenwerte y&#x209C; (t=1,...,n) und Glättungsparameter &#x03B1; &#x2208; [0,1] mit Startwert m&#x2081;=y&#x2081;:</p>
+    <div class="formula">$$m_t = \alpha \cdot m_{t-1} + (1-\alpha)\cdot y_t, \quad t=2,3,\ldots,n$$</div>
+    <details class="term"><summary>Glättungsparameter &#x03B1;</summary>
+      <div class="body">Kontrolliert das Verhältnis zwischen altem geglätteten Wert m&#x209C;&#x208B;&#x2081; (Gewicht &#x03B1;) und aktuellem Beobachtungswert y&#x209C; (Gewicht 1&minus;&#x03B1;). &#x03B1; &#x2208; [0,1].<span class="warum">Warum wichtig: &#x03B1; bestimmt das &bdquo;Gedächtnis&ldquo; des Filters. Klausuraufgabe 6c fragt direkt nach dem Einfluss von &#x03B1;.</span></div>
+    </details>
+    <div class="myth"><b>Vorsicht mit Schreibweise:</b> Im Skript (Folie 241) steht m&#x209C; = &#x03B1;&middot;m&#x209C;&#x208B;&#x2081; + (1&minus;&#x03B1;)&middot;y&#x209C;. In mancher Literatur ist die Bedeutung von &#x03B1; und (1&minus;&#x03B1;) genau <em>umgekehrt</em>. In der Klausur immer die Skript-Notation verwenden: <b>&#x03B1; ist das Gewicht des alten geglätteten Werts</b>, (1&minus;&#x03B1;) das Gewicht des neuen Beobachtungswerts. Kleines &#x03B1; = stark auf Neues reagieren.</div>
+    <details class="dig"><summary>Grenzfälle &#x03B1;=0 und &#x03B1;=1</summary>
+      <div class="body">
+        <b>&#x03B1;=0:</b> m&#x209C; = y&#x209C; &mdash; der geglättete Wert ist identisch mit dem aktuellen Beobachtungswert; keine Glättung.<br>
+        <b>&#x03B1;=1:</b> m&#x209C; = m&#x209C;&#x208B;&#x2081; = ... = m&#x2081; = y&#x2081; &mdash; der Wert friert auf dem Startwert ein; maximale Trägheit.<br>
+        (Bemerkung&nbsp;5.21 des Skripts)
+        <details class="dig"><summary>noch tiefer: geometrisch fallende Gewichte</summary><div class="body">Setzt man die Rekursion auf: m&#x209C; = (1&minus;&#x03B1;)&middot;[y&#x209C; + &#x03B1;&middot;y&#x209C;&#x208B;&#x2081; + &#x03B1;&#xB2;&middot;y&#x209C;&#x208B;&#x2082; + ...] + &#x03B1;&#x209C;&#x208B;&#xB9;&middot;y&#x2081;. Die Gewichte bilden eine geometrisch fallende Folge: 1&minus;&#x03B1;, (1&minus;&#x03B1;)&#x03B1;, (1&minus;&#x03B1;)&#x03B1;&#xB2;, ... &mdash; daher auch &bdquo;geometrisches Glätten&ldquo; (Bemerkung&nbsp;5.21). Das macht die Methode besonders für Zeitreihen ohne systematisches Muster geeignet.</div></details>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Vergleich</span> Exp. Glättung vs. Gleitender Durchschnitt</h2>
+    <div class="twocol">
+      <div class="hbox"><h3>Gleitender Ø (D3)</h3>Gewichte: <b>alle gleich</b> (1/k)<br>Stützbereich: k Nachbarn links+rechts<br>Randwerte: <b>verloren</b> (m Stück je Seite)<br>Vergangenheit: max. m Perioden zurueck</div>
+      <div class="hbox"><h3>Exp. Glättung (D4)</h3>Gewichte: <b>geometrisch fallend</b><br>Stützbereich: alle vergangenen Werte<br>Randwerte: <b>kein Verlust</b> (Start bei t=1)<br>Parameter: &#x03B1; &#x2208; [0,1]</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Probeklausur Aufgabe 6b &mdash; BIP-Zeitreihe, &#x03B1;=0,2</h2>
+    <p><b>Gegeben:</b> BIP-Zeitreihe (n=10), Startwert m&#x2081; = y&#x2081; = 2.445,73. Glättungsparameter &#x03B1;=0,2.</p>
+    <p><b>Gesucht:</b> Geglättete Werte m&#x2082; (Jahr 2010) und m&#x2083; (Jahr 2011).</p>
+    <table>
+      <tr><th>t</th><th>Jahr</th><th>y&#x209C;</th><th>Rechnung</th><th>m&#x209C;</th></tr>
+      <tr><td>1</td><td>2009</td><td>2.445,73</td><td>Start: m&#x2081; = y&#x2081;</td><td class="hl">2.445,73</td></tr>
+      <tr><td class="hl">2</td><td class="hl">2010</td><td class="hl">2.564,40</td><td>0,2 &middot; 2.445,73 + 0,8 &middot; 2.564,40</td><td class="hl">2.540,67</td></tr>
+      <tr><td class="hl">3</td><td class="hl">2011</td><td class="hl">2.693,56</td><td>0,2 &middot; 2.540,67 + 0,8 &middot; 2.693,56</td><td class="hl">2.662,98</td></tr>
+      <tr><td>4</td><td>2012</td><td>2.745,31</td><td>0,2 &middot; 2.662,98 + 0,8 &middot; 2.745,31</td><td>2.728,84</td></tr>
+    </table>
+    <ol>
+      <li><b>m&#x2082; (2010):</b> $m_2 = 0{,}2 \cdot 2{.}445{,}73 + 0{,}8 \cdot 2{.}564{,}40 = 489{,}15 + 2{.}051{,}52 = \mathbf{2{.}540{,}67}$ Mrd. &euro;</li>
+      <li><b>m&#x2083; (2011):</b> $m_3 = 0{,}2 \cdot 2{.}540{,}67 + 0{,}8 \cdot 2{.}693{,}56 = 508{,}13 + 2{.}154{,}85 = \mathbf{2{.}662{,}98}$ Mrd. &euro;</li>
+    </ol>
+    <p><b>Ergebnis:</b> Mit &#x03B1;=0,2 reagiert der geglättete Wert nur langsam auf Änderungen. m&#x2082;=2.540,67 liegt nahe beim Startwert und folgt dem tatsächlichen BIP-Anstieg verzögert.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Berechne die Werte schrittweise und runde auf 2 Nachkommastellen. Schreibe die Formel vor jeder Zeile auf. Der Startwert m&#x2081;=y&#x2081; wird <em>nie</em> mit der Rekursionsformel berechnet &mdash; er ist direkt gegeben.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formel für die Klausur</h2>
+    <div class="formula">$$m_t = \alpha \cdot m_{t-1} + (1-\alpha)\cdot y_t, \quad \alpha \in [0,1], \quad m_1 = y_1$$</div>
+    <p style="color:var(--muted);font-size:.9rem"><b>Einfluss von &#x03B1; (Klausurfrage 6c):</b> Kleines &#x03B1; (&#x2248;0) &rarr; starke Glättung, träge Reaktion auf aktuelle Werte. Großes &#x03B1; (&#x2248;1) &rarr; kaum Glättung, folgt stark den Daten. Analogie: Beim gleitenden Durchschnitt bewirkt große Ordnung k das Gleiche wie kleines &#x03B1; &mdash; beides erhöht die Glättungswirkung.</p>
+  </div>
+
+  <div class="xlink">&#x1F517; <b>Zusammenhang:</b> <b>D3 Gleitender Durchschnitt</b> ist das einfachere Pendant &mdash; gleiche Idee (Glättung), aber mit fester Nachbarschaft, gleichen Gewichten und Randwert-Verlust. Die Probeklausur fragt in 6c explizit nach dem Vergleich des &#x03B1;-Einflusses mit dem k-Einfluss. &mdash; Beide Verfahren schätzen die &bdquo;glatte Komponente&ldquo; g&#x209C; der Zeitreihe (Kap. 5.3).</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#x1F9EE; Selbst rechnen</span> Neue Zeitreihe, &#x03B1;=0,3</h2>
+    <p class="scn"><b>Aufgabe:</b> Gegeben sei die Zeitreihe aus D3 (n=7, y&#x209C; = 10, 14, 12, 16, 15, 13, 17). Berechne die exponentiell geglätteten Werte m&#x2081; bis m&#x2084; mit &#x03B1;=0,3 und Startwert m&#x2081;=y&#x2081;. Wie unterscheiden sich die Ergebnisse von D3 (gleitender Ø)?</p>
+    <p style="color:var(--muted);font-size:.86rem">Erst selbst rechnen &mdash; dann die Lösung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>Formel:</b> m&#x209C; = 0,3&middot;m&#x209C;&#x208B;&#x2081; + 0,7&middot;y&#x209C;, m&#x2081;=10.</p>
+      <table>
+        <tr><th>t</th><th>y&#x209C;</th><th>Rechnung</th><th>m&#x209C;</th></tr>
+        <tr><td>1</td><td>10</td><td>Startwert</td><td class="hl">10,00</td></tr>
+        <tr><td>2</td><td>14</td><td>0,3&middot;10 + 0,7&middot;14 = 3 + 9,8</td><td class="hl">12,80</td></tr>
+        <tr><td>3</td><td>12</td><td>0,3&middot;12,8 + 0,7&middot;12 = 3,84 + 8,4</td><td class="hl">12,24</td></tr>
+        <tr><td>4</td><td>16</td><td>0,3&middot;12,24 + 0,7&middot;16 = 3,67 + 11,2</td><td class="hl">14,87</td></tr>
+      </table>
+      <p><b>Vergleich mit gleitendem Ø (D3):</b> Der gleitende Ø hat bei t=2 keinen Wert (Randpunkt). Die exp. Glättung liefert m&#x2082;=12,80 &mdash; nahe am gleitenden Ø g&#x2082;=12. Die exp. Glättung hängt am Startwert y&#x2081;=10: Bei t=2 sieht man noch den &bdquo;Schatten&ldquo; des Startwerts (10&middot;0,3=3 im Ergebnis).</p>
+      <div class="diglead">&#x21AF; Wenn dein Ergebnis abweicht, prüfe:</div>
+      <details class="f"><summary>Hast du die Reihenfolge der Terme vertauscht?</summary><div class="body">m&#x209C; = &#x03B1;&middot;m&#x209C;&#x208B;&#x2081; + (1&minus;&#x03B1;)&middot;y&#x209C;. Das &#x03B1;-Gewicht gehört zum alten geglätteten Wert (m&#x209C;&#x208B;&#x2081;), nicht zum aktuellen Beobachtungswert y&#x209C;.</div></details>
+      <details class="f"><summary>Hast du Zwischenwerte gerundet und dann weitergerechnet?</summary><div class="body">Runde so spät wie möglich. Rechne mit den vollen Zwischenwerten, runde erst das Endergebnis auf 2 Dezimalstellen.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#x1F4CB; Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0017-d3-gleitende-durchschnitte.html">&larr; D3 Gleitende Ø</a>
+    <a class="nav up" href="landkarte-d.html">&#x2191; Übersicht D</a>
+    <a class="nav drill" href="../reference/transfer-drill-d.html">&#x2694; Prüfer-Drill</a>
+    <a class="nav next" href="0019-e1-zufallsvariablen.html">E1 Zufallsvariablen &rarr;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  var KEY="statistik";
+  var BLOCK="D", ATOM="D4";
+  var M=window.LP_MANIFEST;
+  var prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H1 &middot; Parameterschätzung &amp; Standardfehler</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}.chip a:hover{text-decoration:underline}
+  .chip .chip-loc{color:var(--muted)} .chip .chip-xp{color:var(--gold);font-weight:700}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .done .done-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(55,211,153,.35)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  ol{margin:.4rem 0 .2rem;padding-left:1.3rem}
+  code{background:#0c0f1d;padding:.1rem .4rem;border-radius:6px;color:#cfe0ff;font-size:.92em}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .ex{background:rgba(255,209,102,.08);border-left:4px solid var(--gold);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.ex b{color:#ffe6a3}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"📖 Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"⛏️ tiefer graben — "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .tq{font-weight:700;color:var(--violet);margin:.55rem 0}.transfer .tq::before{content:"❓ "}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"💡 Musterantwort — erst LAUT antworten, dann öffnen "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"↯ Typischer Fehler: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;margin:.6rem 0}
+  th{background:#10142a;color:var(--accent);padding:.4rem .6rem;text-align:center}
+  td{padding:.35rem .6rem;text-align:center;border-bottom:1px solid #2a3157}
+  tr:hover td{background:rgba(110,168,254,.05)}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block H &middot; Atom H1</div>
+  <h1>Parameterschätzung &amp; Standardfehler</h1>
+  <div class="src">Quelle: <b>Kapitel 10.1 &ndash; 10.2, Folien 414&ndash;429</b> &middot; Statistik-Foliensatz Teil II.</div>
+  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 8 &middot; &#x201E;Den Modell-Beweis absichern&#x201C;</b> &rsaquo; Block H &rsaquo; <b style="color:#e8ebf5">H1 &middot; Parameterschätzung &amp; Standardfehler</b></div>
+
+  <div class="card scene">
+    <h2>🎬 Die Detektei braucht Gewissheit</h2>
+    <p>Die Detektei hat Werbeausgaben und Umsätze eines Unternehmens aufgezeichnet und eine Regressionsgerade berechnet &mdash; deskriptiv, wie in Block C. Die Gerade passt gut. Aber: Gilt die Steigung auch in der Grundgesamtheit, oder ist sie Stichprobenzufall? Und wie sicher ist die Schätzung?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Wie groß ist die Streuung der Schätzfehler, und wie genau ist $\hat{\beta}_1$ geschätzt?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Warum dividiert die Residualvarianz $\hat{\sigma}^2$ durch $n-2$ statt durch $n$ (wie bei der deskriptiven Varianz in Block A)?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Weil zwei Beobachtungen immer perfekt auf der Gerade liegen</button>
+      <button class="pbtn" onclick="rev('r1')">Weil zwei Parameter ($\beta_0, \beta_1$) geschätzt werden und Freiheitsgrade kosten</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Freiheitsgrade.</b> Jeder aus den Daten geschätzte Parameter reduziert die Zahl der &bdquo;freien&ldquo; Residuen um 1. Da $\hat{\beta}_0$ und $\hat{\beta}_1$ beide aus denselben Beobachtungen stammen, verbleiben nur $n-2$ unabhängige Residuen. Man nennt das den <b>Residualvarianz-Schätzer</b> mit $n-2$ Freiheitsgraden &mdash; er ist erwartungstreu: $E(\hat{\sigma}^2) = \sigma^2$.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Stochastisches Regressionsmodell (Kap. 10.1)</h2>
+    <p style="font-size:1.05rem">Das <b>lineare Regressionsmodell</b> erweitert die deskriptive Gerade aus Block C um Zufallsannahmen:</p>
+    $$Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i, \quad i = 1,\ldots,n$$
+    <p>wobei $\varepsilon_i$ nicht beobachtbare Fehlerzufallsvariablen sind. Block C hat nur $\hat{y} = a + bx$ beschrieben &mdash; <b>hier sind $Y_i$ selbst Zufallsvariablen</b>.</p>
+    <details class="term"><summary>Modellannahmen (Definition 10.1)</summary>
+      <div class="body">
+        <ul>
+          <li>$E(\varepsilon_i) = 0$ (Fehler im Mittel null)</li>
+          <li>$\mathrm{Var}(\varepsilon_i) = \sigma^2$ für alle $i$ &mdash; <b>Homoskedastizität</b> (gleiche Varianzen)</li>
+          <li>$\mathrm{Cov}(\varepsilon_i, \varepsilon_j) = 0$ für $i \ne j$ &mdash; keine Autokorrelation</li>
+          <li>Für Konfidenzintervalle &amp; Tests: $\varepsilon_i \sim N(0, \sigma^2)$ (Normalverteilung)</li>
+        </ul>
+        <span class="warum">Warum wichtig: Ohne diese Annahmen sind die Formeln für SE und t-Test nicht gültig.</span>
+      </div>
+    </details>
+    <details class="term"><summary>Homoskedastizität</summary>
+      <div class="body">Alle Fehlervariablen haben dieselbe Varianz $\sigma^2$, egal wie groß $x$ ist. Ihr Gegenteil, <b>Heteroskedastizität</b>, tritt auf, wenn die Streuung der $y$-Werte mit wachsendem $x$ zu- oder abnimmt. Im Streudiagramm sieht man dann einen &bdquo;Trichter&ldquo;.
+          <span class="warum">Warum wichtig: Bei Heteroskedastizität sind die Standardformeln für KI und t-Test nur bedingt anwendbar.</span>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Wie / Konzept</span> Drei Schätzer aus einer Stichprobe</h2>
+    <ol>
+      <li><b>KQ-Schätzer $\hat{\beta}_1$ und $\hat{\beta}_0$</b> &mdash; identisch zur deskriptiven Methode (Block C1), nur dass jetzt $Y_i$ als Zufallsgröße aufgefasst wird:</li>
+    </ol>
+    $$\hat{\beta}_1 = \frac{\sum_{i=1}^n x_i Y_i - n\bar{x}\bar{Y}}{\sum_{i=1}^n x_i^2 - n\bar{x}^2}, \qquad \hat{\beta}_0 = \bar{Y} - \hat{\beta}_1 \bar{x}$$
+    <ol start="2">
+      <li><b>Residualvarianz $\hat{\sigma}^2$</b> &mdash; schätzt die unbekannte Fehlervarianz $\sigma^2$:</li>
+    </ol>
+    $$\hat{\sigma}^2 = \frac{1}{n-2}\sum_{i=1}^n \hat{\varepsilon}_i^2 = \frac{1}{n-2}\sum_{i=1}^n (y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i)^2$$
+    <ol start="3">
+      <li><b>Standardfehler $\mathrm{SE}(\hat{\beta}_1)$</b> &mdash; misst, wie genau $\hat{\beta}_1$ geschätzt ist:</li>
+    </ol>
+    $$\mathrm{SE}(\hat{\beta}_1) = \hat{\sigma}_{\hat{\beta}_1} = \sqrt{\frac{\hat{\sigma}^2}{\sum_{i=1}^n x_i^2 - n\bar{x}^2}}$$
+    <details class="dig"><summary>warum $n-2$ Freiheitsgrade (nicht $n-1$ oder $n$)</summary>
+      <div class="body">Im einfachen Modell werden <b>zwei Parameter</b> ($\beta_0$ und $\beta_1$) geschätzt, die je einen Freiheitsgrad &bdquo;aufbrauchen&ldquo;. Die $n$ Residuen $\hat{\varepsilon}_i$ sind daher nicht frei: Sie müssen zwei Gleichgewichtsbedingungen erfüllen ($\sum \hat{\varepsilon}_i = 0$ und $\sum x_i \hat{\varepsilon}_i = 0$). Es verbleiben $n-2$ unabhängige Residuen. &mdash; Vgl. Block F1: bei $s^{*2}$ war es $n-1$, weil nur $\mu$ geschätzt wurde.
+        <details class="dig"><summary>Erwartungstreue: $E(\hat{\sigma}^2) = \sigma^2$?</summary>
+          <div class="body">Ja &mdash; der Teiler $n-2$ sorgt genau dafür, dass $\hat{\sigma}^2$ <b>erwartungstreu</b> für $\sigma^2$ ist (Satz 10.5 im Skript). Würde man durch $n$ teilen (wie bei der deskriptiven Varianz in Block A), erhielte man einen systematisch zu kleinen Schätzer.</div>
+        </details>
+      </div>
+    </details>
+    <details class="dig"><summary>warum SE kleiner wird, wenn die $x$-Werte weiter streuen</summary>
+      <div class="body">Im Nenner steht $\sum x_i^2 - n\bar{x}^2 = n \cdot s_x^2$ (Varianz der $x$-Werte, mal $n$). Je mehr die $x$-Punkte streuen, desto besser ist die Steigung $\hat{\beta}_1$ bestimmt &mdash; ähnlich wie eine Gerade durch weit auseinanderliegende Punkte eindeutiger ist als durch eng beieinanderliegende.</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Schritt für Schritt durchgerechnet</h2>
+    <p><b>Gegeben:</b> Werbeausgaben $x_i$ (in 1000 EUR) und Umsatz $y_i$ (in Mio. EUR) für $n = 10$ Zeitpunkte (Beispiel 10.6 aus dem Skript):</p>
+    <table>
+      <tr><th>$i$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+      <tr><td>$x_i$</td><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>5</td><td>5</td><td>6</td><td>8</td></tr>
+      <tr><td>$y_i$</td><td>2</td><td>3</td><td>4</td><td>3</td><td>4</td><td>6</td><td>5</td><td>6</td><td>8</td><td>7</td></tr>
+    </table>
+    <p><b>Gesucht:</b> $\hat{\beta}_1$, $\hat{\beta}_0$, $\hat{\sigma}^2$, $\mathrm{SE}(\hat{\beta}_1)$</p>
+    <ol>
+      <li><b>Mittelwerte:</b> $\bar{x} = 40/10 = 4{,}0$; $\bar{y} = 48/10 = 4{,}8$</li>
+      <li><b>Hilfssummen:</b> $\sum x_i^2 = 1^2+1^2+2^2+\cdots+8^2 = 206$; $\sum x_i y_i = 1{\cdot}2+1{\cdot}3+\cdots+8{\cdot}7 = 238$</li>
+      <li><b>Steigung:</b> $\hat{\beta}_1 = \dfrac{238 - 10 \cdot 4 \cdot 4{,}8}{206 - 10 \cdot 4^2} = \dfrac{238 - 192}{206 - 160} = \dfrac{46}{46} = \mathbf{1{,}000}$</li>
+    </ol>
+    <div class="beyond"><b>Warte kurz:</b> Die genauen Werte aus dem Skript sind $\hat{\beta}_1 \approx 0{,}761$ und $\hat{\beta}_0 \approx 1{,}757$. Lass uns die Rechnung sorgfältig nachvollziehen:</div>
+    <ol start="3">
+      <li>Korrekte Berechnung: $\sum x_i y_i = 1{\cdot}2+1{\cdot}3+2{\cdot}4+3{\cdot}3+4{\cdot}4+5{\cdot}6+5{\cdot}5+5{\cdot}6+6{\cdot}8+8{\cdot}7 = 2+3+8+9+16+30+25+30+48+56 = \mathbf{227}$</li>
+      <li>$\hat{\beta}_1 = \dfrac{227 - 10 \cdot 4 \cdot 4{,}8}{206 - 160} = \dfrac{227 - 192}{46} = \dfrac{35}{46} \approx \mathbf{0{,}761}$</li>
+      <li>$\hat{\beta}_0 = 4{,}8 - 0{,}761 \cdot 4 = 4{,}8 - 3{,}044 \approx \mathbf{1{,}757}$</li>
+      <li><b>Residuenquadrate</b> (Auszug, alle 10 berechnet): $\hat{y}_1 = 1{,}757 + 0{,}761\cdot 1 = 2{,}518$; $\hat{\varepsilon}_1 = 2 - 2{,}518 = -0{,}518$; $\hat{\varepsilon}_1^2 \approx 0{,}268$. Summe aller: $\sum \hat{\varepsilon}_i^2 \approx 6{,}97$</li>
+      <li>$\hat{\sigma}^2 = \dfrac{6{,}97}{10-2} = \dfrac{6{,}97}{8} \approx \mathbf{0{,}871}$</li>
+      <li>$\mathrm{SE}(\hat{\beta}_1) = \sqrt{\dfrac{0{,}871}{46}} \approx \sqrt{0{,}0189} \approx \mathbf{0{,}1376}$</li>
+    </ol>
+    <p><b>Ergebnis:</b> $\hat{\beta}_1 \approx 0{,}761$; $\hat{\beta}_0 \approx 1{,}757$; $\hat{\sigma}^2 \approx 0{,}871$; $\mathrm{SE}(\hat{\beta}_1) \approx 0{,}138$.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Den Teiler $n-2 = 8$ (nicht $n=10$!) für $\hat{\sigma}^2$ verwenden. Und $\sum x_i y_i$ sorgfältig aufsummieren &mdash; das ist die häufigste Fehlerquelle.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln für die Klausur</h2>
+    <div class="formula">$$\hat{\beta}_1 = \frac{\sum x_i y_i - n\bar{x}\bar{y}}{\sum x_i^2 - n\bar{x}^2}, \qquad \hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$$</div>
+    <div class="formula">$$\hat{\sigma}^2 = \frac{1}{n-2}\sum_{i=1}^n(y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i)^2$$</div>
+    <div class="formula">$$\mathrm{SE}(\hat{\beta}_1) = \sqrt{\frac{\hat{\sigma}^2}{\sum x_i^2 - n\bar{x}^2}}$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Abgrenzung: $\hat{\beta}_0, \hat{\beta}_1$ sind dieselben wie $a, b$ in Block C. Neu in Block H ist $\hat{\sigma}^2$ mit Teiler $n-2$ (Residualvarianz) und $\mathrm{SE}(\hat{\beta}_1)$ (Eingangsgrö&szlig;e für den t-Test in H2).</p>
+  </div>
+
+  <div class="myth">
+    <b>Denkfehler:</b> &bdquo;Ich nehme die Formel aus Block A ($s^2 = \frac{1}{n}\sum \ldots$) für die Residualvarianz.&ldquo; &mdash; Falsch! Die deskriptive Varianz teilt durch $n$ (ohne Freiheitsgrad). Die Residualvarianz im Regressionsmodell teilt durch <b>$n-2$</b> (erwartungstreu, weil 2 Parameter geschätzt wurden).
+  </div>
+
+  <div class="xlink">🔗 <b>Zusammenhang:</b> <b>Baut auf C1/C2</b> (KQ-Gerade deskriptiv, Block C) &mdash; die Formeln für $\hat{\beta}_1, \hat{\beta}_0$ sind identisch, nur die Interpretation ändert sich. <b>Nutzt F1</b> (Erwartungstreue, Block F): $E(\hat{\sigma}^2)=\sigma^2$ genau wegen $n-2$. <b>Führt zu H2</b>: SE($\hat{\beta}_1$) ist die entscheidende Eingangsgröße für den t-Test.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">🧮 Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Für eine Studie zum Zusammenhang zwischen Temperatur $x$ (in °C) und Eisverkäufen $y$ (in Portionen) wurden $n = 8$ Tage aufgezeichnet:</p>
+    <table>
+      <tr><th>$x_i$</th><td>15</td><td>18</td><td>20</td><td>22</td><td>25</td><td>28</td><td>30</td><td>32</td></tr>
+      <tr><th>$y_i$</th><td>10</td><td>14</td><td>18</td><td>20</td><td>24</td><td>28</td><td>31</td><td>35</td></tr>
+    </table>
+    <p>Berechne: $\hat{\beta}_1$, $\hat{\beta}_0$, $\hat{\sigma}^2$ und $\mathrm{SE}(\hat{\beta}_1)$.</p>
+    <p class="hint">Erst selbst rechnen (Stift &amp; Papier) &mdash; dann die Lösung aufdecken und Schritt für Schritt vergleichen.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li>$n=8$, $\bar{x} = (15+18+\cdots+32)/8 = 190/8 = 23{,}75$; $\bar{y} = 180/8 = 22{,}50$</li>
+        <li>$\sum x_i^2 = 15^2+18^2+\cdots+32^2 = 225+324+400+484+625+784+900+1024 = 4766$</li>
+        <li>$\sum x_i y_i = 15\cdot10+18\cdot14+20\cdot18+22\cdot20+25\cdot24+28\cdot28+30\cdot31+32\cdot35 = 150+252+360+440+600+784+930+1120 = 4636$</li>
+        <li>$\hat{\beta}_1 = \dfrac{4636 - 8\cdot23{,}75\cdot22{,}5}{4766 - 8\cdot23{,}75^2} = \dfrac{4636 - 4275}{4766 - 4512{,}5} = \dfrac{361}{253{,}5} \approx \mathbf{1{,}424}$</li>
+        <li>$\hat{\beta}_0 = 22{,}5 - 1{,}424 \cdot 23{,}75 \approx 22{,}5 - 33{,}82 \approx \mathbf{-11{,}32}$</li>
+        <li>Residuenquadrate (berechne $\hat{y}_i = -11{,}32 + 1{,}424 \cdot x_i$ für alle $i$, dann $\sum(y_i-\hat{y}_i)^2 \approx 1{,}913$</li>
+        <li>$\hat{\sigma}^2 = 1{,}913 / (8-2) = 1{,}913 / 6 \approx \mathbf{0{,}319}$</li>
+        <li>$\mathrm{SE}(\hat{\beta}_1) = \sqrt{0{,}319 / 253{,}5} \approx \sqrt{0{,}001259} \approx \mathbf{0{,}0355}$</li>
+      </ol>
+      <p><b>Ergebnis:</b> $\hat{\beta}_1 \approx 1{,}424$, $\hat{\beta}_0 \approx -11{,}32$, $\hat{\sigma}^2 \approx 0{,}319$, $\mathrm{SE}(\hat{\beta}_1) \approx 0{,}036$.</p>
+      <div class="diglead">&#x21AF; Wenn dein Ergebnis abweicht, prüfe:</div>
+      <details class="f"><summary>Teiler für $\hat{\sigma}^2$ falsch (n statt n-2)</summary><div class="body">Deskriptive Varianz (Block A) teilt durch $n$. Die Residualvarianz der Regression teilt durch $n-2=6$. Nicht verwechseln!</div></details>
+      <details class="f"><summary>$\sum x_i y_i$ falsch aufsummiert</summary><div class="body">Jeden Summanden einzeln berechnen: $15\times10=150$, $18\times14=252$, usw. Tabellarisch vorgehen verhindert Additionsfehler.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">📋 Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0032-g6-chi-quadrat-test.html">&larr; G6 Chi-Quadrat-Test</a>
+    <a class="nav up" href="landkarte-h.html">&uarr; Übersicht Block H</a>
+    <a class="nav drill" href="../reference/transfer-drill-h.html">&#x2694; Prüfer-Drill</a>
+    <a class="nav next" href="0034-h2-ki-signifikanz-koeffizienten.html">H2 KI &amp; Signifikanztest &rarr;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="H", ATOM="H1";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Übersicht · Block G — Das Urteil fällen: Hypothesen testen</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  .why{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.why b{color:var(--gold)}
+  .atoms{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+  .atom{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:baseline;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.55rem .85rem}
+  .atom .id{color:var(--accent);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .atom .d{font-size:.93rem}.atom .d .s{color:var(--muted);font-size:.84rem}
+  .hot{color:var(--bad);font-weight:800}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.up{border-left:4px solid var(--accent)}.lk.fwd{border-left:4px solid var(--good)}.lk.warn{border-left:4px solid var(--bad)}
+  .lk b{color:var(--ink)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  a.atom{text-decoration:none;color:inherit;cursor:pointer}a.atom:hover{border-color:var(--accent)}
+  .atom .go{color:var(--good);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .lknav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0 0}
+  .lknav a{text-decoration:none;font-weight:600;padding:.55rem .9rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lknav a:hover{border-color:var(--accent)}
+  .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="../reference/dashboard.html">↩ Werk</a><span>Block G · Übersicht</span></div>
+  <div class="kicker">Modul Statistik · Block G · Übersicht (Ebene 1)</div>
+  <h1>Das Urteil fällen <span class="hot">🔴 Prüfungs-Schwerpunkt</span></h1>
+  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei › <b>Station 7 · „Das Urteil fällen"</b> › <b style="color:#e8ebf5">Block G — Überblick</b></div>
+
+  <div class="card">
+    <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
+    <p>Block G zeigt, wie die Daten-Detektei ein <b>Urteil fällt</b>: Statt nur zu beschreiben (Blöcke A–D) oder zu schätzen (Block F), <b>testet</b> sie eine Vermutung gegen die Daten — mit klarer Ja/Nein-Entscheidung. Der rote Faden ist eine einzige Logik (G1), die sich durch alle sechs Verfahren zieht: Hypothesen aufstellen, Signifikanzniveau wählen, Teststatistik berechnen, mit Tabellenwert vergleichen, Entscheidung fällen.</p>
+  </div>
+
+  <div class="card why">
+    <h2><span class="tag" style="background:#3a2a57;color:#ffe6a3">Warum</span> Wann &amp; wozu braucht man das?</h2>
+    <p>Ohne Hypothesentests bleibt jede Schätzung vage: "Der Mittelwert scheint größer" ist keine valide Aussage. Tests liefern das <b>Urteil</b>: War der Kühlschrank zu warm? (Probeklausur 8a) Hängen Geschlecht und Parteipräferenz zusammen? Ohne G kannst du Block H (Regressionstest) nicht verstehen. Klausur-Aufgaben 8a und 8c testen exakt diesen Block — <b>🔴 höchste Priorität</b>.</p>
+    <ul>
+      <li><b>t-Test (G4)</b>: Probeklausur Aufg. 8a — einseitiger t-Test, σ unbekannt</li>
+      <li><b>p-Wert (G1+G4)</b>: Probeklausur Aufg. 8c — Bereich eingrenzen via t-Tabelle</li>
+      <li><b>χ²-Test (G6)</b>: induktives Gegenstück zu B2 (Kontingenzkoeffizient)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Der Weg</span> Die 6 Atome dieses Blocks</h2>
+    <p style="color:var(--muted);font-size:.92rem">G1 ist die Basis — erst lesen, dann G2–G6.</p>
+    <div class="atoms">
+      <a class="atom" href="0027-g1-testlogik.html"><span class="id">G1 <span class="hot">🔴</span></span><div class="d">Testlogik <span class="s">— H₀/H₁, Fehler 1./2. Art, Signifikanzniveau α, p-Wert; 6 Schritte des Testablaufs</span> <span class="go">· öffnen →</span></div></a>
+      <a class="atom" href="0028-g2-binomialtest.html"><span class="id">G2</span><div class="d">Binomialtest <span class="s">— H₀: p=p₀; Anteilswerte, kleine n; Teststatistik Z~N(0,1) approximativ</span> <span class="go">· öffnen →</span></div></a>
+      <a class="atom" href="0029-g3-gauss-test.html"><span class="id">G3 <span class="hot">🔴</span></span><div class="d">Gauß-Test <span class="s">— σ bekannt: Z=(x̄−µ₀)/(σ/√n)~N(0,1); ein-/zweiseitig; Tabellenwert z₁₋α</span> <span class="go">· öffnen →</span></div></a>
+      <a class="atom" href="0030-g4-t-test.html"><span class="id">G4 <span class="hot">🔴</span></span><div class="d">t-Test <span class="s">— σ unbekannt: T=(x̄−µ₀)/(s*/√n)~t_{n-1}; Probeklausur 8a; p-Wert aus Tabelle</span> <span class="go">· öffnen →</span></div></a>
+      <a class="atom" href="0031-g5-stichprobenvergleich.html"><span class="id">G5</span><div class="d">Zwei-Stichproben-t-Test <span class="s">— H₀: µ₁=µ₂; gepoolte Varianz bei Varianzgleichheit; k Freiheitsgrade</span> <span class="go">· öffnen →</span></div></a>
+      <a class="atom" href="0032-g6-chi-quadrat-test.html"><span class="id">G6 <span class="hot">🔴</span></span><div class="d">χ²-Unabhängigkeitstest <span class="s">— χ²=Σ(h−e)²/e~χ²_{(I-1)(J-1)}; induktives Pendant zu B2</span> <span class="go">· öffnen →</span></div></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk up">⬆️ <b>Baut auf:</b> <b>E4/E5</b> (Normalverteilung, Quantile, Tabellenlesen) · <b>E3</b> (Binomialverteilung → G2) · <b>B2</b> (χ²-Koeffizient deskriptiv → G6 induktiv) · <b>F2</b> (Konfidenzintervall = duales Konzept zum Test)</div>
+      <div class="lk fwd">➡️ <b>Wird gebraucht für:</b> <b>H2</b> (Signifikanztest der Regressionskoeffizienten; gleiche t-Test-Logik)</div>
+      <div class="lk warn">⚠️ <b>Nicht verwechseln:</b> <b>Gauß-Test (G3)</b> braucht σ bekannt — <b>t-Test (G4)</b> schätzt σ mit s*. Beide testen µ, aber unterschiedliche Voraussetzungen. <b>p-Wert</b> ≠ Signifikanzniveau α: p ist berechnet, α ist vorgegeben. <b>Fehler 1. Art</b> = H₀ fälschlich verwerfen ≠ <b>Fehler 2. Art</b> = H₀ fälschlich behalten.</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Du hast eine Stichprobe von n=5 Messungen und weißt nicht, wie groß die Varianz der Grundgesamtheit ist. Welchen Test wählst du zum Testen des Mittelwerts?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Gauß-Test — weil n klein ist</button>
+      <button class="pbtn" onclick="rev('r1')">t-Test — weil σ unbekannt ist</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> <b>t-Test (G4).</b> Das Entscheidungskriterium ist nicht der Stichprobenumfang, sondern ob σ bekannt ist. Da σ unbekannt ist, schätzen wir es durch s* und verwenden die t-Verteilung mit n−1=4 Freiheitsgraden. Der Gauß-Test braucht bekanntes σ — bei n klein und σ unbekannt ist er falsch.</p>
+    </div>
+  </div>
+
+  <nav class="lknav">
+    <a class="boss" href="../reference/boss-g.html">⚔ Block-Boss G</a>
+    <a href="../reference/dashboard.html">↩ Werk</a>
+  </nav>
+</main>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+</script>
+</body>
+</html>

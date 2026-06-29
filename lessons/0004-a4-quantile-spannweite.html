@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A4 &middot; Quantile, Spannweite, IQR</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}.src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}.here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}.chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.copyai:hover{border-color:var(--accent)}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul,ol{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}.aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}details.term>summary::before{content:"📖 Begriff: "}details.term[open]>summary{border-bottom:1px solid #2a3157}details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}details.dig>summary::before{content:"⛏️ tiefer graben — "}details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}.xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}.transfer .scn{font-size:.97rem;margin:.3rem 0}.transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}details.ans>summary::before{content:"💡 Losung aufdecken — erst selbst rechnen! "}details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}details.f>summary::before{content:"↯ Typischer Fehler: "}details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block A &middot; Atom A4</div>
+  <h1>Quantile, Spannweite &amp; Quartilsabstand</h1>
+  <div class="src">Quelle: <b>Kapitel 2.8&ndash;2.9 (Folien 99&ndash;118)</b> &middot; Deskriptive Statistik, Sommersemester 2026.</div>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station A</b> &rsaquo; Block A &rsaquo; <b style="color:#e8ebf5">A4 &middot; Quantile &amp; Spannweite</b></div>
+
+  <div class="card scene">
+    <h2>&#127909; Welcher Bereich enthalt die "mittleren 60%"?</h2>
+    <p>Probeklausur Aufg. 1a: 20 Altersangaben, sortiert. Du sollst die Spannweite und die "Spanne der mittleren 60%" berechnen. Was bedeutet das genau &mdash; und wie hangt das mit der empirischen Verteilungsfunktion zusammen?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Wie bestimme ich das p-Quantil aus einem sortierten Datensatz?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">$n=20$ Werte. Du berechnest das 0,25-Quantil: $k = 0{,}25 \cdot 20 = 5$. Ist das 25%-Quantil der 5. oder der 6. Wert im sortierten Datensatz?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Der 5. Wert (k aufrunden, und 5 ist schon ganzzahlig)</button>
+      <button class="pbtn" onclick="rev('r1')">Der 6. Wert (k aufrunden bedeutet 5 -> 6)</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> Nach Bemerkung 2.42 des Skripts: $k = p \cdot n$ berechnen und <b>immer aufrunden</b>. Wenn $k = 5{,}0$ (ganzzahlig), dann aufrunden zu... 5 (denn 5 ist bereits eine ganze Zahl). Aufrunden meint "nachste ganze Zahl mindestens so gross wie k" &mdash; also $\lceil 5{,}0 \rceil = 5$. Der 5. Wert ist das 25%-Quantil. (Wichtig: Bei $p \cdot n = 5{,}0$ genau nimmt man den 5. Wert, nicht den 6.)</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> p-Quantil, Spannweite, IQR (Kap. 2.8, Def. 2.41, 2.48)</h2>
+    <ul>
+      <li><b>p-Quantil</b> $z_p$: kleinster Wert $x$ mit $\hat{F}(x) \ge p$. Praktisch: sortieren, $k = \lceil p \cdot n \rceil$, dann $z_p = x_{[k]}$.</li>
+      <li><b>Spannweite</b> $R = x_{[n]} - x_{[1]}$ &mdash; grosster minus kleinster Wert.</li>
+      <li><b>Quartilsabstand</b> $IQR = z_{0{,}75} - z_{0{,}25}$ (oberes minus unteres Quartil).</li>
+      <li><b>Spanne der mittleren 60%</b> $= z_{0{,}8} - z_{0{,}2}$.</li>
+    </ul>
+    <details class="term"><summary>Quartil</summary>
+      <div class="body">Das 25%-Quantil $z_{0{,}25}$ heisst unteres Quartil, das 75%-Quantil $z_{0{,}75}$ oberes Quartil. Der IQR ist die Breite der "mittleren 50%".<span class="warum">Warum: Der IQR ist robust gegen Ausreiser &mdash; er misst Streuung nur im Kern der Daten, nicht uber die extremen Werte.</span></div>
+    </details>
+    <details class="dig"><summary>warum immer aufrunden</summary>
+      <div class="body">Das p-Quantil ist laut Definition 2.41 das Infimum aller $x$ mit $\hat{F}(x) \ge p$. Da $\hat{F}$ eine Treppenfunktion ist, ist das immer einer der Datenwerte. Bei $k = p \cdot n$ als ganze Zahl wurde $\hat{F}(x_{[k]}) = k/n = p$ genau erreicht, was die Bedingung $\ge p$ erfullt. Daher ist $z_p = x_{[k]}$. Bei nicht-ganzzahligem $k$: $\hat{F}(x_{[\lceil k \rceil]})$ ist das erste Mal $\ge p$.</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Probeklausur Aufg. 1a vollstandig</h2>
+    <p><b>Gegeben:</b> $n=20$ sortierte Altersangaben: 23, 24, 25, 27, 29, 32, 33, 34, 36, 36, 37, 38, 41, 42, 43, 45, 47, 49, 51, 52.</p>
+    <p><b>Spannweite:</b> $R = x_{[20]} - x_{[1]} = 52 - 23 = 29$ Jahre.</p>
+    <p><b>Spanne der mittleren 60%</b> = $z_{0{,}8} - z_{0{,}2}$:</p>
+    <ul>
+      <li>$z_{0{,}2}$: $k = \lceil 0{,}2 \cdot 20 \rceil = \lceil 4 \rceil = 4$ &rarr; $z_{0{,}2} = x_{[4]} = 27$.</li>
+      <li>$z_{0{,}8}$: $k = \lceil 0{,}8 \cdot 20 \rceil = \lceil 16 \rceil = 16$ &rarr; $z_{0{,}8} = x_{[16]} = 45$.</li>
+      <li>Spanne = $45 - 27 = 18$ Jahre.</li>
+    </ul>
+    <p><b>Quartilsabstand (IQR):</b></p>
+    <ul>
+      <li>$z_{0{,}25}$: $k = \lceil 0{,}25 \cdot 20 \rceil = \lceil 5 \rceil = 5$ &rarr; $z_{0{,}25} = x_{[5]} = 29$.</li>
+      <li>$z_{0{,}75}$: $k = \lceil 0{,}75 \cdot 20 \rceil = \lceil 15 \rceil = 15$ &rarr; $z_{0{,}75} = x_{[15]} = 43$.</li>
+      <li>$IQR = 43 - 29 = 14$ Jahre.</li>
+    </ul>
+    <p><b>Ergebnis:</b> Spannweite = 29 J., Spanne mittlere 60% = 18 J., IQR = 14 J.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Immer zuerst sortieren! Und fur $p \cdot n$ genau ganzzahlig: aufrunden bedeutet "nimm diesen Wert", nicht den nachsten.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln fur die Klausur</h2>
+    <div class="formula">$$z_p = x_{[\lceil p \cdot n \rceil]} \qquad R = x_{[n]} - x_{[1]} \qquad IQR = z_{0{,}75} - z_{0{,}25}$$</div>
+    <div class="formula">$$\text{Spanne der mittleren }60\% = z_{0{,}8} - z_{0{,}2}$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Immer erst sortieren ($x_{[1]} \le \ldots \le x_{[n]}$), dann $k = \lceil p \cdot n \rceil$ berechnen und $z_p = x_{[k]}$.</p>
+  </div>
+
+  <div class="xlink">&#128279; <b>Zusammenhang:</b> Quantile bauen auf der empirischen Verteilungsfunktion aus <a href="0001-a1-haeufigkeiten.html" style="color:var(--accent)">A1</a> auf ($z_p = $ erstes $x$ mit $\hat{F}(x) \ge p$). Der Median aus <a href="0003-a3-lagemasse.html" style="color:var(--accent)">A3</a> ist nahezu gleich dem 50%-Quantil (kleiner Unterschied: A3 teilt immer exakt in Halften). IQR und Spannweite sind Streuungsmase &mdash; Varianz und Standardabweichung folgen in <a href="0005-a5-streuungsmasse.html" style="color:var(--accent)">A5</a>.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#129518; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> $n=10$ Messwerte (Wartezeiten in Minuten), sortiert: 3, 5, 7, 9, 12, 14, 18, 22, 25, 31. Berechne: (a) Spannweite R, (b) $z_{0{,}25}$, $z_{0{,}75}$ und IQR, (c) Spanne der mittleren 60%.</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>(a) Spannweite:</b> $R = 31 - 3 = 28$ Minuten.</p>
+      <p><b>(b) Quartile:</b><br>
+      $z_{0{,}25}$: $k = \lceil 0{,}25 \cdot 10 \rceil = \lceil 2{,}5 \rceil = 3$ &rarr; $z_{0{,}25} = x_{[3]} = 7$.<br>
+      $z_{0{,}75}$: $k = \lceil 0{,}75 \cdot 10 \rceil = \lceil 7{,}5 \rceil = 8$ &rarr; $z_{0{,}75} = x_{[8]} = 22$.<br>
+      $IQR = 22 - 7 = 15$ Minuten.</p>
+      <p><b>(c) Spanne mittlere 60%:</b><br>
+      $z_{0{,}2}$: $k = \lceil 0{,}2 \cdot 10 \rceil = \lceil 2 \rceil = 2$ &rarr; $z_{0{,}2} = x_{[2]} = 5$.<br>
+      $z_{0{,}8}$: $k = \lceil 0{,}8 \cdot 10 \rceil = \lceil 8 \rceil = 8$ &rarr; $z_{0{,}8} = x_{[8]} = 22$.<br>
+      Spanne = $22 - 5 = 17$ Minuten.</p>
+      <div class="diglead">&#8623; Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>Aufrunden vergessen bei nicht-ganzzahligem k</summary><div class="body">$\lceil 2{,}5 \rceil = 3$, nicht 2. Immer aufrunden (ceiling), nie abrunden.</div></details>
+      <details class="f"><summary>Falscher Datenwert an Position k abgelesen</summary><div class="body">Position zahlt ab 1 (nicht 0). $x_{[3]}$ ist der 3. Wert im sortierten Datensatz.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Fur KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0003-a3-lagemasse.html">&#8592; A3 Lagemase</a>
+    <a class="nav up" href="landkarte-a.html">&#8593; Block A</a>
+    <a class="nav drill" href="../reference/transfer-drill-a.html">&#9876; Drill</a>
+    <a class="nav next" href="0005-a5-streuungsmasse.html">A5 Streuung &#8594;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="A", ATOM="A4";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  if(window.Game){
+    Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+    Game.renderProgress(prog, KEY, BLOCK, M);
+    Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+    document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+  }
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

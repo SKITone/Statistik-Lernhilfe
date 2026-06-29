@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Übersicht · Block D — Indizes &amp; Zeitreihen</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .lead{color:var(--muted);font-size:1.02rem;margin-bottom:1.2rem}.lead b{color:var(--gold)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  code{background:#0c0f1d;padding:.1rem .4rem;border-radius:6px;color:#cfe0ff;font-size:.92em}
+  .why{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.why b{color:var(--gold)}
+  .atoms{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+  .atom{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:baseline;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.55rem .85rem}
+  .atom .id{color:var(--accent);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .atom .d{font-size:.93rem}.atom .d .s{color:var(--muted);font-size:.84rem}
+  .star{color:var(--gold)}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.up{border-left:4px solid var(--accent)}.lk.fwd{border-left:4px solid var(--good)}.lk.warn{border-left:4px solid var(--bad)}
+  .lk b{color:var(--ink)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  a.atom{text-decoration:none;color:inherit;cursor:pointer}a.atom:hover{border-color:var(--accent)}
+  .atom .go{color:var(--good);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .lknav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0 0}
+  .lknav a{text-decoration:none;font-weight:600;padding:.55rem .9rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lknav a:hover{border-color:var(--accent)}
+  .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="../reference/dashboard.html">&#x21A9; Werk</a><span>Block D &middot; Übersicht</span></div>
+  <div class="kicker">Modul Statistik &middot; Block D &middot; Übersicht (Ebene 1)</div>
+  <h1>Indizes &amp; Zeitreihen <span style="color:var(--gold);font-size:1.2rem">&#x1F7E1;</span></h1>
+  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 4 &middot; &bdquo;Über die Zeit ermitteln&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block D &mdash; Überblick</b></div>
+
+  <div class="card">
+    <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
+    <p>Block D zeigt, wie man <b>Preisveränderungen über mehrere Güter hinweg</b> in einer einzigen Maßzahl zusammenfasst (Preisindizes von Laspeyres und Paasche) und wie man den <b>Trend einer Zeitreihe herausrechnet</b>, indem man kurzfristige Schwankungen wegglättet (gleitende Durchschnitte, exponentielle Glättung). Beide Themengruppen stammen aus Kapitel&nbsp;5 des Skripts und entsprechen den Klausuraufgaben&nbsp;5 und&nbsp;6.</p>
+  </div>
+
+  <div class="card why">
+    <h2><span class="tag" style="background:#3a2a57;color:#ffe6a3">Warum</span> Wann &amp; wozu braucht man das?</h2>
+    <p>Als Ermittlerin in der Daten-Detektei reicht es nicht, einen einzelnen Zeitpunkt zu betrachten &mdash; man will wissen, <b>wie sich etwas über die Zeit entwickelt hat</b>. Ohne Preisindizes lässt sich eine Preisentwicklung über viele Güter nicht auf eine einzige vergleichbare Zahl bringen. Ohne Glättungsverfahren sieht man in einer verrauschten Zeitreihe keinen Trend, nur Rauschen. <b>Aufgabe&nbsp;5 und&nbsp;6 der Probeklausur</b> prüfen genau diese Methoden (14 von 120 Punkten = 12&nbsp;%). Wer sie sicher beherrscht, holt verlässliche Punkte.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Der Weg</span> Die 4 Atome dieses Blocks</h2>
+    <p style="color:var(--muted);font-size:.92rem">Je ein Halbsatz &mdash; der grobe Weg durch den Block.</p>
+    <div class="atoms">
+      <a class="atom" href="0015-d1-laspeyres.html"><span class="id">D1 <span class="star">&#x2605;</span></span><div class="d">Preisindex Laspeyres <span class="s">&mdash; Basisjahr-Mengen eingefroren; misst reine Preissteigerung mit fixem Warenkorb</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom" href="0016-d2-paasche.html"><span class="id">D2 <span class="star">&#x2605;</span></span><div class="d">Preisindex Paasche <span class="s">&mdash; Berichtsjahr-Mengen; Vergleich mit Laspeyres; im Klausurzusammenhang meist P<sub>P</sub> &#x2264; P<sub>L</sub></span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom" href="0017-d3-gleitende-durchschnitte.html"><span class="id">D3 <span class="star">&#x2605;</span></span><div class="d">Gleitende Durchschnitte <span class="s">&mdash; ungerade Ordnung k=2m+1; Randwerte gehen verloren; Probeklausur 6a</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom" href="0018-d4-exponentielle-glaettung.html"><span class="id">D4 <span class="star">&#x2605;</span></span><div class="d">Exponentielle Glättung <span class="s">&mdash; rekursiver Filter mit &#x03B1;; Start y&#x2081;=m&#x2081;; &#x03B1;-Einfluss; Probeklausur 6b</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk up">&#x2B06;&#xFE0F; <b>Baut auf:</b> <b>Block A</b> (arithmetisches Mittel &mdash; die Formel für den gleitenden Durchschnitt ist ein lokales Mittel) und <b>Block C</b> (Regression &mdash; Trend kann alternativ als Gerade durch die Zeitreihe modelliert werden, Kapitel&nbsp;5.4 des Skripts).</div>
+      <div class="lk fwd">&#x27A1;&#xFE0F; <b>Wird gebraucht für:</b> Indizes sind eine eigenständige Klausuraufgabe; das Glättungsprinzip taucht konzeptuell in <b>Block E&ndash;G</b> nicht mehr direkt auf, aber das Verständnis von &bdquo;Trend herausrechnen&ldquo; bildet Grundlage für jede Interpretation von Zeitdaten.</div>
+      <div class="lk warn">&#x26A0;&#xFE0F; <b>Nicht verwechseln:</b> <b>Laspeyres</b> (Basisjahr-Mengen q&#x2080; eingefroren) &#x2260; <b>Paasche</b> (Berichtsjahr-Mengen q&#x209C; aktuell). <b>Gleitender Durchschnitt</b> (alle k Nachbarn gleich gewichtet, Randwerte verloren) &#x2260; <b>exponentielle Glättung</b> (alle Vergangenheitswerte geometrisch abnehmend gewichtet, kein Randwert-Verlust). Ordnung k beim gleitenden Durchschnitt &#x2260; Glättungsparameter &#x03B1; bei der exp. Glättung.</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Du berechnest für denselben Datensatz Laspeyres und Paasche. Welcher Index fällt typischerweise höher aus &mdash; und warum?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Laspeyres, weil er den günstigeren Basiskorb verwendet</button>
+      <button class="pbtn" onclick="rev('r1')">Paasche, weil er die aktuellen (teureren) Mengen einbezieht</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> <b>Laspeyres.</b> Der Index nutzt die Basisjahr-Mengen q&#x2080; &mdash; also Mengen, die von Gütern eingehen, die im Basisjahr noch viel gekauft wurden. Güter, die teurer werden, werden üblicherweise weniger nachgefragt (Substitution). Laspeyres ignoriert diese Anpassung und <b>übergewichtet die teurer werdenden Güter</b>. Paasche verwendet die aktuellen Mengen q&#x209C; (also nach der Substitution) und <b>untergewichtet</b> sie entsprechend. Daher gilt makroökonomisch meist: P&#x1D47A; &#x2264; P&#x1D46C; &mdash; Kapitel&nbsp;5.2, Bemerkung&nbsp;5.5 des Skripts.</p>
+    </div>
+  </div>
+
+  <nav class="lknav">
+    <a class="boss" href="../reference/boss-d.html">&#x2694; Block-Boss D</a>
+    <a href="../reference/dashboard.html">&#x21A9; Werk</a>
+  </nav>
+</main>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer-Drill &middot; Block A &mdash; Univariate Beschreibung</title>
+<style>
+  :root{--ink:#1a1f2e;--muted:#5b6478;--accent:#2563eb;--gold:#b45309;--line:#d7dce8;--pred:#7c3aed;--dig:#ea580c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:1.5rem}
+  main{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.9rem;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+  h1{font-size:1.55rem;margin:0 0 .2rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem}.sub b{color:var(--gold)}
+  .how{background:#fffbeb;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;margin:.6rem 0 1.4rem;font-size:.9rem}
+  h2{font-size:1.1rem;margin:1.8rem 0 .3rem;color:var(--accent);border-bottom:2px solid #eef2fb;padding-bottom:.2rem}
+  .item{border:1px solid var(--line);border-radius:11px;padding:.85rem 1rem;margin:.8rem 0;background:#fff}
+  .domain{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);padding:.1rem .55rem;border-radius:999px;margin-bottom:.4rem}
+  .scn{font-size:.93rem;margin:.2rem 0}
+  .q{font-weight:700;margin:.45rem 0;color:var(--ink)}.q::before{content:"Aufgabe: "}
+  details{margin:.4rem 0;border-radius:9px;overflow:hidden}
+  details.ans{border:1px solid #e0d4f7}
+  details.ans>summary{background:#f3eefe;color:var(--pred);font-weight:700;padding:.5rem .8rem;cursor:pointer;list-style:none}
+  details.ans[open]>summary{border-bottom:1px solid #e0d4f7}
+  .body{padding:.6rem .85rem;font-size:.92rem;background:#faf8ff}
+  .dig{margin-top:.7rem}.dig>.lead{font-weight:700;color:var(--dig);font-size:.85rem;margin:.3rem 0}
+  details.f{border:1px solid #f6d8c2;margin:.3rem 0}
+  details.f>summary{background:#fff4ec;color:var(--dig);font-weight:600;padding:.4rem .7rem;cursor:pointer;font-size:.88rem;list-style:none}
+  details.f .body{background:#fffaf6;font-size:.9rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";font-weight:700}
+  details[open]>summary::before{content:"▾ "}
+  b.key{color:var(--accent)}
+  ol{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem 0 .4rem}
+  .copyai{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{background:#eef3ff}
+  .dnav{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .dnav a{color:var(--accent);text-decoration:none;font-weight:700}
+  @media print{body{background:#fff;padding:0}main{border:none;box-shadow:none}.item{break-inside:avoid}.aibar,.dnav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Transfer-Drill &mdash; Block A: Univariate Beschreibung</h1>
+  <div class="sub">Der Pruefer testet, ob du dein Wissen auf <b>Ungesehenes</b>uebertraegst &mdash; und bohrt nach, bis es hakt. Neue Zahlen, neue Domanen, jedes Item mit Nachbohr-Kette.</div>
+  <div class="how"><b>So drillst du:</b> Aufgabe lesen &rarr; <b>Loesung LAUT und vollstaendig entwickeln</b> (nicht nur im Kopf &mdash; laut sprechen!) &rarr; erst dann Musterantwort oeffnen. Dann die orangen Nachbohr-Fragen: jede erst selbst beantworten, dann aufdecken. Wo es stockt &rarr; das ist dein Lernpunkt.</div>
+
+  <h2>Block A &mdash; Univariate Beschreibung (Atome A1&ndash;A7)</h2>
+
+  <!-- Item 1: Median und Quantile -->
+  <div class="item">
+    <span class="domain">Sportwissenschaft</span>
+    <div class="scn">Bei einer Laufveranstaltung wurden die Zielzeiten (in Minuten) von $n = 9$ Teilnehmenden ermittelt: 52, 67, 45, 58, 72, 61, 48, 55, 63. Berechnet werden sollen Median, das 25%-Quantil und das 75%-Quantil.</div>
+    <div class="q">Bestimmen Sie die drei Kennzahlen und berechnen Sie den Interquartilsabstand $IQR$.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p><b>Schritt 1: Sortieren.</b> Geordnete Folge: 45, 48, 52, 55, 58, 61, 63, 67, 72.</p>
+      <p><b>Schritt 2: Median.</b> $n = 9$ (ungerade) &rarr; Median = $(9+1)/2 = 5$. Wert: $\tilde{x} = x_{[5]} = 58$ min.</p>
+      <p><b>Schritt 3: 25%-Quantil.</b> $k = \lceil 0{,}25 \cdot 9 \rceil = \lceil 2{,}25 \rceil = 3$. Also $z_{0{,}25} = x_{[3]} = 52$ min.</p>
+      <p><b>Schritt 4: 75%-Quantil.</b> $k = \lceil 0{,}75 \cdot 9 \rceil = \lceil 6{,}75 \rceil = 7$. Also $z_{0{,}75} = x_{[7]} = 63$ min.</p>
+      <p><b>Schritt 5: Interquartilsabstand.</b> $IQR = z_{0{,}75} - z_{0{,}25} = 63 - 52 = 11$ min. Die mittleren 50 % der Laufzeiten liegen in einem Bereich von 11 Minuten.</p>
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Pruefer:</div>
+        <details class="f"><summary>Warum aufrunden beim Berechnen von $k = p \cdot n$?</summary><div class="body">Definition 2.41/Bem. 2.42 (Folie 101): $z_p = \inf\{x \mid \hat{F}(x) \geq p\}$. Praktisch: $k = p \cdot n$ berechnen und auf die naechste ganze Zahl aufrunden. Dann ist $z_p = x_{[k]}$ der $k$-te Wert in der geordneten Folge.</div></details>
+        <details class="f"><summary>Unterschied Median vs. 50%-Quantil?</summary><div class="body">Beide teilen bei 50 %. Aber: Der Median teilt den Datensatz immer so, dass links und rechts <b>gleich viele Werte</b> liegen (Bem. 2.44). Das 50%-Quantil erfullt das nicht immer (z.B. bei geradem $n$ und Bindungen). Deshalb wird uberwiegend der Median verwendet.</div></details>
+        <details class="f"><summary>Wofur steht IQR in der Praxis?</summary><div class="body">Der Interquartilsabstand ist ein <b>robustes Streuungsmass</b> (unempfindlich gegenuber Ausreissern), weil er nur die mittleren 50 % der Daten benutzt. Extremwerte wie 45 und 72 min beeinflussen ihn nicht. Gegenstuck: Spannweite $R = x_{[n]} - x_{[1]}$ ist sehr anfaellig fur Ausreisser.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Item 2: Varianz + Std -->
+  <div class="item">
+    <span class="domain">Lebensmittelkontrolle</span>
+    <div class="scn">In einer Konservenfabrik werden $n = 6$ Dosen nach ihrer Fullmenge (in g) geprueft: 398, 402, 395, 410, 399, 404. Zu berechnen sind Mittelwert, unkorrigierte Varianz (Verschiebungssatz) und Standardabweichung.</div>
+    <div class="q">Fuehren Sie die vollstaendige Berechnung durch und geben Sie auch den Variationskoeffizienten an.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p><b>Schritt 1: Mittelwert.</b> $\bar{x} = \frac{1}{6}(398 + 402 + 395 + 410 + 399 + 404) = \frac{2408}{6} \approx 401{,}33$ g.</p>
+      <p><b>Schritt 2: Quadratsumme.</b> $\sum x_i^2 = 398^2 + 402^2 + 395^2 + 410^2 + 399^2 + 404^2$<br>
+      $= 158404 + 161604 + 156025 + 168100 + 159201 + 163216 = 966550$.</p>
+      <p><b>Schritt 3: Varianz (Verschiebungssatz).</b> $s^2 = \frac{966550}{6} - 401{,}33^2 = 161091{,}67 - 161065{,}77 \approx 25{,}90$ g$^2$.</p>
+      <p><b>Schritt 4: Standardabweichung.</b> $s = \sqrt{25{,}90} \approx 5{,}09$ g.</p>
+      <p><b>Schritt 5: Variationskoeffizient.</b> $v = s / \bar{x} = 5{,}09 / 401{,}33 \approx 0{,}0127 = 1{,}27\%$. Sehr geringe relative Streuung!</p>
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Pruefer:</div>
+        <details class="f"><summary>Warum unkorrigierte Varianz (1/n) und nicht 1/(n-1)?</summary><div class="body">In Block A (deskriptive Statistik) wird die <b>unkorrigierte</b> Varianz $s^2 = \frac{1}{n}\sum(x_i - \bar{x})^2$ verwendet. Die korrigierte Stichprobenvarianz $s^{*2} = \frac{1}{n-1}\sum(x_i-\bar{x})^2$ kommt erst in Block F/G (induktive Statistik), weil sie ein erwartungstreuer Schaetzer fur die Populationsvarianz ist.</div></details>
+        <details class="f"><summary>Wann macht der Variationskoeffizient keinen Sinn?</summary><div class="body">$v = s/\bar{x}$ ist nur sinnvoll, wenn alle Werte dasselbe Vorzeichen haben (entweder alle > 0 oder alle < 0). Wenn $\bar{x} \approx 0$ (z.B. bei positiven und negativen Werten), explodiert $v$ und verliert jeden Aussagegehalt (Bem. 2.22).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Item 3: Histogramm + Modalklasse -->
+  <div class="item">
+    <span class="domain">Meteorologie</span>
+    <div class="scn">Eine Wetterstation hat die tagliche Niederschlagsmenge (in mm) von $n = 200$ Regentagen in folgende Klassen eingeteilt:<br>
+    Klasse 1: [0, 5) &mdash; 80 Tage &middot; Klasse 2: [5, 10) &mdash; 60 Tage &middot; Klasse 3: [10, 20) &mdash; 40 Tage &middot; Klasse 4: [20, 50) &mdash; 20 Tage.</div>
+    <div class="q">Welche Klasse ist die Modalklasse? Und berechnen Sie die Histogramm-Hoehe (Dichte) jeder Klasse.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p><b>Schritt 1: Relative Haeufigkeiten.</b> $f_1 = 80/200 = 0{,}40$; $f_2 = 60/200 = 0{,}30$; $f_3 = 40/200 = 0{,}20$; $f_4 = 20/200 = 0{,}10$.</p>
+      <p><b>Schritt 2: Klassenbreiten.</b> $b_1 = 5$, $b_2 = 5$, $b_3 = 10$, $b_4 = 30$.</p>
+      <p><b>Schritt 3: Dichten (Histogrammhoehen).</b></p>
+      <ul>
+        <li>$h_1 = f_1/b_1 = 0{,}40/5 = 0{,}080$</li>
+        <li>$h_2 = f_2/b_2 = 0{,}30/5 = 0{,}060$</li>
+        <li>$h_3 = f_3/b_3 = 0{,}20/10 = 0{,}020$</li>
+        <li>$h_4 = f_4/b_4 = 0{,}10/30 = 0{,}003$</li>
+      </ul>
+      <p><b>Modalklasse:</b> Klasse 1 [0, 5) mit der groessten Dichte $h_1 = 0{,}080$. (Nicht Klasse 1 wegen groesster absoluter Haeufigkeit &mdash; das stimmt hier zufallig uberein, aber bei unterschiedlichen Breiten kann es abweichen!)</p>
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Pruefer:</div>
+        <details class="f"><summary>Warum nicht die Klasse mit der groessten absoluten Haeufigkeit als Modalklasse?</summary><div class="body">Die Modalklasse ist die Klasse mit der groessten <b>Dichte</b> $f_k/b_k$, nicht der groessten Haeufigkeit. Wenn Klassen unterschiedlich breit sind, waere es unfair, eine breitere Klasse allein wegen grosser Haeufigkeit zu bevorzugen. Flaeche = $f_k$ = Dichte $\times$ Breite (Flaechen-Treue des Histogramms, Definition 2.6).</div></details>
+        <details class="f"><summary>Was ist der Unterschied zwischen Modalklasse und Modus?</summary><div class="body">Der Modus ($\hat{x}$) ist der haeufigste Einzelwert in einer Urliste. Bei klassierten Daten gibt es keine Einzelwerte mehr &mdash; man kennt nur noch die Klasse. Die Modalklasse ist daher nur eine Naherung: Man weiss, <b>in welcher Klasse</b> der Modus liegt, nicht seinen genauen Wert.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Item 4: Schiefe + Interpretation -->
+  <div class="item">
+    <span class="domain">Bildungsforschung</span>
+    <div class="scn">Fur $n = 20$ Teilnehmende eines Fortbildungsseminars wurde das Alter (in Jahren) erhoben. Ergebnis: $\bar{x} = 37{,}2$, Median $= 36{,}5$, Modus $= 36$.</div>
+    <div class="q">Treffen Sie auf Grundlage eines Vergleichs von arithmetischem Mittel, Median und Modus eine Aussage uber die Schiefe der Altersverteilung. Ist die Aussage exakt oder approximativ? Begrunden Sie.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p><b>Vergleich:</b> $\bar{x} = 37{,}2 > \tilde{x} = 36{,}5 > \hat{x} = 36$.</p>
+      <p><b>Schluss:</b> Die Verteilung ist <b>rechtsschief (linkssteig)</b>: Das arithmetische Mittel wird durch einige hohere Alter (z.B. 51, 52) nach rechts gezogen, wahrend der Median und der Modus im Bereich 36 liegen.</p>
+      <p><b>Exakt oder approximativ?</b> Da die Rohdaten (Urliste) vorliegen, sind alle drei Kennzahlen <b>exakt</b> bestimmbar. Mittelwert, Median und Modus werden direkt aus den Originaldaten berechnet, ohne Klassen-Naherung (Probeklausur Aufg. 1d / 2c).</p>
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Pruefer:</div>
+        <details class="f"><summary>Wann ist ein Lagevergleich nur approximativ?</summary><div class="body">Wenn die Daten nur <b>klassiert</b> vorliegen (Histogramm, Tabelle mit Klassen), mussen Mittelwert und Modus mit Klassenmitten als Reprasentanten angenahert werden. Der exakte Modus ist dann unbekannt &mdash; man kennt nur die Modalklasse. Probeklausur Aufg. 2c fragt genau das.</div></details>
+        <details class="f"><summary>Warum zieht ein grosser Ausreisser das arithmetische Mittel, aber nicht den Median stark?</summary><div class="body">Der Median hangt nur von der Rangposition des mittleren Werts ab. Ein sehr grosser Ausreisser bleibt "ganz rechts" und aendert die Rangfolge kaum. Das arithmetische Mittel summiert alle Werte und reagiert deshalb stark auf Extremwerte (Bem. 2.30).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Item 5: Lineare Transformation -->
+  <div class="item">
+    <span class="domain">Pharmaindustrie</span>
+    <div class="scn">In einer Studie wurde fur $n = 50$ Patienten der Wirkstoffspiegel $x_i$ (in mg/l) im Blut gemessen. Bekannt: $\bar{x} = 8{,}4$ mg/l, $s_x^2 = 2{,}56$ mg$^2$/l$^2$. Ein Labor mochte die Einheit in $\mu$g/ml umrechnen. Dabei gilt: $y_i = 1000 \cdot x_i$ (1 mg/l = 1000 $\mu$g/l = 1 $\mu$g/ml).<br>
+    Ausserdem soil ein Konstantterm von $c = 0{,}5$ $\mu$g/ml (Hintergrundkonzentration) addiert werden: $z_i = y_i + 0{,}5 = 1000 x_i + 0{,}5$.</div>
+    <div class="q">Berechnen Sie $\bar{z}$ und $s_z^2$ fur die transformierten Werte $z_i = 1000 x_i + 0{,}5$.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p>Lineare Transformation: $z_i = a + b \cdot x_i$ mit $a = 0{,}5$ und $b = 1000$.</p>
+      <p><b>Arithmetisches Mittel:</b><br>
+      $\bar{z} = a + b \cdot \bar{x} = 0{,}5 + 1000 \cdot 8{,}4 = 0{,}5 + 8400 = 8400{,}5$ $\mu$g/ml.</p>
+      <p><b>Varianz:</b><br>
+      $s_z^2 = b^2 \cdot s_x^2 = 1000^2 \cdot 2{,}56 = 1000000 \cdot 2{,}56 = 2560000$ ($\mu$g/ml)$^2$.</p>
+      <p><b>Standardabweichung:</b><br>
+      $s_z = |b| \cdot s_x = 1000 \cdot \sqrt{2{,}56} = 1000 \cdot 1{,}6 = 1600$ $\mu$g/ml.</p>
+      <p>Der Additionsterm $a = 0{,}5$ beeinflusst <b>nur</b> das arithmetische Mittel, nicht die Streuung!</p>
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Pruefer:</div>
+        <details class="f"><summary>Warum aendert die Addition von $a$ die Varianz nicht?</summary><div class="body">$s_z^2 = \frac{1}{n}\sum(z_i - \bar{z})^2 = \frac{1}{n}\sum((a + bx_i) - (a + b\bar{x}))^2 = \frac{1}{n}\sum(b(x_i - \bar{x}))^2 = b^2 s_x^2$. Der Term $a$ kurzkt sich beim Bilden der Abweichung vom Mittelwert heraus.</div></details>
+        <details class="f"><summary>Was passiert mit dem Variationskoeffizienten $v = s/\bar{x}$ nach der Transformation?</summary><div class="body">$v_z = s_z/\bar{z} = 1600/8400{,}5 \approx 0{,}190$. Im Vergleich: $v_x = s_x/\bar{x} = 1{,}6/8{,}4 \approx 0{,}190$. Interessant: Bei $a = 0$ bleibt $v$ unveraendert (reine Skalierung). Sobald $a \neq 0$ aendert sich $v$, weil $\bar{z} = a + b\bar{x} \neq b\bar{x}$.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="how" style="margin-top:1.6rem"><b>Nach dem Drill:</b> Notier die 2&ndash;3 Stellen, an denen du beim lauten Antworten gestockt hast &mdash; die kommen in die Wiederholung (Leitner Box 1) und in die Mock-Prufung.</div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Fur KI kopieren</button>
+    <span style="color:var(--muted);font-size:.85rem">Optional: Pruefer-Prompt + diese Drills fur ChatGPT/Gemini.</span>
+  </div>
+  <div class="dnav">
+    <a href="dashboard.html">&#8617; Werk</a>
+    <a href="../lessons/landkarte-a.html">&#8593; Landkarte Block A</a>
+    <a href="boss-a.html">&#9876; Boss A (gewertet)</a>
+  </div>
+</main>
+<script src="_game.js"></script>
+<script>
+  var MODULE_NAME = "Statistik";
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+</script>
+</body>
+</html>

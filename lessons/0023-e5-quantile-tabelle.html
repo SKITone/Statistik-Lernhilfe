@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E5 &middot; Quantile &amp; Tabellennutzung</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul,ol{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"Tiefer graben: "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .tabbox{background:#0c0f1d;border:1px solid #34407a;border-radius:10px;padding:.7rem 1rem;margin:.7rem 0;font-size:.9rem;font-family:monospace;overflow-x:auto}
+  .tabbox table{border-collapse:collapse;min-width:400px}
+  .tabbox th,.tabbox td{padding:.2rem .5rem;text-align:right;border:1px solid #2a3157}
+  .tabbox th{color:var(--accent);background:#141937}
+  .tabbox .hl{color:var(--gold);font-weight:700;background:rgba(255,209,102,.07)}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"Losung aufdecken (erst selbst rechnen!) "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"Fehlerquelle: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block E &middot; Atom E5</div>
+  <h1>Quantile &amp; Tabellennutzung</h1>
+  <div class="src">Quelle: <b>Kapitel 6, Folien 287&ndash;290</b> &middot; Def. 6.32, Bsp. 6.34, 6.35. Verteilungstabellen Anhang A.1&ndash;A.3.</div>
+  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 5 &middot; &bdquo;Den Zufall verstehen&ldquo;</b> &rsaquo; Block E &rsaquo; <b style="color:#e8ebf5">E5 &middot; Quantile &amp; Tabelle</b></div>
+
+  <div class="card scene">
+    <h2>Szene &mdash; Die Detektei sucht die Grenze</h2>
+    <p>Die Reifenfirma stellt eine Garantie aus: 95% aller Reifen sollen mindestens bis zu einer gewissen Kilometerzahl halten. <b>Welcher Kilometerwert trennt die schlechtesten 5% von den restlichen 95%?</b> Das ist die Umkehrung von E4: statt aus x einen z-Wert zu berechnen, sucht man aus einer Wahrscheinlichkeit den Grenzwert &mdash; das <b>Quantil</b>.</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Wie findet man z_p, wenn nur p gegeben ist (Ruckwarts-Suche in der Tabelle)?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Gesucht: z so dass P(Z &le; z) = 0,975. Ist das z=1,96 oder z=1,645?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">z = 1,645 (95%-Quantil)</button>
+      <button class="pbtn" onclick="rev('r1')">z = 1,96 (97,5%-Quantil)</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>z = 1,96!</b> In der Tabelle: Zeile 1.9, Spalte 0.06 &rarr; &Phi;(1,96) = 0,9750. Das 97,5%-Quantil ist z<sub>0,975</sub> = 1,96. Es erscheint standig bei zweiseitigen Tests und 95%-Konfidenzintervallen (F2/G3). Merken!</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> p-Quantil einer Zufallsvariablen (Def. 6.32)</h2>
+    <p>Das <b>p-Quantil</b> $z_p$ einer Zufallsvariablen X ist:</p>
+    <div class="formula">$$z_p = \inf\{x \in \mathbb{R} \mid F_X(x) \ge p\}$$</div>
+    <p>Fur stetige ZV mit positiver Dichte vereinfacht sich das zu: <b>finde das $z_p$ mit $F_X(z_p) = p$.</b></p>
+    <details class="term"><summary>Quantil vs. Quantil aus Stichprobe (A4)</summary>
+      <div class="body">In A4 wurden empirische Quantile aus Stichprobendaten berechnet. Hier ist das Quantil theoretisch: es hangt von der Verteilung ab, nicht von Daten. Notation ist gleich: $z_p$ oder $x_p$.<span class="warum">Warum wichtig: Bei Konfidenzintervallen nutzt man theoretische Quantile (z.B. $z_{0,975}=1{,}96$), keine empirischen.</span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Tabelle</span> Ruckwarts-Suche: Quantile ablesen</h2>
+    <p>Methode: Suche den Tabellenwert 0,97 in der Phi-Tabelle (Anhang A.1) und lies den z-Wert aus Zeile + Spalte ab.</p>
+    <div class="tabbox">
+      <table>
+        <tr><th>z</th><th>0.00</th><th>0.01</th><th>0.02</th><th>0.03</th><th>0.04</th><th>0.05</th><th class="hl">0.06</th><th>0.07</th></tr>
+        <tr><td>1.6</td><td>0.9452</td><td>0.9463</td><td>0.9474</td><td>0.9484</td><td>0.9495</td><td>0.9505</td><td>0.9515</td><td>0.9525</td></tr>
+        <tr><td>1.7</td><td>0.9554</td><td>0.9564</td><td>0.9573</td><td>0.9582</td><td>0.9591</td><td>0.9599</td><td>0.9608</td><td>0.9616</td></tr>
+        <tr><td>1.8</td><td>0.9641</td><td>0.9649</td><td>0.9656</td><td>0.9664</td><td>0.9671</td><td>0.9678</td><td>0.9686</td><td>0.9693</td></tr>
+        <tr><td class="hl">1.9</td><td>0.9713</td><td>0.9719</td><td>0.9726</td><td>0.9732</td><td>0.9738</td><td>0.9744</td><td class="hl">0.9750</td><td>0.9756</td></tr>
+        <tr><td>2.0</td><td>0.9772</td><td>0.9778</td><td>0.9783</td><td>0.9788</td><td>0.9793</td><td>0.9798</td><td>0.9803</td><td>0.9808</td></tr>
+      </table>
+    </div>
+    <p>Markiert: &Phi;(<span style="color:var(--gold)">1,96</span>) = <span style="color:var(--gold)">0,9750</span>. Also $z_{0{,}975} = 1{,}96$.</p>
+    <details class="dig"><summary>Wichtige Quantile auswendig lernen</summary>
+      <div class="body">
+        <ul>
+          <li>$z_{0{,}90} = 1{,}282$ ($\Phi(1{,}28)=0{,}8997 \approx 0{,}90$)</li>
+          <li>$z_{0{,}95} = 1{,}645$ ($\Phi(1{,}645)=0{,}9500$)</li>
+          <li>$z_{0{,}975} = 1{,}96$ ($\Phi(1{,}96)=0{,}9750$) &larr; <b>Standardwert fur 95%-KI!</b></li>
+          <li>$z_{0{,}995} = 2{,}576$ ($\Phi(2{,}576)=0{,}9950$)</li>
+        </ul>
+        Negative Quantile: $z_{1-p} = -z_p$ (Symmetrie). Also $z_{0{,}025} = -1{,}96$.
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Quantil einer allgemeinen Normalverteilung (Bsp. 6.35)</h2>
+    <p><b>Gegeben:</b> $X \sim N(5, 9)$ (also $\mu=5$, $\sigma^2=9$, $\sigma=3$). <b>Gesucht:</b> das 0,1-Quantil $x_{0,1}$ (10%-Quantil).</p>
+    <ol>
+      <li><b>Standard-Quantil suchen:</b> $\Phi(z) = 0{,}10 \Rightarrow$ Symmetrie: $\Phi(-z) = 0{,}10 = 1-\Phi(z) \Rightarrow \Phi(z)=0{,}90 \Rightarrow z = 1{,}282$. Also $z_{0{,}1} = -1{,}282$.</li>
+      <li><b>Ruckrechnen auf X:</b> $z = \frac{x_{0{,}1} - \mu}{\sigma} \Rightarrow x_{0{,}1} = \mu + \sigma \cdot z_{0{,}1} = 5 + 3 \cdot (-1{,}282) = 5 - 3{,}846 = 1{,}154$</li>
+      <li><b>Probe:</b> $P(X \le 1{,}154) = \Phi\!\left(\frac{1{,}154-5}{3}\right) = \Phi(-1{,}282) = 1-\Phi(1{,}282) \approx 1-0{,}900 = 0{,}100$ &#x2714;</li>
+    </ol>
+    <p><b>Ergebnis:</b> $x_{0{,}1} \approx 1{,}154$ (Folie 290 gibt 1,16, gerundete Werte).</p>
+    <div class="beyond"><b>Klausur-Tipp Quantilformel:</b> Allgemein gilt $x_p = \mu + \sigma \cdot z_p$. Fur Block F2 (Konfidenzintervall): der halbseitige Rand ist immer $\pm z_{1-\alpha/2} \cdot \sigma/\sqrt{n}$.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Andere Tabellen</span> t- und &chi;&sup2;-Verteilung analog</h2>
+    <p>Fur Blocks F und G werden analog t-Quantile und &chi;&sup2;-Quantile benotigt:</p>
+    <ul>
+      <li><b>t-Tabelle (A.3):</b> Zeile = Freiheitsgrade n; Spalte = p; Wert = $t_{n;p}$. Beispiel: $t_{16;0{,}95} = 1{,}746$.</li>
+      <li><b>&chi;&sup2;-Tabelle (A.2):</b> Zeile = Freiheitsgrade n; Spalte = p; Wert = $\chi^2_{n;p}$. Beispiel: $\chi^2_{21;0{,}05} = 11{,}591$.</li>
+    </ul>
+    <p>Prinzip immer gleich: Freiheitsgrade + gewunschte Wahrscheinlichkeit &rarr; Quantil ablesen.</p>
+    <details class="dig"><summary>Warum t-Verteilung statt z-Verteilung?</summary>
+      <div class="body">Die t-Verteilung wird benutzt, wenn &sigma; unbekannt und durch $s^*$ geschatzt wird (F2, G4). Fur grosse n nahert sie sich der Standardnormalverteilung an: $t_{n\to\infty; 0{,}975} \to 1{,}96$.</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln fur die Klausur</h2>
+    <div class="formula">$$z_p = \Phi^{-1}(p) \qquad \text{(Quantil der Standardnormalverteilung)}$$</div>
+    <div class="formula">$$x_p = \mu + \sigma \cdot z_p \qquad \text{(Quantil von } N(\mu,\sigma^2))$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Wichtige Werte: $z_{0{,}975}=1{,}96$; $z_{0{,}95}=1{,}645$; $z_{0{,}90}=1{,}282$. Negative Quantile: $z_{1-p}=-z_p$.</p>
+  </div>
+
+  <div class="xlink">&#x1F517; <b>Zusammenhang:</b> Baut auf <b>E4</b> (Normalverteilung, z-Standardisierung) auf und dreht den Rechenweg um. Wird direkt genutzt in <b>F2</b> (Konfidenzintervall fur &mu;: $\bar x \pm z_{0{,}975} \cdot \sigma/\sqrt{n}$), <b>G3</b> (Gau&szlig;-Test: Vergleich Teststatistik mit $z_{0{,}975}$), <b>F3</b> (&chi;&sup2;-Quantile). Ohne E5 kann man keine Inferenzstatistik betreiben.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#x1F9EE; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Die Breite einer Maschinen-Bohrung sei $X \sim N(50; 0{,}04)$ (mm; &mu;=50, &sigma;&sup2;=0,04, &sigma;=0,2). Berechnen Sie: (a) das 97,5%-Quantil $x_{0{,}975}$, (b) den Wert c, so dass P(X &le; c) = 0,9.</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann Losung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>(a) x_{0,975}:</b></p>
+      <ol>
+        <li>Standard-Quantil: $z_{0{,}975} = 1{,}96$ (auswendig!)</li>
+        <li>Ruckrechnen: $x_{0{,}975} = 50 + 0{,}2 \cdot 1{,}96 = 50 + 0{,}392 = 50{,}392$ mm</li>
+      </ol>
+      <p><b>(b) c mit P(X &le; c) = 0,9:</b></p>
+      <ol>
+        <li>Standard-Quantil: $z_{0{,}9} = 1{,}282$ (Tabelle: $\Phi(1{,}28)=0{,}8997 \approx 0{,}90$)</li>
+        <li>$c = 50 + 0{,}2 \cdot 1{,}282 = 50 + 0{,}2564 = 50{,}256$ mm</li>
+      </ol>
+      <p><b>Ergebnis:</b> (a) $x_{0,975} \approx 50{,}392$ mm; (b) $c \approx 50{,}256$ mm.</p>
+      <div class="diglead">Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>sigma^2=0,04 statt sigma=0,2 verwendet?</summary><div class="body">sigma=sqrt(sigma^2)=sqrt(0,04)=0,2. In der Formel x_p = mu + sigma * z_p steht sigma, nicht sigma^2!</div></details>
+      <details class="f"><summary>z_{0,9} falsch abgelesen?</summary><div class="body">In der Tabelle bei 0,90 suchen: Zeile 1.2, Spalte 0.08 ergibt Phi(1,28)=0,8997. Oder aus Tabelle: Phi(1,28)=0,8997, Phi(1,29)=0,9015. Fur 0,90 nehmen wir z=1,282 (interpoliert) oder z=1,28 als Naherung.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#x1F4CB; Fur KI kopieren</button>
+    <span style="color:var(--muted);font-size:.82rem">Optional: Coach-Prompt + Lektion kopieren.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0022-e4-normalverteilung.html">&#x2190; E4 Normalverteilung</a>
+    <a class="nav up" href="landkarte-e.html">&#x2191; Ubersicht Block E</a>
+    <a class="nav drill" href="../reference/transfer-drill-e.html">&#x2694; Transfer-Drill</a>
+    <a class="nav next" href="0024-f1-punktschaetzung.html">F1 Punktschatzung &#x2192;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  var KEY="statistik";
+  var BLOCK="E", ATOM="E5";
+  var M=window.LP_MANIFEST;
+  var prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

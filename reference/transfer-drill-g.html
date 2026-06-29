@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer-Drill &middot; Block G &mdash; Hypothesentests</title>
+<style>
+  :root{--ink:#1a1f2e;--muted:#5b6478;--accent:#2563eb;--gold:#b45309;--line:#d7dce8;--pred:#7c3aed;--dig:#ea580c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:1.5rem}
+  main{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.9rem;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+  h1{font-size:1.55rem;margin:0 0 .2rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem}.sub b{color:var(--gold)}
+  .how{background:#fffbeb;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;margin:.6rem 0 1.4rem;font-size:.9rem}
+  h2{font-size:1.1rem;margin:1.8rem 0 .3rem;color:var(--accent);border-bottom:2px solid #eef2fb;padding-bottom:.2rem}
+  .item{border:1px solid var(--line);border-radius:11px;padding:.85rem 1rem;margin:.8rem 0;background:#fff}
+  .domain{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);padding:.1rem .55rem;border-radius:999px;margin-bottom:.4rem}
+  .scn{font-size:.93rem;margin:.2rem 0}
+  .q{font-weight:700;margin:.45rem 0;color:var(--ink)}.q::before{content:"Aufgabe: "}
+  details{margin:.4rem 0;border-radius:9px;overflow:hidden}
+  details.ans{border:1px solid #e0d4f7}
+  details.ans>summary{background:#f3eefe;color:var(--pred);font-weight:700;padding:.5rem .8rem;cursor:pointer;list-style:none}
+  details.ans[open]>summary{border-bottom:1px solid #e0d4f7}
+  .body{padding:.6rem .85rem;font-size:.92rem;background:#faf8ff}
+  .dig{margin-top:.7rem}.dig>.lead{font-weight:700;color:var(--dig);font-size:.85rem;margin:.3rem 0}
+  details.f{border:1px solid #f6d8c2;margin:.3rem 0}
+  details.f>summary{background:#fff4ec;color:var(--dig);font-weight:600;padding:.4rem .7rem;cursor:pointer;font-size:.88rem;list-style:none}
+  details.f .body{background:#fffaf6;font-size:.9rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"Musterantwort anzeigen "}
+  details[open]>summary::before{content:"Musterantwort verbergen "}
+  details.f>summary::before{content:"Pruefer bohrt: "}
+  details.f[open]>summary::before{content:"Pruefer bohrt: "}
+  b.key{color:var(--accent)}
+  ol{margin:.4rem 0;padding-left:1.3rem}li{margin:.3rem 0}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem 0 .4rem}
+  .copyai{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{background:#eef3ff}
+  .dnav{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .dnav a{color:var(--accent);text-decoration:none;font-weight:700}
+  table{border-collapse:collapse;margin:.5rem 0;font-size:.91rem}
+  th,td{border:1px solid var(--line);padding:.35rem .6rem;text-align:right}
+  th{background:#f0f4ff;font-weight:700}
+  th.left,td.left{text-align:left}
+  @media print{body{background:#fff;padding:0}main{border:none;box-shadow:none}.item{break-inside:avoid}.aibar,.dnav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Transfer-Drill &mdash; Block G: Hypothesentests</h1>
+  <div class="sub">Klausurnahe Rechenaufgaben: Gau&szlig;-Test, t-Test einseitig, &chi;&sup2;-Unabh&auml;ngigkeitstest, p-Wert-Bereich. Immer zuerst selbst rechnen!</div>
+  <div class="how"><b>So drillst du:</b> Aufgabe lesen &rarr; <b>Stift nehmen und selbst rechnen</b> (nicht nur lesen!) &rarr; erst dann Musterantwort aufklappen und Schritt f&uuml;r Schritt vergleichen. Wo du stockst &mdash; das ist dein Lernpunkt.</div>
+
+  <h2>Block G &mdash; Hypothesentests (G1&ndash;G6)</h2>
+
+  <!-- Aufgabe 1: Gauss-Test einseitig rechts -->
+  <div class="item">
+    <span class="domain">Aufgabe 1 &mdash; Gau&szlig;-Test einseitig rechts (G3)</span>
+    <div class="scn">Ein Umweltlabor misst die Stickstoffkonzentration (in &micro;g/m&sup3;) an einer Messstation. Aus langj&auml;hriger Erfahrung ist die Standardabweichung <b>&sigma; = 3,0 &micro;g/m&sup3; bekannt</b> und die Messung normalverteilt. Aus n&nbsp;=&nbsp;36 Tagesmessungen ergibt sich &nbsp;&macr;x&nbsp;=&nbsp;23,2&nbsp;&micro;g/m&sup3;. Der gesetzliche Sollwert betr&auml;gt &mu;&sub;0;&nbsp;=&nbsp;22&nbsp;&micro;g/m&sup3;.</div>
+    <div class="q">Testen Sie auf dem Signifikanzniveau &alpha;&nbsp;=&nbsp;0,05 einseitig rechts, ob die mittlere Konzentration den Sollwert &uuml;berschreitet. Geben Sie Hypothesen, Pr&uuml;fgr&ouml;&szlig;e, kritischen Wert und Entscheidung an.</div>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li><b>Hypothesen:</b> H&#x2080;: &mu;&nbsp;&le;&nbsp;22 &nbsp;vs.&nbsp; H&#x2081;: &mu;&nbsp;&gt;&nbsp;22 (einseitig rechts)</li>
+        <li><b>Modell:</b> &sigma;&nbsp;=&nbsp;3,0 bekannt, X normalverteilt &rarr; Gau&szlig;-Test</li>
+        <li><b>Pr&uuml;fgr&ouml;&szlig;e:</b>
+          $$G = \frac{\bar{x} - \mu_0}{\sigma/\sqrt{n}} = \frac{23{,}2 - 22}{3{,}0/\sqrt{36}} = \frac{1{,}2}{3{,}0/6} = \frac{1{,}2}{0{,}5} = 2{,}4$$
+        </li>
+        <li><b>Kritischer Wert</b> (einseitig rechts, &alpha;&nbsp;=&nbsp;0,05): aus N(0,1)-Tabelle&nbsp;&rarr; z&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;1,645</li>
+        <li><b>Ablehnbereich:</b> C&nbsp;=&nbsp;{g&nbsp;:&nbsp;g&nbsp;&gt;&nbsp;1,645}</li>
+        <li><b>Entscheidung:</b> g&nbsp;=&nbsp;2,4&nbsp;&gt;&nbsp;1,645 &rarr; g liegt im Ablehnbereich &rarr; <b>H&#x2080; ablehnen</b> auf dem 5%-Niveau.</li>
+      </ol>
+      <p><b>Interpretation:</b> Die Stichprobe liefert auf dem 5%-Niveau signifikante Evidenz, dass die mittlere Stickstoffkonzentration den Sollwert von 22&nbsp;&micro;g/m&sup3; &uuml;berschreitet.</p>
+      <p><b>Tabellennutzung:</b> Aus der N(0,1)-Tabelle: &Phi;(1,64)&nbsp;=&nbsp;0,9495; &Phi;(1,65)&nbsp;=&nbsp;0,9505 &rarr; z&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;&asymp;&nbsp;1,645 (Interpolation oder abgerundet 1,64 in Klausur akzeptabel).</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Pr&uuml;fer:</div>
+        <details class="f"><summary>Warum z&#x2080;&#x2C;&#x2079;&#x2085; und nicht z&#x2080;&#x2C;&#x2079;&#x2087;&#x2085;?</summary><div class="body">Bei einseitigem Test (rechts) liegt das gesamte Niveau &alpha;&nbsp;=&nbsp;0,05 im rechten Schwanz. Der kritische Wert ist daher das 1&minus;&alpha;&nbsp;=&nbsp;0,95-Quantil. Das Quantil z&#x2080;&#x2C;&#x2079;&#x2087;&#x2085;&nbsp;=&nbsp;1,96 geh&ouml;rt zum zweiseitigen Test auf Niveau 5%.</div></details>
+        <details class="f"><summary>Was &auml;ndert sich, wenn &sigma; unbekannt w&auml;re?</summary><div class="body">Dann m&uuml;ssten wir &sigma; durch die korrigierte Stichprobenstreuung s* sch&auml;tzen und den t-Test mit t&#x2099;&#x2208;&#x2081;-Freiheitsgraden verwenden (G4). Die Teststatistik w&auml;re T&nbsp;=&nbsp;(&macr;x&minus;&mu;&#x2080;)/(s*/&radic;n).</div></details>
+        <details class="f"><summary>Was w&auml;re bei n&nbsp;=&nbsp;16 statt 36 anders?</summary><div class="body">Die Pr&uuml;fgr&ouml;&szlig;e &auml;ndert sich: g&nbsp;=&nbsp;1,2/(3,0/&radic;16)&nbsp;=&nbsp;1,2/0,75&nbsp;=&nbsp;1,6. Damit g&nbsp;=&nbsp;1,6&nbsp;&lt;&nbsp;1,645 &rarr; H&#x2080; wird nicht abgelehnt. Gr&ouml;&szlig;eres n erh&ouml;ht die Power des Tests.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 2: t-Test einseitig rechts (neue Zahlen) -->
+  <div class="item">
+    <span class="domain">Aufgabe 2 &mdash; t-Test einseitig rechts, &sigma; unbekannt (G4)</span>
+    <div class="scn">Ein Hersteller behauptet, sein Maschinen-Typ produziert im Tagesdurchschnitt h&ouml;chstens &mu;&#x2080;&nbsp;=&nbsp;15 Tonnen. Eine Stichprobe von n&nbsp;=&nbsp;8 Produktionstagen ergibt folgende Tagesmengen (in Tonnen):<br>
+    15,2 &nbsp; 14,8 &nbsp; 16,1 &nbsp; 15,5 &nbsp; 14,9 &nbsp; 16,3 &nbsp; 15,7 &nbsp; 15,1<br>
+    Die Varianz &sigma;&sup2; ist unbekannt, die Produktion sei normalverteilt.</div>
+    <div class="q">Testen Sie auf dem Signifikanzniveau &alpha;&nbsp;=&nbsp;0,05 einseitig rechts, ob der Tagesdurchschnitt &uuml;ber 15 Tonnen liegt. t&#x2087;;&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;1,895.</div>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li><b>Hypothesen:</b> H&#x2080;: &mu;&nbsp;&le;&nbsp;15 &nbsp;vs.&nbsp; H&#x2081;: &mu;&nbsp;&gt;&nbsp;15</li>
+        <li><b>Stichprobenmittel:</b> &macr;x&nbsp;=&nbsp;(15,2+14,8+16,1+15,5+14,9+16,3+15,7+15,1)/8&nbsp;=&nbsp;123,6/8&nbsp;=&nbsp;<b>15,45</b></li>
+        <li><b>Korrigierte Varianz</b> (1/(n&minus;1)&nbsp;=&nbsp;1/7):
+          <br>Abweichungen (x&#x1D62;&minus;&macr;x)&sup2;: (15,2&minus;15,45)&sup2;&nbsp;=&nbsp;0,0625; (14,8&minus;15,45)&sup2;&nbsp;=&nbsp;0,4225; (16,1&minus;15,45)&sup2;&nbsp;=&nbsp;0,4225; (15,5&minus;15,45)&sup2;&nbsp;=&nbsp;0,0025; (14,9&minus;15,45)&sup2;&nbsp;=&nbsp;0,3025; (16,3&minus;15,45)&sup2;&nbsp;=&nbsp;0,7225; (15,7&minus;15,45)&sup2;&nbsp;=&nbsp;0,0625; (15,1&minus;15,45)&sup2;&nbsp;=&nbsp;0,1225
+          <br>Summe&nbsp;=&nbsp;2,12
+          <br>s*&sup2;&nbsp;=&nbsp;2,12/7&nbsp;&asymp;&nbsp;<b>0,3029</b> &nbsp; &rarr; &nbsp; s*&nbsp;&asymp;&nbsp;<b>0,5503</b>
+        </li>
+        <li><b>Teststatistik:</b>
+          $$T = \frac{\bar{x} - \mu_0}{s^*/\sqrt{n}} = \frac{15{,}45 - 15}{0{,}5503/\sqrt{8}} = \frac{0{,}45}{0{,}5503/2{,}828} = \frac{0{,}45}{0{,}1946} \approx 2{,}31$$
+        </li>
+        <li><b>Freiheitsgrade:</b> df&nbsp;=&nbsp;n&minus;1&nbsp;=&nbsp;7</li>
+        <li><b>Kritischer Wert:</b> t&#x2087;;&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;1,895 (aus t-Tabelle, Spalte 0,95)</li>
+        <li><b>Entscheidung:</b> g&nbsp;&asymp;&nbsp;2,31&nbsp;&gt;&nbsp;1,895 &rarr; g liegt im Ablehnbereich &rarr; <b>H&#x2080; ablehnen</b>.</li>
+      </ol>
+      <p><b>Interpretation:</b> Auf dem 5%-Niveau ist die mittlere Tagesproduktion signifikant h&ouml;her als 15 Tonnen.</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Pr&uuml;fer:</div>
+        <details class="f"><summary>Warum n&minus;1 im Nenner der Varianz?</summary><div class="body">Der Sch&auml;tzer s*&sup2;&nbsp;=&nbsp;&frac12;/(n&minus;1) &sum;(x&#x1D62;&minus;&macr;x)&sup2; ist erwartungstreu f&uuml;r &sigma;&sup2;. Die Division durch n w&uuml;rde den Bias unterschr&auml;nken &mdash; der Mittelwert &macr;x wurde bereits aus den Daten gesch&auml;tzt, weshalb man einen Freiheitsgrad verliert.</div></details>
+        <details class="f"><summary>Wie liest man t&#x2087;;&#x2080;&#x2C;&#x2079;&#x2085; aus der Tabelle ab?</summary><div class="body">In der t-Tabelle: Zeile df&nbsp;=&nbsp;7, Spalte p&nbsp;=&nbsp;0,95 &rarr; 1,895. Bei einseitigem Test auf Niveau &alpha;&nbsp;=&nbsp;0,05 ist der kritische Wert das (1&minus;&alpha;)-Quantil, also das 0,95-Quantil (nicht 0,975).</div></details>
+        <details class="f"><summary>Welchen p-Wert-Bereich k&ouml;nnte man angeben?</summary><div class="body">T&nbsp;&asymp;&nbsp;2,31, df&nbsp;=&nbsp;7: Aus Tabelle t&#x2087;;&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;1,895 und t&#x2087;;&#x2080;&#x2C;&#x2079;&#x2087;&#x2085;&nbsp;=&nbsp;2,365. Da 1,895&nbsp;&lt;&nbsp;2,31&nbsp;&lt;&nbsp;2,365, liegt der einseitige p-Wert im Bereich (0,025;&nbsp;0,05).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 3: Probeklausur 8a + 8c -->
+  <div class="item">
+    <span class="domain">Aufgabe 3 &mdash; t-Test einseitig (Probeklausur 8a + 8c) (G4)</span>
+    <div class="scn">Eine K&uuml;hlkette soll sicherstellen, dass die mittlere K&uuml;hlschranktemperatur h&ouml;chstens &mu;&#x2080;&nbsp;=&nbsp;7&nbsp;&deg;C betr&auml;gt. F&uuml;nf Kontrollmessungen ergeben (in &deg;C):<br>
+    7,4 &nbsp; 6,9 &nbsp; 7,8 &nbsp; 8,1 &nbsp; 7,5<br>
+    Die Varianz ist unbekannt, die Temperatur sei normalverteilt. Signifikanzniveau &alpha;&nbsp;=&nbsp;2,5%.</div>
+    <div class="q">a)&nbsp;Testen Sie einseitig rechts: H&#x2080;:&nbsp;&mu;&nbsp;&le;&nbsp;7 gegen H&#x2081;:&nbsp;&mu;&nbsp;&gt;&nbsp;7. Berechnen Sie Teststatistik und treffen Sie die Entscheidung. &nbsp; b)&nbsp;Geben Sie den p-Wert-Bereich an (t&#x2084;;&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;2,132; t&#x2084;;&#x2080;&#x2C;&#x2079;&#x2087;&#x2085;&nbsp;=&nbsp;2,776).</div>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>Teil a):</b></p>
+      <ol>
+        <li><b>Stichprobenmittel:</b> &macr;x&nbsp;=&nbsp;(7,4+6,9+7,8+8,1+7,5)/5&nbsp;=&nbsp;37,7/5&nbsp;=&nbsp;<b>7,54</b></li>
+        <li><b>Korrigierte Varianz</b> (1/(5&minus;1)&nbsp;=&nbsp;1/4):
+          <br>Abweichungen: (7,4&minus;7,54)&sup2;&nbsp;=&nbsp;0,0196; (6,9&minus;7,54)&sup2;&nbsp;=&nbsp;0,4096; (7,8&minus;7,54)&sup2;&nbsp;=&nbsp;0,0676; (8,1&minus;7,54)&sup2;&nbsp;=&nbsp;0,3136; (7,5&minus;7,54)&sup2;&nbsp;=&nbsp;0,0016
+          <br>Summe&nbsp;=&nbsp;0,8120
+          <br>s*&sup2;&nbsp;=&nbsp;0,8120/4&nbsp;=&nbsp;0,203 &nbsp;&rarr;&nbsp; s*&nbsp;&asymp;&nbsp;0,4506
+        </li>
+        <li><b>Teststatistik:</b>
+          $$g = \frac{7{,}54 - 7{,}00}{0{,}4506/\sqrt{5}} = \frac{0{,}54}{0{,}2015} \approx 2{,}679$$
+        </li>
+        <li><b>Kritischer Wert</b> (einseitig rechts, df&nbsp;=&nbsp;4, &alpha;&nbsp;=&nbsp;0,025): t&#x2084;;&#x2080;&#x2C;&#x2079;&#x2087;&#x2085;&nbsp;=&nbsp;2,776</li>
+        <li><b>Entscheidung:</b> g&nbsp;&asymp;&nbsp;2,679&nbsp;&lt;&nbsp;2,776 &rarr; <b>H&#x2080; wird auf dem 2,5%-Niveau nicht abgelehnt.</b></li>
+      </ol>
+      <p><b>Teil b) p-Wert-Bereich:</b><br>
+      T&nbsp;&asymp;&nbsp;2,679; df&nbsp;=&nbsp;4. Aus t-Tabelle (Spalte 0,95 und 0,975):<br>
+      t&#x2084;;&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;2,132 und t&#x2084;;&#x2080;&#x2C;&#x2079;&#x2087;&#x2085;&nbsp;=&nbsp;2,776<br>
+      Da 2,132&nbsp;&lt;&nbsp;2,679&nbsp;&lt;&nbsp;2,776 gilt: <b>0,025&nbsp;&lt;&nbsp;p&nbsp;&lt;&nbsp;0,05</b> (einseitig)<br>
+      Interpretation: Auf dem 5%-Niveau w&uuml;rde H&#x2080; abgelehnt werden, auf dem 2,5%-Niveau nicht.</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Pr&uuml;fer:</div>
+        <details class="f"><summary>Warum einseitig und nicht zweiseitig?</summary><div class="body">Die Frage lautet: Ist die Temperatur signifikant &uuml;ber 7 &deg;C? Das ist eine einseitige Frage (rechts). H&#x2081;: &mu;&nbsp;&gt;&nbsp;7. Bei zweiseitigem Test w&uuml;rde man H&#x2080;: &mu;&nbsp;=&nbsp;7 testen und Abweichungen in beide Richtungen suchen &mdash; das entspricht nicht der inhaltlichen Frage.</div></details>
+        <details class="f"><summary>Was sagt uns p&nbsp;&in;&nbsp;(0,025; 0,05)?</summary><div class="body">Der p-Wert ist die kleinste Fehlerrate &alpha;, bei der wir noch ablehnen. p&nbsp;&in;&nbsp;(0,025; 0,05) hei&szlig;t: bei &alpha;&nbsp;=&nbsp;5% ablehnen, bei &alpha;&nbsp;=&nbsp;2,5% nicht mehr. Der genaue Wert liegt zwischen diesen Grenzen &mdash; in der Klausur gen&uuml;gt die Eingrenzung per Tabelle.</div></details>
+        <details class="f"><summary>Was bedeutet Nicht-Ablehnen inhaltlich?</summary><div class="body">Nicht Ablehnen bedeutet NICHT, dass die K&uuml;hlkette in Ordnung ist. Es bedeutet nur: Die Stichprobe liefert keine ausreichende Evidenz gegen H&#x2080;. Mit nur n&nbsp;=&nbsp;5 Messungen ist die Power gering; ein gr&ouml;&szlig;eres n k&ouml;nnte zu einem anderen Ergebnis f&uuml;hren.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 4: Chi2-Unabhaengigkeitstest -->
+  <div class="item">
+    <span class="domain">Aufgabe 4 &mdash; &chi;&sup2;-Unabh&auml;ngigkeitstest (G6)</span>
+    <div class="scn">In einer Befragung von n&nbsp;=&nbsp;200 Konsumenten wird erhoben, ob diese j&uuml;nger oder &auml;lter als 35 Jahre sind, und welche Zahlungsart sie bevorzugen (Bar, Karte, App). Die beobachteten H&auml;ufigkeiten lauten:
+    <table style="margin:.5rem 0">
+      <tr><th class="left">Altersgruppe</th><th>Bar</th><th>Karte</th><th>App</th><th>Zeilensumme</th></tr>
+      <tr><td class="left">Unter 35 Jahre</td><td>40</td><td>25</td><td>35</td><td>100</td></tr>
+      <tr><td class="left">35 Jahre und &auml;lter</td><td>50</td><td>40</td><td>10</td><td>100</td></tr>
+      <tr><td class="left"><b>Spaltensumme</b></td><td>90</td><td>65</td><td>45</td><td><b>200</b></td></tr>
+    </table></div>
+    <div class="q">Testen Sie auf dem Signifikanzniveau &alpha;&nbsp;=&nbsp;0,05, ob Altersgruppe und Zahlungsart unabh&auml;ngig sind. Berechnen Sie die erwarteten H&auml;ufigkeiten, die Pr&uuml;fgr&ouml;&szlig;e und treffen Sie die Entscheidung. &chi;&sup2;&#x2082;;&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;5,991.</div>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li><b>Hypothesen:</b> H&#x2080;: Altersgruppe und Zahlungsart sind unabh&auml;ngig &nbsp;vs.&nbsp; H&#x2081;: Es besteht ein Zusammenhang</li>
+        <li><b>Freiheitsgrade:</b> df&nbsp;=&nbsp;(K&minus;1)(L&minus;1)&nbsp;=&nbsp;(2&minus;1)(3&minus;1)&nbsp;=&nbsp;<b>2</b></li>
+        <li><b>Erwartete H&auml;ufigkeiten</b> (&ntilde;&#x1D48B;&#x2097;&nbsp;=&nbsp;N&#x1D48B;&bull;&nbsp;&middot;&nbsp;N&bull;&#x2097;&nbsp;/&nbsp;n):
+          <table style="margin:.4rem 0">
+            <tr><th class="left">Altersgruppe</th><th>Bar</th><th>Karte</th><th>App</th></tr>
+            <tr><td class="left">Unter 35 Jahre</td><td>100&middot;90/200&nbsp;=&nbsp;45,0</td><td>100&middot;65/200&nbsp;=&nbsp;32,5</td><td>100&middot;45/200&nbsp;=&nbsp;22,5</td></tr>
+            <tr><td class="left">35 Jahre und &auml;lter</td><td>100&middot;90/200&nbsp;=&nbsp;45,0</td><td>100&middot;65/200&nbsp;=&nbsp;32,5</td><td>100&middot;45/200&nbsp;=&nbsp;22,5</td></tr>
+          </table>
+          Alle &ntilde;&#x1D48B;&#x2097;&nbsp;&ge;&nbsp;5: Voraussetzung erf&uuml;llt.
+        </li>
+        <li><b>Pr&uuml;fgr&ouml;&szlig;e:</b>
+          $$g = \frac{(40-45)^2}{45}+\frac{(25-32{,}5)^2}{32{,}5}+\frac{(35-22{,}5)^2}{22{,}5}+\frac{(50-45)^2}{45}+\frac{(40-32{,}5)^2}{32{,}5}+\frac{(10-22{,}5)^2}{22{,}5}$$
+          $$= \frac{25}{45}+\frac{56{,}25}{32{,}5}+\frac{156{,}25}{22{,}5}+\frac{25}{45}+\frac{56{,}25}{32{,}5}+\frac{156{,}25}{22{,}5}$$
+          $$= 0{,}556+1{,}731+6{,}944+0{,}556+1{,}731+6{,}944 \approx 18{,}46$$
+        </li>
+        <li><b>Kritischer Wert:</b> &chi;&sup2;&#x2082;;&#x2080;&#x2C;&#x2079;&#x2085;&nbsp;=&nbsp;5,991</li>
+        <li><b>Entscheidung:</b> g&nbsp;&asymp;&nbsp;18,46&nbsp;&gt;&nbsp;5,991 &rarr; <b>H&#x2080; ablehnen</b> auf dem 5%-Niveau.</li>
+      </ol>
+      <p><b>Interpretation:</b> Altersgruppe und bevorzugte Zahlungsart h&auml;ngen statistisch signifikant zusammen. J&uuml;ngere Konsumenten bevorzugen h&auml;ufiger digitale Zahlungsarten (App), &auml;ltere eher Bargeld.</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Pr&uuml;fer:</div>
+        <details class="f"><summary>Warum ist der &chi;&sup2;-Test immer einseitig rechts?</summary><div class="body">&chi;&sup2;&nbsp;&ge;&nbsp;0 per Definition. Gro&szlig;e g-Werte zeigen gro&szlig;e Abweichung der beobachteten von den erwarteten H&auml;ufigkeiten &mdash; also Abh&auml;ngigkeit. Ein linker Ablehnbereich macht inhaltlich keinen Sinn (kein Zusammenhang w&auml;re g&nbsp;&asymp;&nbsp;0).</div></details>
+        <details class="f"><summary>Was w&auml;re wenn alle &ntilde;&#x1D48B;&#x2097;&nbsp;&lt;&nbsp;5?</summary><div class="body">Die Approximation durch die &chi;&sup2;-Verteilung ist dann nicht mehr zuverl&auml;ssig. L&ouml;sung: Kategorien zusammenfassen, bis alle erwarteten H&auml;ufigkeiten &ge;&nbsp;5 sind &mdash; oder exakten Fisher-Test verwenden (f&uuml;r 2&times;2-Tabellen).</div></details>
+        <details class="f"><summary>Was ist der Unterschied zwischen G6 und B2?</summary><div class="body">B2 (deskriptiv): Der &chi;&sup2;-Wert beschreibt die St&auml;rke des Zusammenhangs in den vorliegenden Daten (Kontingenzkoeffizient). G6 (induktiv): Wir testen, ob der Zusammenhang &uuml;ber die Stichprobe hinaus in der Grundgesamtheit gilt. Gleiche Teststatistik, anderes Ziel.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 5: Gauss-Test zweiseitig + p-Wert -->
+  <div class="item">
+    <span class="domain">Aufgabe 5 &mdash; Gau&szlig;-Test zweiseitig mit p-Wert-Berechnung (G3)</span>
+    <div class="scn">Ein Abf&uuml;llbetrieb stellt Flaschen her, die nominell 500&nbsp;ml enthalten sollen. Aus langjähriger Produktion ist &sigma;&nbsp;=&nbsp;2,5&nbsp;ml bekannt und der Inhalt normalverteilt. Eine Stichprobe von n&nbsp;=&nbsp;100 Flaschen ergibt &macr;x&nbsp;=&nbsp;499,3&nbsp;ml. Signifikanzniveau &alpha;&nbsp;=&nbsp;0,05 (zweiseitig).</div>
+    <div class="q">a)&nbsp;Testen Sie H&#x2080;:&nbsp;&mu;&nbsp;=&nbsp;500 gegen H&#x2081;:&nbsp;&mu;&nbsp;&ne;&nbsp;500. &nbsp; b)&nbsp;Berechnen Sie den p-Wert (nutzen Sie die N(0,1)-Tabelle: &Phi;(2,8)&nbsp;=&nbsp;0,9974).</div>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>Teil a):</b></p>
+      <ol>
+        <li><b>Hypothesen:</b> H&#x2080;: &mu;&nbsp;=&nbsp;500 &nbsp;vs.&nbsp; H&#x2081;: &mu;&nbsp;&ne;&nbsp;500 (zweiseitig)</li>
+        <li><b>Pr&uuml;fgr&ouml;&szlig;e:</b>
+          $$g = \frac{\bar{x} - \mu_0}{\sigma/\sqrt{n}} = \frac{499{,}3 - 500}{2{,}5/\sqrt{100}} = \frac{-0{,}7}{0{,}25} = -2{,}8$$
+        </li>
+        <li><b>Kritischer Wert</b> (zweiseitig, &alpha;&nbsp;=&nbsp;0,05): z&#x2080;&#x2C;&#x2079;&#x2087;&#x2085;&nbsp;=&nbsp;1,96</li>
+        <li><b>Ablehnbereich:</b> C&nbsp;=&nbsp;{g&nbsp;:&nbsp;|g|&nbsp;&gt;&nbsp;1,96}</li>
+        <li><b>Entscheidung:</b> |g|&nbsp;=&nbsp;2,8&nbsp;&gt;&nbsp;1,96 &rarr; <b>H&#x2080; ablehnen</b> auf dem 5%-Niveau.</li>
+      </ol>
+      <p><b>Teil b) p-Wert:</b><br>
+      g&nbsp;=&nbsp;&minus;2,8 (zweiseitig): p&nbsp;=&nbsp;2&nbsp;&middot;&nbsp;P(G&nbsp;&le;&nbsp;&minus;2,8)&nbsp;=&nbsp;2&nbsp;&middot;&nbsp;(1&nbsp;&minus;&nbsp;&Phi;(2,8))&nbsp;=&nbsp;2&nbsp;&middot;&nbsp;(1&nbsp;&minus;&nbsp;0,9974)&nbsp;=&nbsp;2&nbsp;&middot;&nbsp;0,0026&nbsp;=&nbsp;<b>0,0052</b><br>
+      Da p&nbsp;=&nbsp;0,0052&nbsp;&le;&nbsp;0,05 &rarr; H&#x2080; ablehnen. (Ergebnis stimmt mit a) &uuml;berein.)</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Pr&uuml;fer:</div>
+        <details class="f"><summary>Warum &Phi;(2,8) und nicht &Phi;(&minus;2,8)?</summary><div class="body">Wegen der Symmetrie der N(0,1): &Phi;(&minus;z)&nbsp;=&nbsp;1&nbsp;&minus;&nbsp;&Phi;(z). Die Tabelle tabelliert nur positive z-Werte. P(G&nbsp;&le;&nbsp;&minus;2,8)&nbsp;=&nbsp;1&nbsp;&minus;&nbsp;&Phi;(2,8)&nbsp;=&nbsp;1&nbsp;&minus;&nbsp;0,9974&nbsp;=&nbsp;0,0026.</div></details>
+        <details class="f"><summary>Warum beim zweiseitigen Test mit 2 multiplizieren?</summary><div class="body">Beim zweiseitigen Test z&auml;hlen Abweichungen in beide Richtungen. p&nbsp;=&nbsp;P(|G|&nbsp;&ge;&nbsp;|g|&nbsp;|&nbsp;H&#x2080;)&nbsp;=&nbsp;2&nbsp;&middot;&nbsp;P(G&nbsp;&le;&nbsp;&minus;|g|&nbsp;|&nbsp;H&#x2080;) (wegen Symmetrie). Der Faktor&nbsp;2 ber&uuml;cksichtigt beide Schwanzfl&auml;chen.</div></details>
+        <details class="f"><summary>Denkfehler: p&nbsp;=&nbsp;0,005 hei&szlig;t, H&#x2080; ist zu 0,5% wahr?</summary><div class="body">Falsch! Der p-Wert ist P(Statistik so extrem oder extremer | H&#x2080; wahr) &mdash; eine bedingte Wahrscheinlichkeit, keine Aussage &uuml;ber die Wahrheit von H&#x2080;. p&nbsp;=&nbsp;0,005 bedeutet: Wenn H&#x2080; stimmte, w&auml;ren so extreme Daten mit 0,5% Wahrscheinlichkeit zu beobachten.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="how" style="margin-top:1.6rem"><b>Nach dem Drill:</b> Notiere die 2&ndash;3 Stellen, an denen deine Rechnung gestockt hat &mdash; die kommen in die Wiederholung (Leitner Box 1).</div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; F&uuml;r KI kopieren</button>
+    <span style="color:var(--muted);font-size:.85rem">Optional: Pr&uuml;fer-Prompt + diese Drills f&uuml;r ChatGPT/Gemini.</span>
+  </div>
+  <div class="dnav">
+    <a href="dashboard.html">&#8617; Werk</a>
+    <a href="../lessons/landkarte-g.html">&#8593; Landkarte Block G</a>
+  </div>
+</main>
+<script src="_game.js"></script>
+<script>
+  var MODULE_NAME = 'Statistik';
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+</script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

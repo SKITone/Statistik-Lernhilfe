@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block-Boss H &middot; Statistik</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2rem 1rem 4rem;}
+  main{max-width:760px;margin:0 auto}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .kicker{color:#ff9d9d;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:1.8rem;margin:.2rem 0 .25rem}
+  .sub{color:var(--muted);font-size:.88rem;margin-bottom:1rem}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem;margin-bottom:.5rem}
+  .pill{font-size:.72rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#3a2330;color:#ffb3c8}
+  .q{font-size:1.05rem;font-weight:600;margin:.3rem 0 .9rem;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;margin:.45rem 0;padding:.75rem .95rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);cursor:pointer;font:inherit;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:rgba(55,211,153,.18);border-color:var(--good)}
+  .opt.wrong{background:rgba(255,107,107,.15);border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:.8rem;font-size:.96rem;min-height:1.2em}
+  .fb .why{color:var(--muted);display:block;margin-top:.3rem;font-size:.9rem}
+  .btn{font:inherit;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);padding:.55rem .95rem;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--accent)}
+  .next{margin-top:1rem;display:none}
+  .progress{height:7px;border-radius:6px;background:#10142a;border:1px solid #34407a;overflow:hidden;margin:.2rem 0 1rem}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd166);width:0;transition:width .3s}
+  .result{text-align:center}
+  .bigpct{font-size:3rem;font-weight:800;line-height:1;margin:.3rem 0}
+  .bigpct.on{color:var(--good)} .bigpct.off{color:var(--gold)}
+  .gradeline{font-size:1.05rem;margin:.3rem 0}
+  .bestline{color:var(--muted);font-size:.9rem;margin:.2rem 0 .4rem}
+  .online{background:rgba(55,211,153,.12);border:1px solid var(--good);border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#bdf3da}
+  .online b{color:var(--good)} .online span{color:var(--muted);font-size:.9rem}
+  .notonline{background:rgba(255,209,102,.1);border:1px solid #6b5330;border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#ffe09f;font-size:.95rem}
+  .actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0 .4rem}
+  .actions .btn.go{background:rgba(110,168,254,.16);border-color:#34407a;color:var(--accent)}
+  .drillnote{color:var(--muted);font-size:.86rem;margin-top:.6rem}.drillnote a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="dashboard.html">&#8617; Werk</a><span>Block H &middot; Boss</span></div>
+  <div class="kicker">&#x2694; Block-Boss</div>
+  <h1>Boss H: Schätzen &amp; Testen in der Regression</h1>
+  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Subsystem H online.</b> Bester Versuch zählt &mdash; du darfst beliebig oft antreten.</div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="card" id="stage"></div>
+</main>
+
+<script src="_game.js"></script>
+<script>
+  const KEY = "statistik", BLOCK = "H";
+  const DRILL = "transfer-drill-h.html";
+
+  const QUESTIONS = [
+    {
+      q: "Ein Regressionsmodell mit $n=10$ liefert $\\hat{\\beta}_1 = 0{,}761$ und $\\mathrm{SE}(\\hat{\\beta}_1) = 0{,}1376$. Welcher t-Wert ergibt sich?",
+      options: [
+        "t = 5,53",
+        "t = 0,18",
+        "t = 7,61"
+      ],
+      correct: 0,
+      why: "T = 0,761 / 0,1376 = 5,53. Der SE steht immer im Nenner."
+    },
+    {
+      q: "Warum hat die t-Verteilung im einfachen Regressionstest $n-2$ Freiheitsgrade?",
+      options: [
+        "Weil zwei Beobachtungen immer auf der Gerade liegen",
+        "Weil zwei Parameter ($\\beta_0$ und $\\beta_1$) aus den Daten geschaetzt werden",
+        "Weil die t-Verteilung immer einen Freiheitsgrad weniger hat als die Normalverteilung"
+      ],
+      correct: 1,
+      why: "Jeder geschaetzte Parameter 'verbraucht' einen Freiheitsgrad. Hier werden beta_0 und beta_1 geschaetzt: n - 2 verbleiben fuer die Residualvarianz."
+    },
+    {
+      q: "Fuer ein Modell mit $n=12$ und $H_0: \\beta_1 = 0$ (zweiseitig, $\\alpha = 0{,}05$): Welches Quantil wird benoetigt?",
+      options: [
+        "$t_{10;\\,0{,}95} = 1{,}812$",
+        "$t_{11;\\,0{,}975} = 2{,}201$",
+        "$t_{10;\\,0{,}975} = 2{,}228$"
+      ],
+      correct: 2,
+      why: "Freiheitsgrade: n-2 = 10. Zweiseitig zum 5%-Niveau: Quantil 1 - alpha/2 = 0,975. Also t_{10; 0,975} = 2,228."
+    },
+    {
+      q: "Fuer $n=10$ wurde berechnet: $\\hat{\\sigma}^2 = 0{,}871$, $\\sum x_i^2 - n\\bar{x}^2 = 46$. Wie gross ist $\\mathrm{SE}(\\hat{\\beta}_1)$?",
+      options: [
+        "SE = 0,1376",
+        "SE = 0,0189",
+        "SE = 0,0434"
+      ],
+      correct: 0,
+      why: "SE(beta_1) = sqrt(sigma_hat^2 / (sum x_i^2 - n*xbar^2)) = sqrt(0,871 / 46) = sqrt(0,0189) = 0,1376."
+    },
+    {
+      q: "Was bedeutet es, wenn das 95%-Konfidenzintervall fuer $\\beta_1$ den Wert null enthaelt?",
+      options: [
+        "$H_0: \\beta_1 = 0$ wird auf dem 5%-Niveau abgelehnt",
+        "$H_0: \\beta_1 = 0$ wird auf dem 5%-Niveau nicht abgelehnt",
+        "Das Modell ist falsch und muss neu berechnet werden"
+      ],
+      correct: 1,
+      why: "Ein (1-alpha)-KI entspricht dem Nicht-Ablehnungsbereich des zweiseitigen Tests. Liegt 0 im KI => H_0 wird beibehalten (nicht abgelehnt)."
+    },
+    {
+      q: "Gegeben: $\\hat{y}_0 = 5{,}56$, $n=10$, $\\hat{\\sigma} = 0{,}933$, $t_{8;0{,}975}=2{,}306$. Welcher der folgenden Ausdruecke steht unter der Wurzel im 95%-Prognoseintervall (bei $x_0 = \\bar{x}$)?",
+      options: [
+        "$\\frac{1}{n} = 0{,}1$",
+        "$1 + \\frac{1}{n} = 1{,}1$",
+        "$1 + \\frac{1}{n} + \\frac{(x_0-\\bar{x})^2}{\\sum x_i^2-n\\bar{x}^2} = 1{,}1$"
+      ],
+      correct: 2,
+      why: "Im Prognoseintervall steht 1 + 1/n + (x0 - xbar)^2 / (sum x_i^2 - n*xbar^2). Bei x0 = xbar faellt der letzte Term weg: 1 + 1/10 = 1,1. Das '+1' ist der Unterschied zum KI des Mittelwerts."
+    },
+    {
+      q: "Welches Intervall ist bei gleichem $x_0$ immer breiter: Prognoseintervall (PI) oder Konfidenzintervall des Mittelwerts (KI)?",
+      options: [
+        "Das KI des Mittelwerts, weil es alle Unsicherheiten einschliesst",
+        "Das Prognoseintervall, weil es zusaetzlich die Einzelwert-Streuung beruecksichtigt",
+        "Beide sind gleich breit, nur der Mittelpunkt verschiebt sich"
+      ],
+      correct: 1,
+      why: "Das PI enthaelt '+1' unter der Wurzel (Varianz des Einzelwerts epsilon_0 hinzukommt). Das KI des Mittelwerts hat kein '+1'. Daher ist das PI immer breiter."
+    },
+    {
+      q: "Wie unterscheidet sich $\\hat{\\sigma}^2 = \\frac{1}{n-2}\\sum\\hat{\\varepsilon}_i^2$ von der deskriptiven Varianz $s^2 = \\frac{1}{n}\\sum(y_i - \\bar{y})^2$ aus Block A?",
+      options: [
+        "Nur die Formel der Abweichungen unterscheidet sich, der Teiler ist gleich",
+        "Der Teiler ist n-2 statt n, weil zwei Parameter geschaetzt wurden; die Residuen gehen von der Regressionsgeraden ab, nicht vom Mittelwert",
+        "Es gibt keinen Unterschied ausser der Notation"
+      ],
+      correct: 1,
+      why: "Zwei Unterschiede: (1) Teiler n-2 (Freiheitsgrade: 2 Parameter geschaetzt) vs. n bei der deskriptiven Varianz. (2) Abweichungen von der Regressionsgeraden (Residuen) vs. vom Mittelwert."
+    }
+  ];
+
+  const stage = document.getElementById("stage"), prog = document.getElementById("prog");
+  const comma = function(x){ return x.toFixed(1).replace(".", ","); };
+  let idx = 0, correctCount = 0, shownCorrect = 0;
+
+  function setProg(){ prog.style.width = Math.round(idx / QUESTIONS.length * 100) + "%"; }
+
+  function renderQ(){
+    setProg();
+    const c = QUESTIONS[idx];
+    stage.innerHTML =
+      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Exam-Modus</span></div>' +
+      '<div class="q">' + c.q + '</div><div id="opts"></div><div class="fb" id="fb"></div>' +
+      '<button class="btn next" id="next">Weiter &#x2192;</button>';
+    const opts = document.getElementById("opts");
+    const order = Game.shuffle(c.options.map(function(_, i){ return i; }));
+    shownCorrect = order.indexOf(c.correct);
+    order.forEach(function(origI, pos){
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = c.options[origI]; b.onclick = function(){ answer(pos); };
+      opts.appendChild(b);
+    });
+    document.getElementById("next").onclick = advance;
+    if(window.renderMathInElement){
+      renderMathInElement(stage,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    }
+  }
+  function answer(i){
+    const c = QUESTIONS[idx], opts = [...document.querySelectorAll(".opt")];
+    opts.forEach(function(o){ o.disabled = true; });
+    const right = i === shownCorrect;
+    opts[shownCorrect].classList.add("correct");
+    if (!right) opts[i].classList.add("wrong");
+    if (right) correctCount++;
+    const fb = document.getElementById("fb");
+    fb.style.color = right ? "var(--good)" : "var(--bad)";
+    fb.innerHTML = (right ? "&#x2705; Richtig! " : "&#x274C; Nein. ") + '<span class="why">' + c.why + '</span>';
+    document.getElementById("next").style.display = "inline-block";
+  }
+  function advance(){ idx++; (idx < QUESTIONS.length) ? renderQ() : renderResult(); }
+
+  function renderResult(){
+    prog.style.width = "100%";
+    const pct = Math.round(correctCount / QUESTIONS.length * 100);
+    const thisGrade = Game.gradeFromPct(pct);
+    const r = Game.recordBoss(KEY, BLOCK, pct);
+    let html = '<div class="result">';
+    html += '<div class="bigpct ' + (r.online ? "on" : "off") + '">' + pct + '%</div>';
+    html += '<div class="gradeline">Dieser Versuch: <b>Note ' + comma(thisGrade) + '</b> &middot; ' + correctCount + '/' + QUESTIONS.length + ' richtig</div>';
+    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zaehlt fuers Werk</div>';
+    if (r.online) {
+      html += '<div class="online">&#x1F7E2; Subsystem H geht <b>ONLINE</b> &#x2605;<br><span>Die Kachel im Werk leuchtet jetzt &mdash; Note ' + comma(r.grade) + '.</span></div>';
+    } else {
+      html += '<div class="notonline">&#x1F512; Noch nicht online &mdash; noetig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen, das Subsystem bleibt nur grau.</div>';
+    }
+    html += '<div class="actions"><button class="btn" id="retry">&#x21BB; Nochmal antreten</button>' +
+            '<a class="btn go" href="dashboard.html">&#x1F3ED; Zum Werk</a></div>';
+    if (DRILL) html += '<div class="drillnote">&#x1F4A1; Jetzt laut ueben: <a href="' + DRILL + '">Transfer-Drill Block H</a> (offen, nicht gewertet).</div>';
+    html += '</div>';
+    stage.innerHTML = html;
+    document.getElementById("retry").onclick = function(){ idx = 0; correctCount = 0; renderQ(); };
+  }
+
+  renderQ();
+</script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

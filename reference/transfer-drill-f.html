@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer-Drill &middot; Block F &mdash; Parameterschätzung</title>
+<style>
+  :root{--ink:#1a1f2e;--muted:#5b6478;--accent:#2563eb;--gold:#b45309;--line:#d7dce8;--pred:#7c3aed;--dig:#ea580c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:1.5rem}
+  main{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.9rem;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+  h1{font-size:1.55rem;margin:0 0 .2rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem}.sub b{color:var(--gold)}
+  .how{background:#fffbeb;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;margin:.6rem 0 1.4rem;font-size:.9rem}
+  h2{font-size:1.1rem;margin:1.8rem 0 .3rem;color:var(--accent);border-bottom:2px solid #eef2fb;padding-bottom:.2rem}
+  .item{border:1px solid var(--line);border-radius:11px;padding:.85rem 1rem;margin:.8rem 0;background:#fff}
+  .domain{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);padding:.1rem .55rem;border-radius:999px;margin-bottom:.4rem}
+  .scn{font-size:.93rem;margin:.2rem 0}
+  .q{font-weight:700;margin:.45rem 0;color:var(--ink)}.q::before{content:"❓ "}
+  details{margin:.4rem 0;border-radius:9px;overflow:hidden}
+  details.ans{border:1px solid #e0d4f7}
+  details.ans>summary{background:#f3eefe;color:var(--pred);font-weight:700;padding:.5rem .8rem;cursor:pointer;list-style:none}
+  details.ans[open]>summary{border-bottom:1px solid #e0d4f7}
+  .body{padding:.6rem .85rem;font-size:.92rem;background:#faf8ff}
+  .dig{margin-top:.7rem}.dig>.lead{font-weight:700;color:var(--dig);font-size:.85rem;margin:.3rem 0}
+  details.f{border:1px solid #f6d8c2;margin:.3rem 0}
+  details.f>summary{background:#fff4ec;color:var(--dig);font-weight:600;padding:.4rem .7rem;cursor:pointer;font-size:.88rem;list-style:none}
+  details.f .body{background:#fffaf6;font-size:.9rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"&#x25B8; ";font-weight:700}
+  details[open]>summary::before{content:"&#x25BE; "}
+  b.key{color:var(--accent)}
+  ol{padding-left:1.4rem}li{margin:.3rem 0}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem 0 .4rem}
+  .copyai{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{background:#eef3ff}
+  .dnav{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .dnav a{color:var(--accent);text-decoration:none;font-weight:700}
+  @media print{body{background:#fff;padding:0}main{border:none;box-shadow:none}.item{break-inside:avoid}.aibar,.dnav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>&#127919; Transfer-Drill &mdash; Block F: Parameterschätzung</h1>
+  <div class="sub">Der Prüfer testet, ob du dein Wissen auf <b>Ungesehenes</b> überträgst &mdash; und bohrt nach. Szenarien aus <b>fremden Domänen</b>, jedes mit Nachbohr-Kette.</div>
+  <div class="how"><b>So drillst du:</b> Szenario + Frage lesen &rarr; <b>Antwort LAUT sagen</b> (nicht denken &mdash; sprechen!) &rarr; erst dann "Musterantwort" öffnen. Dann die orangen "Prüfer bohrt"-Fragen: jede erst selbst beantworten, dann aufdecken. Wo es stockt &rarr; das ist dein Lernpunkt.</div>
+
+  <h2>Block F &mdash; Parameterschätzung: Punktschätzung, KI für &mu;, KI für &sigma;<sup>2</sup></h2>
+
+  <!-- Aufgabe 1: F1 Punktschaetzung (Medizin) -->
+  <div class="item">
+    <span class="domain">Medizin</span>
+    <div class="scn">Eine klinische Studie misst den Blutdruck (mmHg) bei n=6 Patienten nach Einnahme eines Wirkstoffs: {128, 134, 121, 130, 127, 132}. Die Varianz des Blutdrucks in der Grundgesamtheit ist unbekannt.</div>
+    <div class="q">Berechnen Sie den Punktschätzer für &mu; und den erwartungstreuen Schätzer für &sigma;<sup>2</sup>. Warum verwenden Sie 1/(n&minus;1) und nicht 1/n?</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <ol>
+        <li><b>Mittelwert:</b> x&#773; = (128+134+121+130+127+132)/6 = 772/6 &asymp; 128,67 mmHg</li>
+        <li><b>Abweichungsquadrate:</b><br>
+          (128&minus;128,67)&sup2; = 0,449<br>
+          (134&minus;128,67)&sup2; = 28,409<br>
+          (121&minus;128,67)&sup2; = 58,849<br>
+          (130&minus;128,67)&sup2; = 1,769<br>
+          (127&minus;128,67)&sup2; = 2,789<br>
+          (132&minus;128,67)&sup2; = 11,089<br>
+          Summe = 103,354
+        </li>
+        <li><b>Korrigierte Varianz:</b> s*&sup2; = 103,354/(6&minus;1) = 103,354/5 = 20,671 (mmHg)&sup2;</li>
+      </ol>
+      <p>Begründung 1/(n&minus;1): Die deskriptive Varianz (1/n) unterschätzt &sigma;&sup2; systematisch, weil x&#773; aus denselben Daten stammt und dadurch näher an den Beobachtungen liegt als &mu;. E(s&sup2;) = (n&minus;1)/n &middot; &sigma;&sup2; &lt; &sigma;&sup2;. Die Korrektur auf 1/(n&minus;1) macht den Schätzer <b class="key">erwartungstreu</b>: E(s*&sup2;) = &sigma;&sup2;.</p>
+      <div class="dig"><div class="lead">&#8623; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Was passiert für sehr großes n mit dem Unterschied zwischen 1/n und 1/(n&minus;1)?</summary><div class="body">Für großes n gilt (n&minus;1)/n &rarr; 1, der Unterschied wird vernachlässigbar. Bei n=6 beträgt der Faktor 5/6 = 0,833 &mdash; immerhin 16,7% Unterschätzung ohne Korrektur.</div></details>
+        <details class="f"><summary>Ist x&#773; ebenfalls erwartungstreu für &mu;?</summary><div class="body">Ja: E(X&#773;) = E((X&sub;1;+...+X&sub;n;)/n) = n&middot;&mu;/n = &mu;. Der Stichprobenmittelwert ist immer erwartungstreu für &mu;, unabhängig von der Verteilung.</div></details>
+        <details class="f"><summary>Wie nennt man einen Schätzer, der für n &rarr; &infin; gegen &theta; konvergiert?</summary><div class="body">Konsistenter Schätzer. Sowohl x&#773; als auch s*&sup2; sind konsistent. Konsistenz ist eine schwächere Eigenschaft als Erwartungstreue: konsistent heißt "wird besser mit mehr Daten", nicht "ist im Schnitt korrekt".</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 2: F2 KI fuer mu (Ingenieurwesen) -->
+  <div class="item">
+    <span class="domain">Ingenieurwesen</span>
+    <div class="scn">Ein Materialprüfer misst die Zugfestigkeit (kN/mm&sup2;) einer Stahllegierung. Stichprobe n=12: x&#773; = 580, s* = 24. Die Zugfestigkeit ist normalverteilt, &sigma;&sup2; unbekannt. Gesucht: zweiseitiges 95%-KI für &mu;. Quantil: t(11; 0,975) = 2,201.</div>
+    <div class="q">Berechnen Sie das 95%-KI für &mu; und interpretieren Sie das Ergebnis. Wie würde sich das Intervall verändern, wenn n auf 48 verdoppelt (Stichprobengröße 4-fach)?</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <ol>
+        <li><b>&alpha; = 0,05; df = 11; Quantil t(11;0,975) = 2,201</b></li>
+        <li><b>Standardfehler:</b> s*/&radic;n = 24/&radic;12 = 24/3,464 = 6,928</li>
+        <li><b>Halbbreite:</b> 2,201 &times; 6,928 = 15,249</li>
+        <li><b>KI:</b> [580 &minus; 15,2; 580 + 15,2] = [564,8; 595,2] kN/mm&sup2;</li>
+      </ol>
+      <p><b>Interpretation:</b> Mit 95% Wahrscheinlichkeit liegt der wahre mittlere Zugfestigkeitswert der Legierung zwischen 564,8 und 595,2 kN/mm&sup2;.</p>
+      <p><b>Einfluss von n=48:</b> Neue Halbbreite &propto; 1/&radic;48 = 1/(2&radic;12). Da n viermal so groß, halbiert sich die Breite (1/&radic;4 = 1/2): Neue Halbbreite &asymp; 7,6; neues KI ca. [572,4; 587,6].</p>
+      <div class="dig"><div class="lead">&#8623; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum wird hier t statt z verwendet?</summary><div class="body">Weil &sigma;&sup2; unbekannt ist und durch s* geschätzt wird. Das führt zu einem t(n&minus;1)-verteilten Quotienten. Wäre &sigma; bekannt, würde z verwendet. Bei n&ge;30 approximiert t die Normalverteilung gut, aber hier n=12: t-Verteilung zwingend.</div></details>
+        <details class="f"><summary>Was ist mit 95% gemeint genau?</summary><div class="body">Das Verfahren (nicht das konkrete Intervall!) liefert in 95% aller Fälle ein Intervall, das den wahren &mu; enthält. Für das berechnete [564,8; 595,2] gilt: Entweder &mu; liegt drin oder nicht (kein "Zufallsproblem" mehr nach Berechnung).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 3: F3 KI fuer sigma^2 (Lebensmittelkontrolle) -->
+  <div class="item">
+    <span class="domain">Lebensmittelkontrolle</span>
+    <div class="scn">Eine Abfüllanlage füllt Flaschen mit Mineralwasser. Aus einer Stichprobe von n=10 Flaschen ergibt sich: x&#773; = 500,3 ml, s*&sup2; = 4,9 ml&sup2;. Das Füllgewicht ist normalverteilt. Gesucht: zweiseitiges 90%-KI für &sigma;&sup2;. Quantile: &chi;&sup2;(9; 0,05) = 3,325; &chi;&sup2;(9; 0,95) = 16,919.</div>
+    <div class="q">Berechnen Sie das 90%-KI für &sigma;&sup2; und erläutern Sie, warum das Intervall asymmetrisch ist.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <ol>
+        <li><b>&alpha; = 0,10; df = 9; &chi;&sup2;-Quantile: 3,325 und 16,919</b></li>
+        <li><b>Zähler:</b> (n&minus;1)&times;s*&sup2; = 9 &times; 4,9 = 44,1</li>
+        <li><b>Untere Grenze:</b> 44,1 / 16,919 = 2,607 ml&sup2;</li>
+        <li><b>Obere Grenze:</b> 44,1 / 3,325 = 13,263 ml&sup2;</li>
+      </ol>
+      <p><b>Ergebnis:</b> 90%-KI: [2,607; 13,263] ml&sup2;.</p>
+      <p><b>Asymmetrie:</b> Die Pivotgröße (n&minus;1)s*&sup2;/&sigma;&sup2; ~ &chi;&sup2;(9) ist rechtschief und nicht symmetrisch um einen zentralen Wert. Das 5%-Quantil (3,325) und das 95%-Quantil (16,919) sind nicht gleich weit vom Median entfernt. Das überträgt sich auf die Grenzen des KI.</p>
+      <div class="dig"><div class="lead">&#8623; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum steht das große Quantil im Nenner der unteren Grenze?</summary><div class="body">Weil größerer Nenner kleinerer Bruch. Beim Umformungsschritt (Ungleichung nach &sigma;&sup2; auflösen durch Kehrwert-Bildung) dreht sich die Ungleichungsrichtung um: Das größte &chi;&sup2;-Quantil landet im Nenner der <em>kleinsten</em> (unteren) Grenze.</div></details>
+        <details class="f"><summary>Was passiert mit dem KI fuer sigma^2, wenn man das Konfidenzniveau auf 99% erhöht?</summary><div class="body">Die Quantile verschieben sich: &chi;&sup2;(9;0,005) und &chi;&sup2;(9;0,995) werden verwendet. Das kleinere Quantil (linke Seite) wird noch kleiner, das große noch größer &mdash; das KI wird breiter (mehr Sicherheit kostet Präzision).</div></details>
+        <details class="f"><summary>Muss man bei F3 Normalverteilung der Grundgesamtheit annehmen?</summary><div class="body">Ja! Satz 7.23 setzt explizit eine normalverteilte Grundgesamtheit voraus. Das KI fuer sigma&sup2; auf Basis der chi&sup2;-Verteilung ist <em>nicht</em> robust gegen Abweichungen von der Normalverteilung (im Gegensatz zum KI fuer &mu; mit dem zentralen Grenzwertsatz).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 4: Kombiniert F2 + F3 (Umwelttechnik) -->
+  <div class="item">
+    <span class="domain">Umwelttechnik</span>
+    <div class="scn">Eine Messstation erfasst Feinstaubkonzentration (&micro;g/m&sup3;). Stichprobe n=7: {38, 42, 35, 40, 44, 37, 39}. Normalverteilung angenommen. Gesucht: (a) 95%-KI für &mu;, (b) 90%-KI für &sigma;&sup2;. Quantile: t(6;0,975)=2,447; &chi;&sup2;(6;0,05)=1,635; &chi;&sup2;(6;0,95)=12,592.</div>
+    <div class="q">Berechnen Sie beide Konfidenzintervalle vollständig mit Rechenweg. Welche Quantiltabelle benutzen Sie wo?</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p><b>Vorbereitung:</b></p>
+      <ol>
+        <li>x&#773; = (38+42+35+40+44+37+39)/7 = 275/7 = 39,286 &micro;g/m&sup3;</li>
+        <li>Abweichungsquadrate: (38&minus;39,286)&sup2;=1,653; (42&minus;39,286)&sup2;=7,367; (35&minus;39,286)&sup2;=18,367; (40&minus;39,286)&sup2;=0,510; (44&minus;39,286)&sup2;=22,224; (37&minus;39,286)&sup2;=5,224; (39&minus;39,286)&sup2;=0,082</li>
+        <li>Summe = 55,427; s*&sup2; = 55,427/6 = 9,238; s* = 3,040</li>
+      </ol>
+      <p><b>(a) 95%-KI fuer mu:</b> t(6;0,975)=2,447, Standardfehler = 3,040/&radic;7 = 1,149</p>
+      <p>KI: [39,286 &minus; 2,447&times;1,149; 39,286 + 2,447&times;1,149] = [39,286 &minus; 2,812; 39,286 + 2,812] = <b>[36,47; 42,10] &micro;g/m&sup3;</b></p>
+      <p><b>(b) 90%-KI fuer sigma&sup2;:</b> Zähler = 6&times;9,238 = 55,428<br>
+      Untere Grenze: 55,428/12,592 = 4,402<br>
+      Obere Grenze: 55,428/1,635 = 33,908<br>
+      KI: <b>[4,40; 33,91] (&micro;g/m&sup3;)&sup2;</b></p>
+      <p><b>Tabellen:</b> Für (a) t-Tabelle (Zeile df=6, Spalte 0,975). Für (b) &chi;&sup2;-Tabelle (Zeile n=6, Spalten 0,05 und 0,95 fuer alpha=0,10).</p>
+      <div class="dig"><div class="lead">&#8623; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum sind bei (a) 95% und bei (b) 90% verschiedene Quantile nötig?</summary><div class="body">Weil unterschiedliche Parameter und unterschiedliche Konfidenzniveaus gewählt wurden. Bei (a): &alpha;=0,05, Quantil bei 1&minus;&alpha;/2=0,975. Bei (b): &alpha;=0,10, Quantile bei &alpha;/2=0,05 und 1&minus;&alpha;/2=0,95. Immer zuerst &alpha; aus dem Konfidenzniveau ableiten!</div></details>
+        <details class="f"><summary>Sind s*^2 aus (b) in KI von (b) enthalten?</summary><div class="body">Ja, immer! s*&sup2; ist der Punktschätzer und liegt per Konstruktion stets im KI. Hier: 4,40 &lt; 9,238 &lt; 33,91. Das ist eine schnelle Plausibilitätsprüfung.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="how" style="margin-top:1.6rem"><b>Nach dem Drill:</b> Notier die 2&ndash;3 Stellen, an denen du beim lauten Antworten gestockt hast &mdash; die kommen in die Wiederholung (Leitner Box 1) und in die Mock-Prüfung.</div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Für KI kopieren</button>
+    <span style="color:var(--muted);font-size:.85rem">Optional: Prüfer-Prompt + diese Drills für ChatGPT/Gemini.</span>
+  </div>
+  <div class="dnav">
+    <a href="dashboard.html">&#8617; Werk</a>
+    <a href="../lessons/landkarte-f.html">&#8593; Landkarte Block F</a>
+  </div>
+</main>
+<script src="_game.js"></script>
+<script>
+  const MODULE_NAME = "Statistik";
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+</script>
+</body>
+</html>

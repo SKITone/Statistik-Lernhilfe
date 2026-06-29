@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G5 · Zwei-Stichproben-t-Test</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}.done .done-btn:hover{transform:translateY(-1px)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.copyai:hover{border-color:var(--accent)}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}details.ans>summary::before{content:"💡 Musterantwort — erst LAUT antworten, dann öffnen "}details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}details.f>summary::before{content:"↯ Prüfer bohrt: "}details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  table{width:100%;border-collapse:collapse;margin:.7rem 0;font-size:.9rem}th{background:#0c0f1d;color:var(--accent);padding:.4rem .7rem;text-align:left}td{padding:.35rem .7rem;border-bottom:1px solid #2a3157}tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik · Block G · Atom G5</div>
+  <h1>Zwei-Stichproben-Vergleich</h1>
+  <div class="src">Quelle: <b>Abschnitt 9.2, Folien 392–420</b> · Vergleich zweier unabhangiger Stichproben.</div>
+  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei › <b>Station 7 · "Das Urteil fällen"</b> › Block G › <b style="color:#e8ebf5">G5 · Zwei-Stichproben</b></div>
+
+  <div class="card scene">
+    <h2>🎬 Verdient Gruppe A mehr als Gruppe B?</h2>
+    <p>Die Daten-Detektei vergleicht zwei unabhangige Stichproben: n = 12 Beobachtungen aus Gruppe A (x̄_A = 647,5; s̃²_A = 18875) und m = 9 aus Gruppe B (x̄_B = 660; s̃²_B = 5875). Sind die Mittelwerte signifikant verschieden? α = 0,05.</p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Wozu brauchen wir bei zwei unabhangigen Stichproben die "gepoolte Varianz"?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Um unter Varianzgleichheit beide Stichproben gemeinsam zur Schatzung von σ² zu nutzen</button>
+      <button class="pbtn" onclick="rev('r1')">Um die Summe der Varianzen zu berechnen</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Gemeinsame Schatzung von σ².</b> Wenn wir annehmen, dass beide Gruppen dieselbe Varianz σ² haben (Varianzgleichheit), dann konnen wir beide Stichproben zusammennutzen: S̃² = [(n-1)·s̃²_X + (m-1)·s̃²_Y] / (n+m-2). Das liefert eine stabilere Schatzung als die Einzelvarianzen.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Ubersicht</span> Drei Falle beim Zwei-Stichproben-Test</h2>
+    <table>
+      <tr><th>Varianzen</th><th>Test</th><th>Freiheitsgrade</th></tr>
+      <tr><td>Bekannt (σ²_X, σ²_Y)</td><td>Gauß-Test (Satz 9.13)</td><td>—</td></tr>
+      <tr><td>Unbekannt, gleich (σ²_X=σ²_Y=σ²)</td><td>t-Test mit gepoolter Varianz</td><td>df = n+m−2</td></tr>
+      <tr><td>Unbekannt, ungleich</td><td>Welch-Test (approx.)</td><td>df = k (Welch-Formel)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Fall 1</span> Bekannte Varianzen — Gauß-Test (Bsp. 9.13)</h2>
+    <p><b>Gegeben:</b> Zwei Schulklassen. X: n=4, x̄=21, σ²_X=9. Y: m=8, ȳ=23, σ²_Y=4. α=0,05, zweiseitig.</p>
+    <div class="formula">$$G = \frac{\bar{X} - \bar{Y}}{\sqrt{\sigma_X^2/n + \sigma_Y^2/m}} \;\sim\; N(0,1)$$</div>
+    <ol>
+      <li>$g = \dfrac{21 - 23}{\sqrt{9/4 + 4/8}} = \dfrac{-2}{\sqrt{2{,}25 + 0{,}5}} = \dfrac{-2}{\sqrt{2{,}75}} = \dfrac{-2}{1{,}658} \approx -1{,}207$</li>
+      <li>z₀,₉₇₅ = 1,96 (aus Normaltabelle)</li>
+      <li>|g| = 1,207 &lt; 1,96 → H₀ nicht abgelehnt: kein signifikanter Unterschied.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Fall 2</span> Unbekannte, ungleiche Varianzen — Welch-Test (Bsp. 9.14)</h2>
+    <p><b>Gegeben:</b> Gruppe A: n=12, x̄_A=647,5, s̃²_A=18875. Gruppe B: m=9, x̄_B=660, s̃²_B=5875. α=0,05, zweiseitig.</p>
+    <div class="formula">$$G = \frac{\bar{X}_A - \bar{X}_B}{\sqrt{\tilde{s}_A^2/n + \tilde{s}_B^2/m}} \;\sim\; t_k \quad \text{(approximativ)}$$</div>
+    <p>Freiheitsgrade k (Satterthwaite/Welch-Formel, hier aus Vorlesung: k=17 vorgegeben).</p>
+    <ol>
+      <li>$g = \dfrac{647{,}5 - 660}{\sqrt{18875/12 + 5875/9}} = \dfrac{-12{,}5}{\sqrt{1572{,}9 + 652{,}8}} = \dfrac{-12{,}5}{\sqrt{2225{,}7}} = \dfrac{-12{,}5}{47{,}18} \approx -0{,}265$</li>
+      <li>t_{17;0,975} = 2,110 (aus t-Tabelle)</li>
+      <li>|g| = 0,265 &lt; 2,110 → H₀ nicht abgelehnt.</li>
+    </ol>
+    <p><b>Interpretation:</b> Kein signifikanter Einkommensunterschied zwischen A und B nachweisbar.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Die Freiheitsgrade k werden meist vorgegeben oder als Formel hingewiesen. Pru fen: Immer s̃² = korrigierte Varianz (1/(n-1))!</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Fall 3</span> Unbekannte, gleiche Varianzen — gepoolte Varianz (Satz 9.10)</h2>
+    <p>Wenn Varianzgleichheit angenommen wird ($\sigma_X^2 = \sigma_Y^2 = \sigma^2$), verwende gepoolte Varianz:</p>
+    <div class="formula">$$\tilde{S}^2 = \frac{(n-1)\tilde{S}_X^2 + (m-1)\tilde{S}_Y^2}{n+m-2}$$</div>
+    <div class="formula">$$T = \frac{\bar{X} - \bar{Y}}{\tilde{S} \cdot \sqrt{1/n + 1/m}} \;\sim\; t_{n+m-2}$$</div>
+  </div>
+
+  <div class="myth"><b>Nicht verwechseln:</b> Gepoolte Varianz (gleiche Varianzen angenommen) vs. Welch (ungleiche Varianzen). Die Freiheitsgrade unterscheiden sich: gepoolte → df=n+m−2; Welch → df=k aus Formel.</div>
+
+  <div class="xlink">🔗 <b>Zusammenhang:</b> G5 erweitert <b>G4</b> (Ein-Stichproben-t-Test) auf zwei Gruppen. Voraussetzung: Unabhangigkeit der Stichproben und (je nach Fall) Normalverteilung. Fur grosse n/m: approximativer Gauß-Test ohne Verteilungsannahme.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">🧮 Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p><b>Aufgabe:</b> Gruppe X (n=5, x̄=10, s̃²_X=4) und Gruppe Y (m=7, ȳ=12, s̃²_Y=6). Varianzgleichheit wird angenommen. Teste H₀: µ_X = µ_Y gegen H₁: µ_X ≠ µ_Y auf α=0,05. t₁₀;₀,₉₇₅ = 2,228.</p>
+    <p style="color:var(--muted);font-size:.86rem">Erst selbst rechnen — dann die Losung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li>Gepoolte Varianz: $\tilde{S}^2 = \dfrac{(5-1)\cdot 4 + (7-1)\cdot 6}{5+7-2} = \dfrac{16+36}{10} = \dfrac{52}{10} = 5{,}2$</li>
+        <li>$\tilde{S} = \sqrt{5{,}2} \approx 2{,}280$</li>
+        <li>$g = \dfrac{10-12}{2{,}280 \cdot \sqrt{1/5+1/7}} = \dfrac{-2}{2{,}280 \cdot \sqrt{0{,}343}} = \dfrac{-2}{2{,}280 \cdot 0{,}5856} = \dfrac{-2}{1{,}335} \approx -1{,}498$</li>
+        <li>df = 5+7−2 = 10; t_{10;0,975} = 2,228</li>
+        <li>|g| = 1,498 &lt; 2,228 → NICHT im Ablehnbereich → H₀ nicht abgelehnt.</li>
+      </ol>
+      <p><b>Ergebnis:</b> Kein signifikanter Unterschied zwischen den Gruppen nachweisbar (auf 5%-Niveau).</p>
+      <div class="diglead">↯ Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>Gepoolte Varianz-Formel</summary><div class="body">Zahler: (n−1)·s̃²_X + (m−1)·s̃²_Y = 4·4 + 6·6 = 16+36=52. Nenner: n+m−2 = 10. Ergibt 5,2.</div></details>
+      <details class="f"><summary>Freiheitsgrade</summary><div class="body">Bei gepoolter Varianz: df = n+m−2 = 5+7−2 = 10. Bei Welch-Test ware df anders (Welch-Formel).</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">📋 Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0030-g4-t-test.html">← G4 · t-Test</a>
+    <a class="nav up" href="landkarte-g.html">↑ Übersicht G</a>
+    <a class="nav drill" href="../reference/transfer-drill-g.html">⚔ Prüfer-Drill</a>
+    <a class="nav next" href="0032-g6-chi-quadrat-test.html">G6 · χ²-Test →</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="G", ATOM="G5";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

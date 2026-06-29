@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E1 &middot; Diskrete vs. stetige Zufallsvariablen</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}.chip a:hover{text-decoration:underline}
+  .chip .chip-loc{color:var(--muted)} .chip .chip-xp{color:var(--gold);font-weight:700}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .done .done-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(55,211,153,.35)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  code{background:#0c0f1d;padding:.1rem .4rem;border-radius:6px;color:#cfe0ff;font-size:.92em}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .ex{background:rgba(255,209,102,.08);border-left:4px solid var(--gold);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.ex b{color:#ffe6a3}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"Tiefer graben: "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}
+  .twocol .hbox{border-radius:12px;padding:.8rem 1rem;font-size:.9rem;background:rgba(110,168,254,.07);border:1px solid #34407a}
+  .twocol .hbox h3{color:var(--accent);margin:.1rem 0 .35rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .tq{font-weight:700;color:var(--violet);margin:.55rem 0}.transfer .tq::before{content:"Aufgabe: "}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"Losung aufdecken (erst selbst rechnen!) "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"Fehlerquelle: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  svg{max-width:100%;height:auto;display:block;margin:.6rem auto}
+  @media(max-width:620px){.twocol{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block E &middot; Atom E1</div>
+  <h1>Diskrete vs. stetige Zufallsvariablen</h1>
+  <div class="src">Quelle: <b>Kapitel 6, Folien 249&ndash;255</b> &middot; Def. 6.1, 6.2, Satz 6.4, Bsp. 6.5&ndash;6.6.</div>
+  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 5 &middot; &bdquo;Den Zufall verstehen&ldquo;</b> &rsaquo; Block E &rsaquo; <b style="color:#e8ebf5">E1 &middot; Diskrete vs. stetige ZV</b></div>
+
+  <div class="card scene">
+    <h2>Szene &mdash; Aktie oder Temperatur?</h2>
+    <p>Die Detektei untersucht zwei Datensatze gleichzeitig: <b>Anzahl gestiegener Aktienkurse</b> in 3 Tagen (nur ganze Zahlen: 0, 1, 2, 3) und <b>Wartezeit zwischen zwei Aktienkaufen</b> (jede reelle Sekundenzahl moglich). Beide sind Zufallsvariablen &mdash; aber sie funktionieren mathematisch ganz anders.</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Was ist der grundlegende Unterschied, und warum kann man bei einer stetigen ZV nicht einfach P(X=x) berechnen?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Eine Uhr halt im Schnitt 5 Minuten pro Tag nach. Was ist die Wahrscheinlichkeit, dass sie <b>genau</b> 5,000000... Minuten nachgeht?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Etwa 20 %, da Werte um 5 Min am haufigsten sind</button>
+      <button class="pbtn" onclick="rev('r1')">Exakt 0, weil stetige ZV jeden Einzelpunkt mit Wahrscheinlichkeit 0 treffen</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Exakt 0!</b> Das ist <b>Satz 6.4</b> (Folie 252): Bei einer stetigen Zufallsvariablen gilt P(X=x)=0 fur jeden einzelnen Punkt x. Wahrscheinlichkeit existiert nur fur <i>Intervalle</i> (Flache unter der Dichte). Das ist der Kern-Denkfehler in Probeklausur Aufgabe 7a.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Diskrete Zufallsvariable (Def. 6.1)</h2>
+    <p>X heisst <b>diskret</b>, wenn sie nur abzahlbar viele Werte $x_1, x_2, \ldots$ annimmt und gilt: $\sum_{n=1}^{\infty} P(X = x_n) = 1.$</p>
+    <p>Die Funktion $f_X(x) = P(X = x_n)$ fur $x = x_n$ (sonst 0) heisst <b>Wahrscheinlichkeitsfunktion</b>.</p>
+    <p>Verteilungsfunktion: $F_X(x) = \sum_{x_n \le x} f_X(x_n)$ (Treppensprunge!).</p>
+    <details class="term"><summary>Wahrscheinlichkeitsfunktion</summary>
+      <div class="body">Weist jedem moglichen Wert der diskreten ZV direkt eine Wahrscheinlichkeit zu. Summe aller Werte = 1.<span class="warum">Warum wichtig: Damit kann man P(X=k) direkt ablesen, z.B. bei der Binomialverteilung (E3).</span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Stetige Zufallsvariable (Def. 6.2)</h2>
+    <p>X heisst <b>stetig</b>, wenn eine Funktion $f_X : \mathbb{R} \to [0,\infty)$ existiert, so dass gilt: $$F_X(x) = \int_{-\infty}^{x} f_X(y)\,dy \quad \text{fur alle } x \in \mathbb{R}.$$</p>
+    <p>$f_X$ heisst <b>Dichtefunktion</b>. Es gilt $F_X'(x) = f_X(x)$ und $\int_{-\infty}^{\infty} f_X(x)\,dx = 1.$</p>
+    <div class="myth"><b>Denkfehler:</b> Die Dichte $f_X(x)$ ist <b>keine</b> Wahrscheinlichkeit! Sie kann Werte &gt;1 annehmen. Wahrscheinlichkeit = <b>Flache</b> unter der Dichte: $P(a \le X \le b) = \int_a^b f_X(x)\,dx.$</div>
+    <details class="term"><summary>Dichtefunktion</summary>
+      <div class="body">Beschreibt, wie dicht Wahrscheinlichkeitsmasse an jedem Punkt verteilt ist. Wahrscheinlichkeit ergibt sich nur als Integral (Flache), nie als Punktwert.<span class="warum">Warum wichtig: Die Normalverteilung (E4) ist eine stetige ZV mit einer bestimmten Dichtfunktion (Glockenkurve).</span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Schritt fur Schritt: diskrete ZV</h2>
+    <p><b>Gegeben:</b> X = Anzahl Sechsen beim 3-maligen Wurfen eines fairen Wurfels. (Bsp. 6.20, Folie 270)</p>
+    <p><b>Gesucht:</b> P(X=1) und F(1,5)</p>
+    <ol>
+      <li>X ist diskret: nimmt nur Werte 0, 1, 2, 3 an. Parameter: $n=3$, $p=1/6$.</li>
+      <li>$P(X=1) = \binom{3}{1}\cdot\left(\frac{1}{6}\right)^1\cdot\left(\frac{5}{6}\right)^2 = 3 \cdot \frac{1}{6} \cdot \frac{25}{36} = \frac{75}{216} \approx 0{,}347$</li>
+      <li>$F_X(1{,}5) = P(X \le 1{,}5) = P(X=0) + P(X=1) = \frac{125}{216} + \frac{75}{216} = \frac{200}{216} \approx 0{,}926$</li>
+    </ol>
+    <p><b>Ergebnis:</b> P(X=1) &asymp; 0,347 und F(1,5) &asymp; 0,926.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Die Verteilungsfunktion einer diskreten ZV ist eine <b>Treppenfunktion</b> &mdash; bei ganzzahligen Werten Sprunge, dazwischen konstant. F(1,5)=F(1), weil zwischen 1 und 2 keine Werte liegen.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Visual</span> Diskret vs. stetig im Vergleich</h2>
+    <svg viewBox="0 0 640 200" role="img" aria-label="Diskrete Wahrscheinlichkeitsfunktion links, stetige Dichte rechts">
+      <rect width="640" height="200" fill="#0c0f1d" rx="10"/>
+      <!-- Diskret: Balken -->
+      <text x="160" y="22" fill="#6ea8fe" font-size="13" text-anchor="middle" font-weight="700">Diskret: f_X(x) = P(X=x)</text>
+      <line x1="30" y1="170" x2="290" y2="170" stroke="#34407a" stroke-width="1.5"/>
+      <rect x="55" y="120" width="30" height="50" fill="#6ea8fe" opacity=".7"/>
+      <rect x="105" y="80" width="30" height="90" fill="#6ea8fe" opacity=".7"/>
+      <rect x="155" y="100" width="30" height="70" fill="#6ea8fe" opacity=".7"/>
+      <rect x="205" y="145" width="30" height="25" fill="#6ea8fe" opacity=".7"/>
+      <text x="70" y="187" fill="#9aa3c0" font-size="11" text-anchor="middle">0</text>
+      <text x="120" y="187" fill="#9aa3c0" font-size="11" text-anchor="middle">1</text>
+      <text x="170" y="187" fill="#9aa3c0" font-size="11" text-anchor="middle">2</text>
+      <text x="220" y="187" fill="#9aa3c0" font-size="11" text-anchor="middle">3</text>
+      <!-- Stetig: Kurve -->
+      <text x="480" y="22" fill="#37d399" font-size="13" text-anchor="middle" font-weight="700">Stetig: Dichte f_X(x)</text>
+      <line x1="350" y1="170" x2="620" y2="170" stroke="#34407a" stroke-width="1.5"/>
+      <path d="M360,168 Q420,40 480,30 Q540,40 600,168" fill="rgba(55,211,153,0.15)" stroke="#37d399" stroke-width="2"/>
+      <text x="480" y="155" fill="#ffd166" font-size="11" text-anchor="middle">Flache = P(a &le; X &le; b)</text>
+      <path d="M430,168 Q455,60 480,30 Q505,60 530,168 Z" fill="rgba(255,209,102,0.25)"/>
+      <text x="480" y="187" fill="#9aa3c0" font-size="11" text-anchor="middle">x</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln fur die Klausur</h2>
+    <div class="twocol">
+      <div class="hbox">
+        <h3>Diskrete ZV</h3>
+        <div class="formula" style="font-size:.92rem">$$P(X = x_k) = f_X(x_k)$$</div>
+        <div class="formula" style="font-size:.92rem">$$F_X(x) = \sum_{x_k \le x} P(X = x_k)$$</div>
+      </div>
+      <div class="hbox">
+        <h3>Stetige ZV</h3>
+        <div class="formula" style="font-size:.92rem">$$P(a \le X \le b) = \int_a^b f_X(x)\,dx$$</div>
+        <div class="formula" style="font-size:.92rem">$$P(X = x) = 0 \text{ fur jedes } x$$</div>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.9rem">Gilt fur beide: $F_X(x) = P(X \le x) \in [0,1]$; $F_X$ monoton wachsend; $\lim_{x\to-\infty} F_X = 0$, $\lim_{x\to\infty} F_X = 1$.</p>
+  </div>
+
+  <div class="xlink">&#x1F517; <b>Zusammenhang:</b> E1 ist das Fundament des gesamten Blocks E. <b>E2</b> (Erwartungswert/Varianz) baut direkt darauf auf &mdash; diskrete Formel per Summe, stetige per Integral. <b>E3</b> (Binomial) ist diskret, <b>E4</b> (Normal) ist stetig &mdash; daher P(X=genau x)=0. Konzept ahnlich wie empirische Verteilungsfunktion in <b>A1</b>.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#x1F9EE; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Eine diskrete ZV X nimmt die Werte 1, 2, 3 mit folgenden Wahrscheinlichkeiten an: P(X=1)=0,25; P(X=2)=0,45; P(X=3)=0,30. Berechnen Sie: (a) F(2), (b) P(1 &lt; X &le; 3).</p>
+    <p class="hint">Erst selbst rechnen (Stift &amp; Papier) &mdash; dann die Losung aufdecken und Schritt fur Schritt vergleichen.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>(a) F(2) = P(X &le; 2):</b></p>
+      <ol>
+        <li>Alle Werte $x_k \le 2$ auflisten: $x_1=1$, $x_2=2$.</li>
+        <li>$F(2) = P(X=1) + P(X=2) = 0{,}25 + 0{,}45 = 0{,}70$</li>
+      </ol>
+      <p><b>(b) P(1 &lt; X &le; 3):</b></p>
+      <ol>
+        <li>Werte mit $1 < x_k \le 3$: nur $x_2=2$ und $x_3=3$.</li>
+        <li>$P(1 < X \le 3) = P(X=2) + P(X=3) = 0{,}45 + 0{,}30 = 0{,}75$</li>
+        <li>Alternativ: $P(1 < X \le 3) = F(3) - F(1) = 1{,}00 - 0{,}25 = 0{,}75$ &#x2714;</li>
+      </ol>
+      <p><b>Ergebnis:</b> F(2)=0,70; P(1 &lt; X &le; 3)=0,75.</p>
+      <div class="diglead">Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>F(2) zu klein: Haben Sie P(X=1) vergessen?</summary><div class="body">F(2) summiert alle Wahrscheinlichkeiten bis einschliesslich 2 &mdash; also P(X=1) und P(X=2).</div></details>
+      <details class="f"><summary>Abgrenzung streng/nicht-streng: Zahlt P(X=1) bei "X &gt; 1"?</summary><div class="body">Nein! "X &gt; 1" schliesst X=1 aus. "X &ge; 1" schliesst X=1 ein. Hier also P(1 &lt; X &le; 3) ohne X=1, mit X=3.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#x1F4CB; Fur KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0018-d4-exponentielle-glaettung.html">&#x2190; D4 Exp. Glattung</a>
+    <a class="nav up" href="landkarte-e.html">&#x2191; Ubersicht Block E</a>
+    <a class="nav drill" href="../reference/transfer-drill-e.html">&#x2694; Transfer-Drill</a>
+    <a class="nav next" href="0020-e2-erwartungswert-varianz.html">E2 Erwartungswert &#x2192;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  var KEY="statistik";
+  var BLOCK="E", ATOM="E1";
+  var M=window.LP_MANIFEST;
+  var prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

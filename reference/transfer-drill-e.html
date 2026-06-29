@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer-Drill &middot; Block E &mdash; Zufall &amp; Verteilungen</title>
+<style>
+  :root{--ink:#1a1f2e;--muted:#5b6478;--accent:#2563eb;--gold:#b45309;--line:#d7dce8;--pred:#7c3aed;--dig:#ea580c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:1.5rem}
+  main{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.9rem;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+  h1{font-size:1.55rem;margin:0 0 .2rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem}.sub b{color:var(--gold)}
+  .how{background:#fffbeb;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;margin:.6rem 0 1.4rem;font-size:.9rem}
+  h2{font-size:1.1rem;margin:1.8rem 0 .3rem;color:var(--accent);border-bottom:2px solid #eef2fb;padding-bottom:.2rem}
+  .item{border:1px solid var(--line);border-radius:11px;padding:.85rem 1rem;margin:.8rem 0;background:#fff}
+  .domain{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);padding:.1rem .55rem;border-radius:999px;margin-bottom:.4rem}
+  .scn{font-size:.93rem;margin:.2rem 0}
+  .q{font-weight:700;margin:.45rem 0;color:var(--ink)}.q::before{content:"Aufgabe: "}
+  details{margin:.4rem 0;border-radius:9px;overflow:hidden}
+  details.ans{border:1px solid #e0d4f7}
+  details.ans>summary{background:#f3eefe;color:var(--pred);font-weight:700;padding:.5rem .8rem;cursor:pointer;list-style:none}
+  details.ans[open]>summary{border-bottom:1px solid #e0d4f7}
+  .body{padding:.6rem .85rem;font-size:.92rem;background:#faf8ff}
+  .dig{margin-top:.7rem}.dig>.lead{font-weight:700;color:var(--dig);font-size:.85rem;margin:.3rem 0}
+  details.f{border:1px solid #f6d8c2;margin:.3rem 0}
+  details.f>summary{background:#fff4ec;color:var(--dig);font-weight:600;padding:.4rem .7rem;cursor:pointer;font-size:.88rem;list-style:none}
+  details.f .body{background:#fffaf6;font-size:.9rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"&#x25B8; ";font-weight:700}
+  details[open]>summary::before{content:"&#x25BE; "}
+  b.key{color:var(--accent)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem 0 .4rem}
+  .copyai{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{background:#eef3ff}
+  .dnav{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .dnav a{color:var(--accent);text-decoration:none;font-weight:700}
+  ol,ul{margin:.4rem 0;padding-left:1.3rem}li{margin:.25rem 0}
+  @media print{body{background:#fff;padding:0}main{border:none;box-shadow:none}.item{break-inside:avoid}.aibar,.dnav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>&#x1F3AF; Transfer-Drill &mdash; Block E: Zufall &amp; Verteilungen</h1>
+  <div class="sub">Klausurnahe Rechenaufgaben mit Schritt-fur-Schritt-Losung. Alle mit <b>neuen Zahlen</b> &mdash; keine Wiederholung der Lektions-Musterbeispiele.</div>
+  <div class="how"><b>So drillst du:</b> Aufgabe lesen &rarr; <b>Losung auf Papier</b> durchrechnen &rarr; erst dann "Musterlosung" offnen. Zwischenschritte vergleichen. Wo es hakt = dein Lernpunkt.</div>
+
+  <h2>Block E &mdash; Zufall &amp; Verteilungen</h2>
+
+  <div class="item">
+    <span class="domain">Qualitaetssicherung</span>
+    <div class="scn">In einer Fabrik ist bekannt, dass 8% aller Schrauben einen Defekt aufweisen. Eine Stichprobe von 12 Schrauben wird gezogen.</div>
+    <div class="q">Berechnen Sie P(X=1) (genau 1 defekte Schraube) und P(X&ge;2) (mindestens 2 defekte). Geben Sie auch E(X) und Var(X) an.</div>
+    <details class="ans"><summary>Musterlosung</summary><div class="body">
+      <p>$X \sim B(12;\, 0{,}08)$, also $n=12$, $p=0{,}08$, $1-p=0{,}92$.</p>
+      <p><b>P(X=1):</b></p>
+      <ol>
+        <li>$\binom{12}{1} = 12$</li>
+        <li>$0{,}08^1 = 0{,}08$; $\quad 0{,}92^{11}$: $0{,}92^2=0{,}8464$; $0{,}92^4=0{,}8464^2=0{,}7164$; $0{,}92^8=0{,}7164^2=0{,}5132$; $0{,}92^{11}=0{,}5132 \cdot 0{,}7164 \approx 0{,}3677$</li>
+        <li>$P(X=1) = 12 \cdot 0{,}08 \cdot 0{,}3677 \approx 0{,}3532$</li>
+      </ol>
+      <p><b>P(X&ge;2) = 1 - P(X&le;1) = 1 - P(X=0) - P(X=1):</b></p>
+      <ol>
+        <li>$P(X=0) = 0{,}92^{12} = 0{,}92 \cdot 0{,}92^{11} \approx 0{,}92 \cdot 0{,}3677 = 0{,}3383$</li>
+        <li>$P(X \le 1) = 0{,}3383 + 0{,}3532 = 0{,}6915$</li>
+        <li>$P(X \ge 2) = 1 - 0{,}6915 = 0{,}3085$</li>
+      </ol>
+      <p><b>Kennzahlen:</b> $E(X) = 12 \cdot 0{,}08 = 0{,}96$; $\text{Var}(X) = 12 \cdot 0{,}08 \cdot 0{,}92 = 0{,}8832$.</p>
+      <div class="dig"><div class="lead">Dann bohrt der Prufer:</div>
+        <details class="f"><summary>Warum gilt P(X&ge;2) = 1 - P(X=0) - P(X=1) und nicht direkt addieren?</summary><div class="body">Weil P(X&ge;2) = &Sigma; P(X=k) fur k=2,...,12 aufwandig zu berechnen ware. Das Komplementar ist schneller: 1-P(X&le;1).</div></details>
+        <details class="f"><summary>Ware die Normalverteilung hier eine Alternative?</summary><div class="body">Nur als Naherung fur grosse n und nicht zu kleines/grosses p. Faustregel: np&ge;10 und n(1-p)&ge;10. Hier: np=0,96 &lt; 10, also Naherung nicht empfehlenswert. Exakt Binomialverteilung verwenden.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="item">
+    <span class="domain">Meteorologie</span>
+    <div class="scn">Die tagliche Regenmenge (in mm) in einer Stadt sei normalverteilt mit &mu;=12 mm und &sigma;=3 mm.</div>
+    <div class="q">Berechnen Sie: (a) P(X &le; 15 mm), (b) P(X &gt; 18 mm), (c) P(9 &le; X &le; 15 mm). Nutzen Sie die Standardnormaltabelle und geben Sie alle z-Werte an.</div>
+    <details class="ans"><summary>Musterlosung</summary><div class="body">
+      <p>$X \sim N(12;\, 9)$, also $\mu=12$, $\sigma=3$.</p>
+      <p><b>(a) P(X &le; 15):</b></p>
+      <ol>
+        <li>$z = (15-12)/3 = 3/3 = 1{,}00$</li>
+        <li>Tabelle: $\Phi(1{,}00) = 0{,}8413$</li>
+        <li>$P(X \le 15) = 0{,}8413$ (84,13%)</li>
+      </ol>
+      <p><b>(b) P(X &gt; 18):</b></p>
+      <ol>
+        <li>$z = (18-12)/3 = 6/3 = 2{,}00$</li>
+        <li>$P(X > 18) = 1 - \Phi(2{,}00) = 1 - 0{,}9772 = 0{,}0228$ (2,28%)</li>
+      </ol>
+      <p><b>(c) P(9 &le; X &le; 15):</b></p>
+      <ol>
+        <li>$z_1 = (9-12)/3 = -1{,}00$; $z_2 = (15-12)/3 = 1{,}00$</li>
+        <li>$P(9 \le X \le 15) = \Phi(1{,}00) - \Phi(-1{,}00) = \Phi(1{,}00) - (1-\Phi(1{,}00)) = 2\Phi(1{,}00)-1$</li>
+        <li>$= 2 \cdot 0{,}8413 - 1 = 0{,}6826$ (68,26%) &mdash; das ist die 1-Sigma-Regel!</li>
+      </ol>
+      <div class="dig"><div class="lead">Dann bohrt der Prufer:</div>
+        <details class="f"><summary>Woher kommt die 68%-Regel, und gilt sie nur fur N(0,1)?</summary><div class="body">Die 68%-Regel (genau: 68,26%) gilt fur jede Normalverteilung: P(mu-sigma &le; X &le; mu+sigma) = 2*Phi(1)-1 = 0,6826. Egal welche mu und sigma, weil die z-Standardisierung das immer auf +/-1 abbildet.</div></details>
+        <details class="f"><summary>Was ist P(X &lt; 9) nach der Symmetrieeigenschaft?</summary><div class="body">P(X &lt; 9) = Phi(-1,00) = 1 - Phi(1,00) = 1 - 0,8413 = 0,1587. Wegen Symmetrie um mu=12: P(X&lt;9) = P(X&gt;15) = 0,1587.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="item">
+    <span class="domain">Medizin</span>
+    <div class="scn">Der systolische Blutdruck einer Patientengruppe sei N(130; 100) verteilt (mmHg; &mu;=130, &sigma;&sup2;=100, also &sigma;=10).</div>
+    <div class="q">Ein Patient gilt als "erhohter Blutdruck" wenn X &gt; 140 mmHg. (a) Wie gross ist dieser Anteil? (b) Ab welchem Wert liegen die obersten 5% (95%-Quantil)?</div>
+    <details class="ans"><summary>Musterlosung</summary><div class="body">
+      <p>$X \sim N(130;\, 100)$, $\mu=130$, $\sigma=10$.</p>
+      <p><b>(a) P(X &gt; 140):</b></p>
+      <ol>
+        <li>$z = (140-130)/10 = 10/10 = 1{,}00$</li>
+        <li>$P(X > 140) = 1 - \Phi(1{,}00) = 1 - 0{,}8413 = 0{,}1587$</li>
+      </ol>
+      <p>Antwort: 15,87% der Patienten haben erhohten Blutdruck.</p>
+      <p><b>(b) 95%-Quantil $x_{0,95}$:</b></p>
+      <ol>
+        <li>Standard-Quantil: $z_{0{,}95} = 1{,}645$ (aus Tabelle: $\Phi(1{,}64)=0{,}9495$, $\Phi(1{,}65)=0{,}9505$, Mittelwert: 1,645)</li>
+        <li>$x_{0{,}95} = \mu + \sigma \cdot z_{0{,}95} = 130 + 10 \cdot 1{,}645 = 130 + 16{,}45 = 146{,}45$ mmHg</li>
+      </ol>
+      <p>Antwort: Die obersten 5% beginnen ab ca. 146,5 mmHg.</p>
+      <div class="dig"><div class="lead">Dann bohrt der Prufer:</div>
+        <details class="f"><summary>Was ware das 5%-Quantil (untere 5%)?</summary><div class="body">x_{0,05} = mu + sigma * z_{0,05} = 130 + 10 * (-1,645) = 130 - 16,45 = 113,55 mmHg. Symmetrie: z_{0,05} = -z_{0,95} = -1,645.</div></details>
+        <details class="f"><summary>Warum ist sigma=10 und nicht sigma^2=10?</summary><div class="body">Die Schreibweise N(130;100) bedeutet mu=130, sigma^2=100. Also sigma = sqrt(100) = 10. Im Nenner der z-Formel steht sigma, nicht sigma^2!</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="item">
+    <span class="domain">Finanzwirtschaft</span>
+    <div class="scn">Eine Aktie hat eine tagliche Rendite, die N(0,002; 0,0009) verteilt ist (also mu=0,2%, sigma^2=0,09%, sigma=3%).</div>
+    <div class="q">Berechnen Sie (a) P(Rendite &lt; 0) d.h. Verlust, (b) P(Rendite &gt; 0,005) d.h. mehr als 0,5% Gewinn.</div>
+    <details class="ans"><summary>Musterlosung</summary><div class="body">
+      <p>$X \sim N(0{,}002;\, 0{,}0009)$, $\mu=0{,}002$, $\sigma=\sqrt{0{,}0009}=0{,}03$.</p>
+      <p><b>(a) P(X &lt; 0):</b></p>
+      <ol>
+        <li>$z = (0 - 0{,}002) / 0{,}03 = -0{,}002/0{,}03 = -0{,}0\overline{6} \approx -0{,}07$</li>
+        <li>$P(X < 0) = \Phi(-0{,}07) = 1 - \Phi(0{,}07) = 1 - 0{,}5279 = 0{,}4721$</li>
+      </ol>
+      <p>Ca. 47,2% der Tage sind Verlusttage (fast 50%, weil mu sehr klein).</p>
+      <p><b>(b) P(X &gt; 0,005):</b></p>
+      <ol>
+        <li>$z = (0{,}005 - 0{,}002)/0{,}03 = 0{,}003/0{,}03 = 0{,}10$</li>
+        <li>$P(X > 0{,}005) = 1 - \Phi(0{,}10) = 1 - 0{,}5398 = 0{,}4602$</li>
+      </ol>
+      <p>Ca. 46% der Tage mit mehr als 0,5% Gewinn.</p>
+      <div class="dig"><div class="lead">Dann bohrt der Prufer:</div>
+        <details class="f"><summary>Wie kommt man von sigma^2=0,0009 auf sigma=0,03?</summary><div class="body">sigma = sqrt(sigma^2) = sqrt(0,0009) = sqrt(9/10000) = 3/100 = 0,03. Immer erst die Wurzel ziehen!</div></details>
+        <details class="f"><summary>Warum ist P(Verlust) fast gleich P(Gewinn)?</summary><div class="body">Weil mu=0,002 sehr klein ist im Vergleich zu sigma=0,03. Der Erwartungswert liegt fast bei 0, daher ist die Glockenkurve fast symmetrisch um 0, und P(X&lt;0) liegt knapp unter 0,5.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="item">
+    <span class="domain">Logistik</span>
+    <div class="scn">In einem Lager werden taglich n=20 Bestellungen bearbeitet. Jede Bestellung wird mit Wahrscheinlichkeit p=0,05 fehlerhaft ausgefuhrt. X = Anzahl fehlerhafter Bestellungen.</div>
+    <div class="q">Berechnen Sie E(X), Var(X), P(X=0) und P(X &ge; 3). Interpretieren Sie E(X).</div>
+    <details class="ans"><summary>Musterlosung</summary><div class="body">
+      <p>$X \sim B(20;\, 0{,}05)$, $n=20$, $p=0{,}05$.</p>
+      <p><b>Kennzahlen:</b> $E(X)=20\cdot0{,}05=1{,}0$; $\text{Var}(X)=20\cdot0{,}05\cdot0{,}95=0{,}95$.</p>
+      <p><b>Interpretation:</b> Im Durchschnitt wird eine Bestellung pro Tag fehlerhaft ausgefuhrt.</p>
+      <p><b>P(X=0):</b></p>
+      <ol>
+        <li>$P(X=0) = \binom{20}{0}\cdot0{,}05^0\cdot0{,}95^{20} = 1\cdot1\cdot0{,}95^{20}$</li>
+        <li>$0{,}95^{20} = (0{,}95^{10})^2$; $0{,}95^{10} = (0{,}95^5)^2$; $0{,}95^5 \approx 0{,}7738$; $0{,}95^{10}\approx0{,}5987$; $0{,}95^{20}\approx0{,}3585$</li>
+        <li>$P(X=0) \approx 0{,}3585$</li>
+      </ol>
+      <p><b>P(X &ge; 3) = 1 - P(X &le; 2):</b></p>
+      <ol>
+        <li>$P(X=1) = 20 \cdot 0{,}05 \cdot 0{,}95^{19} = 20 \cdot 0{,}05 \cdot (0{,}95^{20}/0{,}95) \approx 20 \cdot 0{,}05 \cdot 0{,}3774 = 0{,}3774$</li>
+        <li>$P(X=2) = \binom{20}{2}\cdot0{,}05^2\cdot0{,}95^{18} = 190\cdot0{,}0025\cdot0{,}3972 = 0{,}1887$</li>
+        <li>$P(X \le 2) \approx 0{,}3585+0{,}3774+0{,}1887 = 0{,}9246$</li>
+        <li>$P(X \ge 3) = 1-0{,}9246 = 0{,}0754$</li>
+      </ol>
+      <p>Etwa 7,5% der Tage gibt es 3 oder mehr Fehler.</p>
+      <div class="dig"><div class="lead">Dann bohrt der Prufer:</div>
+        <details class="f"><summary>Wie rechnet man 0,95^19 aus 0,95^20?</summary><div class="body">0,95^19 = 0,95^20 / 0,95 = 0,3585 / 0,95 = 0,3774. Effizienter als von vorne neu zu potenzieren.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="how" style="margin-top:1.6rem"><b>Nach dem Drill:</b> Notiere, bei welchen Zwischenschritten du gestockt hast. z-Wert-Berechnung, Symmetrieformel oder Potenzrechnung? Diese Punkte kommen bei der nachsten Ubung zuerst dran.</div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#x1F4CB; Fur KI kopieren</button>
+    <span style="color:var(--muted);font-size:.85rem">Optional: Pruf-Prompt + diese Drills fur ChatGPT/Gemini.</span>
+  </div>
+  <div class="dnav">
+    <a href="dashboard.html">&#x2B05; Werk</a>
+    <a href="../lessons/landkarte-e.html">&#x2191; Landkarte Block E</a>
+    <a href="boss-e.html">&#x2694; Block-Boss E</a>
+  </div>
+</main>
+<script src="_game.js"></script>
+<script>
+  var MODULE_NAME = "Statistik";
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+</script>
+</body>
+</html>

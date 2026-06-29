@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer-Drill &middot; Block H &mdash; Schätzen &amp; Testen in der Regression</title>
+<style>
+  :root{--ink:#1a1f2e;--muted:#5b6478;--accent:#2563eb;--gold:#b45309;--line:#d7dce8;--pred:#7c3aed;--dig:#ea580c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:1.5rem}
+  main{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.9rem;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+  h1{font-size:1.55rem;margin:0 0 .2rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem}.sub b{color:var(--gold)}
+  .how{background:#fffbeb;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;margin:.6rem 0 1.4rem;font-size:.9rem}
+  h2{font-size:1.1rem;margin:1.8rem 0 .3rem;color:var(--accent);border-bottom:2px solid #eef2fb;padding-bottom:.2rem}
+  .item{border:1px solid var(--line);border-radius:11px;padding:.85rem 1rem;margin:.8rem 0;background:#fff}
+  .domain{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);padding:.1rem .55rem;border-radius:999px;margin-bottom:.4rem}
+  .scn{font-size:.93rem;margin:.2rem 0}
+  .q{font-weight:700;margin:.45rem 0;color:var(--ink)}.q::before{content:"? "}
+  details{margin:.4rem 0;border-radius:9px;overflow:hidden}
+  details.ans{border:1px solid #e0d4f7}
+  details.ans>summary{background:#f3eefe;color:var(--pred);font-weight:700;padding:.5rem .8rem;cursor:pointer;list-style:none}
+  details.ans[open]>summary{border-bottom:1px solid #e0d4f7}
+  .body{padding:.6rem .85rem;font-size:.92rem;background:#faf8ff}
+  .dig{margin-top:.7rem}.dig>.lead{font-weight:700;color:var(--dig);font-size:.85rem;margin:.3rem 0}
+  details.f{border:1px solid #f6d8c2;margin:.3rem 0}
+  details.f>summary{background:#fff4ec;color:var(--dig);font-weight:600;padding:.4rem .7rem;cursor:pointer;font-size:.88rem;list-style:none}
+  details.f .body{background:#fffaf6;font-size:.9rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"&#x25B8; ";font-weight:700}
+  details[open]>summary::before{content:"&#x25BE; "}
+  b.key{color:var(--accent)}
+  ol{margin:.4rem 0;padding-left:1.3rem}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem 0 .4rem}
+  .copyai{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{background:#eef3ff}
+  .dnav{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .dnav a{color:var(--accent);text-decoration:none;font-weight:700}
+  @media print{body{background:#fff;padding:0}main{border:none;box-shadow:none}.item{break-inside:avoid}.aibar,.dnav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>&#x1F3AF; Transfer-Drill &mdash; Block H: Schätzen &amp; Testen in der Regression</h1>
+  <div class="sub">Offene Klausuraufgaben &mdash; alle Formeln, neue Zahlen. <b>LAUT antworten</b>, dann erst aufdecken. Nicht gewertet.</div>
+  <div class="how"><b>So drillst du:</b> Szenario + Frage lesen &#x2192; <b>Antwort LAUT sagen</b> (sprechen, nicht denken!) &#x2192; erst dann "Musterantwort" öffnen. Jede orangene "Prüfer bohrt"-Frage ebenfalls erst selbst beantworten, dann aufdecken. Wo es stockt = dein Lernpunkt.</div>
+
+  <h2>Aufgabe 1 &mdash; H1: KQ-Schätzer &amp; Residualvarianz</h2>
+
+  <div class="item">
+    <span class="domain">Sportwissenschaft</span>
+    <div class="scn">Eine Studie untersucht den Zusammenhang zwischen wöchentlichem Trainingsumfang $x$ (Stunden) und der maximalen Sauerstoffaufnahme $y$ (ml/kg/min) bei $n = 6$ Probanden:</div>
+    <table style="border-collapse:collapse;font-size:.88rem;margin:.5rem 0">
+      <tr style="background:#f0f2f8"><th style="padding:.3rem .5rem;border:1px solid #d7dce8">$x_i$</th><td style="padding:.3rem .5rem;border:1px solid #d7dce8">3</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">5</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">6</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">8</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">10</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">12</td></tr>
+      <tr><th style="padding:.3rem .5rem;border:1px solid #d7dce8">$y_i$</th><td style="padding:.3rem .5rem;border:1px solid #d7dce8">32</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">37</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">38</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">44</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">47</td><td style="padding:.3rem .5rem;border:1px solid #d7dce8">52</td></tr>
+    </table>
+    <div class="q">Berechne $\hat{\beta}_1$, $\hat{\beta}_0$ und $\hat{\sigma}^2$ (Residualvarianz). Welcher Teiler ist korrekt &mdash; $n$ oder $n-2$? Warum?</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <ol>
+        <li>$n=6$, $\bar{x} = (3+5+6+8+10+12)/6 = 44/6 \approx 7{,}33$; $\bar{y} = (32+37+38+44+47+52)/6 = 250/6 \approx 41{,}67$</li>
+        <li>$\sum x_i^2 = 9+25+36+64+100+144 = 378$; $\sum x_i y_i = 96+185+228+352+470+624 = 1955$</li>
+        <li>$\hat{\beta}_1 = \dfrac{1955 - 6\cdot7{,}33\cdot41{,}67}{378 - 6\cdot7{,}33^2} = \dfrac{1955 - 1833{,}3}{378 - 322{,}7} = \dfrac{121{,}7}{55{,}3} \approx \mathbf{2{,}20}$</li>
+        <li>$\hat{\beta}_0 = 41{,}67 - 2{,}20 \cdot 7{,}33 \approx 41{,}67 - 16{,}13 \approx \mathbf{25{,}54}$</li>
+        <li>Residuenquadrate ($\hat{y}_i = 25{,}54 + 2{,}20 x_i$): $\hat{y}_1=32{,}14$, Res=-0,14; $\hat{y}_2=36{,}54$, Res=0,46; $\hat{y}_3=38{,}74$, Res=-0,74; $\hat{y}_4=43{,}14$, Res=0,86; $\hat{y}_5=47{,}54$, Res=-0,54; $\hat{y}_6=51{,}94$, Res=0,06. $\sum\hat{\varepsilon}_i^2 \approx 0{,}02+0{,}21+0{,}55+0{,}74+0{,}29+0{,}004 = 1{,}81$</li>
+        <li>$\hat{\sigma}^2 = 1{,}81 / (6-2) = 1{,}81 / 4 \approx \mathbf{0{,}453}$</li>
+      </ol>
+      <p><b>Teiler:</b> $n-2 = 4$, weil <b class="key">zwei Parameter</b> ($\beta_0$ und $\beta_1$) geschätzt wurden und je einen Freiheitsgrad &bdquo;verbrauchen&ldquo;. Mit $n-2$ ist $\hat{\sigma}^2$ erwartungstreu.</p>
+      <div class="dig"><div class="lead">&#x21AF; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Was wäre falsch, wenn man durch $n$ dividiert hätte?</summary><div class="body">Man würde $\sigma^2$ systematisch unterschätzen ($E(1/n \sum \hat{\varepsilon}_i^2) = (n-2)/n \cdot \sigma^2 < \sigma^2$). Das KI und der t-Test wären zu eng bzw. zu groß.</div></details>
+        <details class="f"><summary>Warum sind die Residuen $\hat{\varepsilon}_i$ nicht frei &mdash; auch wenn es $n=6$ davon gibt?</summary><div class="body">Die KQ-Schätzung erzwingt zwei Nebenbedingungen: $\sum \hat{\varepsilon}_i = 0$ und $\sum x_i \hat{\varepsilon}_i = 0$. Damit sind nur $n-2 = 4$ Residuen &bdquo;frei&ldquo;.</div></details>
+        <details class="f"><summary>Was ist Homoskedastizität und wie erkennt man Verletzungen?</summary><div class="body">Homoskedastizität: alle Fehler haben dieselbe Varianz $\sigma^2$. Im Streudiagramm oder Residualplot erkennt man Heteroskedastizität als &bdquo;Trichter&ldquo;: die Streuung der Residuen wächst mit $x$. In diesem Fall gelten die Standardformeln nur noch näherungsweise.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <h2>Aufgabe 2 &mdash; H2: Signifikanztest &amp; Konfidenzintervall</h2>
+
+  <div class="item">
+    <span class="domain">Immobilienwirtschaft</span>
+    <div class="scn">Für $n = 15$ Wohnungen wurden Wohnfläche $x$ (m²) und Mietpreis $y$ (EUR/Monat) erhoben. Die Auswertung ergibt: $\hat{\beta}_1 = 8{,}45$, $\mathrm{SE}(\hat{\beta}_1) = 1{,}92$.</div>
+    <div class="q">Teste $H_0: \beta_1 = 0$ gegen $H_1: \beta_1 \ne 0$ zum 5%-Niveau. Gib außerdem das 95%-Konfidenzintervall für $\beta_1$ an und interpretiere beide Ergebnisse.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <ol>
+        <li><b>Hypothesen:</b> $H_0: \beta_1 = 0$ (Wohnfläche hat keinen Einfluss), $H_1: \beta_1 \ne 0$</li>
+        <li><b>Prüfgröße:</b> $t = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1) = 8{,}45 / 1{,}92 \approx \mathbf{4{,}40}$</li>
+        <li><b>Freiheitsgrade:</b> $\nu = n-2 = 13$</li>
+        <li><b>Kritischer Wert:</b> $t_{13;\,0{,}975} = 2{,}160$ (t-Tabelle, Zeile 13, Spalte 0,975)</li>
+        <li><b>Entscheidung:</b> $|t| = 4{,}40 > 2{,}160$ &#x21D2; $H_0$ wird auf dem 5%-Niveau <b>abgelehnt</b>. Die Wohnfläche hat einen statistisch signifikanten Einfluss auf den Mietpreis.</li>
+        <li><b>95%-KI:</b> $8{,}45 \pm 2{,}160 \cdot 1{,}92 = 8{,}45 \pm 4{,}15 = [\mathbf{4{,}30};\; \mathbf{12{,}60}]$. Der Wert null liegt nicht im Intervall &#x21D2; bestätigt die Ablehnung.</li>
+        <li><b>Interpretation:</b> Jeder zusätzliche m² Wohnfläche geht im Mittel mit EUR 8,45 höherem Mietpreis einher (95%-KI: EUR 4,30 bis 12,60).</li>
+      </ol>
+      <div class="dig"><div class="lead">&#x21AF; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum wurde die Spalte 0,975 (nicht 0,95) abgelesen?</summary><div class="body">Zweiseitiger Test zum Niveau 5%: der Ablehnungsbereich liegt in beiden Schwänzen, jeweils 2,5%. Daher das (1 - 0,05/2) = 0,975-Quantil. Bei einseitigem Test würde man 0,95 nehmen.</div></details>
+        <details class="f"><summary>Was würde gelten, wenn der Test einseitig wäre ($H_1: \beta_1 > 0$)?</summary><div class="body">Dann wäre $t_{13;\,0{,}95} = 1{,}771$ der kritische Wert. Da $t = 4{,}40 > 1{,}771$, würde man auch einseitig ablehnen. Das einseitige KI wäre $[\hat{\beta}_1 - t_{13;\,0{,}95} \cdot SE; +\infty) = [5{,}05; +\infty)$.</div></details>
+        <details class="f"><summary>Dual: In welchem Fall wäre das KI äquivalent zur Testentscheidung?</summary><div class="body">Immer: Ein 95%-KI entspricht genau dem Nicht-Ablehnungsbereich des zweiseitigen Tests zum 5%-Niveau. Liegt null außerhalb des KI => H_0 abgelehnt. Liegt null im KI => H_0 nicht abgelehnt.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <h2>Aufgabe 3 &mdash; H2 + H3: Test und Prognose</h2>
+
+  <div class="item">
+    <span class="domain">Landwirtschaft</span>
+    <div class="scn">Für $n=10$ Felder wurde der Düngemitteleinsatz $x$ (kg/ha) und der Ertrag $y$ (dt/ha) gemessen. Ergebnis: $\hat{\beta}_0 = 12{,}3$, $\hat{\beta}_1 = 0{,}85$, $\hat{\sigma}^2 = 4{,}2$ ($\hat{\sigma} = 2{,}049$), $\bar{x} = 30$, $\sum x_i^2 - n\bar{x}^2 = 1800$.</div>
+    <div class="q">(a) Ist $\beta_1$ signifikant von null verschieden ($\alpha = 0{,}05$)? (b) Berechne die Punktprognose für $x_0 = 40$ kg/ha und das 95%-Prognoseintervall.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p><b>(a) Signifikanztest:</b></p>
+      <ol>
+        <li>$\mathrm{SE}(\hat{\beta}_1) = \sqrt{4{,}2 / 1800} = \sqrt{0{,}002333} \approx 0{,}0483$</li>
+        <li>$t = 0{,}85 / 0{,}0483 \approx 17{,}60$</li>
+        <li>$\nu = n-2 = 8$; $t_{8;\,0{,}975} = 2{,}306$</li>
+        <li>$17{,}60 > 2{,}306$ &#x21D2; $H_0: \beta_1=0$ wird <b>abgelehnt</b>. Düngemittel hat signifikanten Einfluss.</li>
+      </ol>
+      <p><b>(b) Prognose bei $x_0 = 40$:</b></p>
+      <ol>
+        <li>Punktprognose: $\hat{y}_0 = 12{,}3 + 0{,}85 \cdot 40 = 12{,}3 + 34 = \mathbf{46{,}3}$ dt/ha</li>
+        <li>Wurzel-Term PI: $\sqrt{1 + \frac{1}{10} + \frac{(40-30)^2}{1800}} = \sqrt{1 + 0{,}1 + 0{,}0556} = \sqrt{1{,}1556} \approx 1{,}075$</li>
+        <li>PI-Halbbreite: $2{,}306 \cdot 2{,}049 \cdot 1{,}075 \approx 2{,}306 \cdot 2{,}203 \approx 5{,}08$</li>
+        <li>95%-PI: $[46{,}3 - 5{,}08;\; 46{,}3 + 5{,}08] = [\mathbf{41{,}22};\; \mathbf{51{,}38}]$ dt/ha</li>
+      </ol>
+      <div class="dig"><div class="lead">&#x21AF; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum ist das PI bei $x_0 = 40$ breiter als bei $x_0 = \bar{x} = 30$?</summary><div class="body">Je weiter $x_0$ von $\bar{x}$ entfernt, desto größer der Term $(x_0-\bar{x})^2 / (\sum x_i^2 - n\bar{x}^2)$. Bei $x_0=\bar{x}=30$ verschwindet er, das PI ist am schmalsten. Die Schätzung ist in der Mitte des $x$-Bereichs am sichersten.</div></details>
+        <details class="f"><summary>Was ist der Unterschied zwischen dem PI und dem KI des Mittelwerts bei $x_0=40$?</summary><div class="body">KI des Mittelwerts: Terme ohne "+1": $\sqrt{0{,}1 + 0{,}0556} = \sqrt{0{,}1556} \approx 0{,}394$. Halbbreite: $2{,}306 \cdot 2{,}049 \cdot 0{,}394 \approx 1{,}86$. KI: $[44{,}44; 48{,}16]$ &mdash; deutlich schmaler als PI $[41{,}22; 51{,}38]$.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <h2>Aufgabe 4 &mdash; Konzeptfrage: Abgrenzung deskriptiv vs. induktiv</h2>
+
+  <div class="item">
+    <span class="domain">Konzept</span>
+    <div class="scn">Eine Kommilitonin sagt: &bdquo;Ich habe die Regressionsgerade in Block C berechnet und $b = 2{,}5$ ermittelt. Damit ist bewiesen, dass ein positiver Zusammenhang zwischen $X$ und $Y$ besteht.&ldquo;</div>
+    <div class="q">Erkläre, warum diese Aussage unvollständig ist. Was fehlt, um von einem &bdquo;Beweis&ldquo; sprechen zu können? Welcher Test und welche Formel aus Block H lösen das Problem?</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <p>Die Aussage ist <b>nur deskriptiv</b>: Der Schätzer $\hat{\beta}_1 = b = 2{,}5$ beschreibt die Stichprobengerade. Er könnte aber reiner Stichprobenzufall sein, wenn in der <b>Grundgesamtheit</b> tatsächlich $\beta_1 = 0$ gilt (kein Zusammenhang).</p>
+      <p>Fehlende Schritte:</p>
+      <ol>
+        <li>Residualvarianz $\hat{\sigma}^2$ und Standardfehler SE($\hat{\beta}_1$) berechnen (Block H1)</li>
+        <li>Prüfgröße $T = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1)$ bilden</li>
+        <li>Mit $t_{n-2;\,1-\alpha/2}$ vergleichen (Block H2). Nur wenn $|T| > t_{n-2;\,1-\alpha/2}$, kann man $H_0: \beta_1 = 0$ ablehnen und von einem statistisch gesicherten Zusammenhang sprechen.</li>
+      </ol>
+      <p><b>Kurzformel:</b> $T = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1) \sim t_{n-2}$ unter $H_0$. Kein Test = kein induktiver Beweis.</p>
+      <div class="dig"><div class="lead">&#x21AF; Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum ist $R^2$ (Block C3) kein Ersatz für den t-Test?</summary><div class="body">$R^2$ misst den Anteil der erklärten Streuung in der Stichprobe &mdash; es ist ein deskriptives Maß. Ein hohes $R^2$ kann bei kleinem $n$ trotzdem insignifikant sein. Nur der t-Test bezieht $n$ und SE explizit ein.</div></details>
+        <details class="f"><summary>Was bedeutet es induktiv, wenn H0: beta1=0 NICHT abgelehnt werden kann?</summary><div class="body">Dann ist $X$ kein signifikanter Erklaerer fuer $Y$ in den vorliegenden Daten. Das Modell mit $X$ erklaert gegenueber einer horizontalen Gerade ($\hat{y} = \bar{y}$) nicht genuegend mehr, um den Zufall als Erklaerung auszuschliessen.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="how" style="margin-top:1.6rem"><b>Nach dem Drill:</b> Notiere die 2&ndash;3 Stellen, an denen du beim lauten Antworten gestockt hast &mdash; die kommen in die Wiederholung (Leitner Box 1).</div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">📋 Für KI kopieren</button>
+    <span style="color:var(--muted);font-size:.85rem">Optional: Prüfer-Prompt + diese Drills für ChatGPT/Gemini.</span>
+  </div>
+  <div class="dnav">
+    <a href="dashboard.html">&#8617; Werk</a>
+    <a href="../lessons/landkarte-h.html">&#x2191; Landkarte Block H</a>
+  </div>
+</main>
+<script src="_game.js"></script>
+<script>
+  const MODULE_NAME = "Statistik";
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+</script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

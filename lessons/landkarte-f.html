@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Übersicht · Block F — Parameterschätzung</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .lead{color:var(--muted);font-size:1.02rem;margin-bottom:1.2rem}.lead b{color:var(--gold)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  code{background:#0c0f1d;padding:.1rem .4rem;border-radius:6px;color:#cfe0ff;font-size:.92em}
+  .why{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.why b{color:var(--gold)}
+  .atoms{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+  .atom{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:baseline;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.55rem .85rem}
+  .atom .id{color:var(--accent);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .atom .d{font-size:.93rem}.atom .d .s{color:var(--muted);font-size:.84rem}
+  .star{color:var(--gold)}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.up{border-left:4px solid var(--accent)}
+  .lk.fwd{border-left:4px solid var(--good)}
+  .lk.warn{border-left:4px solid var(--bad)}
+  .lk.dual{border-left:4px solid var(--violet)}
+  .lk b{color:var(--ink)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  a.atom{text-decoration:none;color:inherit;cursor:pointer}a.atom:hover{border-color:var(--accent)}
+  .atom .go{color:var(--good);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .lknav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0 0}
+  .lknav a{text-decoration:none;font-weight:600;padding:.55rem .9rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lknav a:hover{border-color:var(--accent)}
+  .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .rel{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .4rem;border-radius:6px;margin-left:.3rem}
+  .rel.gelb{background:rgba(255,209,102,.15);color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block F &middot; Übersicht</span></div>
+  <div class="kicker">Modul Statistik &middot; Block F &middot; Übersicht (Ebene 1)</div>
+  <h1>Parameterschätzung <span class="rel gelb">&#x1F7E1; Relevanz</span></h1>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 6 &middot; &bdquo;Vom Sample aufs Ganze schließen&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block F &mdash; Überblick</b></div>
+
+  <div class="card">
+    <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
+    <p>Block F beantwortet die Kernfrage der Induktiven Statistik: Wie schätzen wir unbekannte Parameter der Grundgesamtheit (z.B. Mittelwert µ oder Varianz &sigma;<sup>2</sup>) aus einer Stichprobe &mdash; und wie verlässlich ist diese Schätzung? Der Weg führt von der Punktschätzung (ein einzelner Zahlenwert) über das Konfidenzintervall für &mu; zum Konfidenzintervall für &sigma;<sup>2</sup>.</p>
+  </div>
+
+  <div class="card why">
+    <h2><span class="tag" style="background:#3a2a57;color:#ffe6a3">Warum</span> Wann &amp; wozu braucht man das?</h2>
+    <p>Die Daten-Detektei beobachtet immer nur einen Ausschnitt der Wirklichkeit &mdash; eine <b>Stichprobe</b>. Block F liefert das Handwerkszeug, um trotzdem belastbare Aussagen über die <b>Grundgesamtheit</b> zu machen. Ohne Konfidenzintervall hat ein Schätzwert keinen Qualitätsstempel: Man weiß nicht, wie weit er vom wahren Wert entfernt sein könnte. In der Klausur ist Aufgabe 8b direkt Block F (KI für &sigma;<sup>2</sup>) und Block G baut auf denselben Formeln auf.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Der Weg</span> Die Atome dieses Blocks</h2>
+    <p style="color:var(--muted);font-size:.92rem">Je ein Halbsatz &mdash; der grobe Weg durch den Block.</p>
+    <div class="atoms">
+      <a class="atom" href="0024-f1-punktschaetzung.html"><span class="id">F1</span><div class="d">Punktschätzung &amp; Schätzer-Eigenschaften <span class="s">&mdash; Was macht einen guten Schätzer aus? Erwartungstreu, konsistent, effizient; korrigierte Varianz s*&sup2; mit 1/(n&minus;1)</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom" href="0025-f2-ki-mittelwert.html"><span class="id">F2 <span class="star">&#9733;</span></span><div class="d">KI für &mu; &mdash; &sigma; bekannt: z-Quantil; &sigma; unbekannt: t-Quantil; Breite des KI verstehen <span class="s">&mdash; Klausurkern</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom" href="0026-f3-ki-varianz.html"><span class="id">F3 <span class="star">&#9733;</span></span><div class="d">KI für &sigma;<sup>2</sup> &mdash; &chi;<sup>2</sup>-Verteilung, asymmetrisches Intervall; Probeklausur Aufgabe 8b <span class="s">&mdash; Klausurkern</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk up">&#11014;&#65039; <b>Baut auf:</b> <b>Block E</b> &mdash; speziell <b>E4</b> (Normalverteilung &amp; z-Standardisierung) und <b>E5</b> (Quantile aus Tabellen ablesen). Die z-, t- und &chi;<sup>2</sup>-Quantile in Block F sind Tabellenarbeit genau wie in E5.</div>
+      <div class="lk fwd">&#10145;&#65039; <b>Wird gebraucht für:</b> <b>Block G</b> (Hypothesentests) &mdash; G3 Gauß-Test und G4 t-Test sind die exakten Duale zu F2: dieselben Formeln, andere Fragestellung. F3 ist Basis für Varianztests.</div>
+      <div class="lk dual">&#128279; <b>Dual zu Tests (G3/G4):</b> KI und Hypothesentest sind zwei Seiten derselben Münze. Ein (1&minus;&alpha;)-KI enthält genau die Werte &mu;<sub>0</sub>, die beim zweiseitigen Test zum Niveau &alpha; nicht verworfen würden.</div>
+      <div class="lk warn">&#9888;&#65039; <b>Nicht verwechseln:</b> Deskriptive Varianz s&sup2; mit Faktor 1/n (Block A5) &#8800; korrigierte Stichprobenvarianz s*&sup2; mit Faktor 1/(n&minus;1) (Block F1). Nur s*&sup2; ist erwartungstreu für &sigma;<sup>2</sup>!</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Warum wird beim KI für &sigma;<sup>2</sup> die <b>t-Verteilung</b> <em>nicht</em> benutzt, obwohl &sigma;<sup>2</sup> auch unbekannt ist?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Weil die t-Verteilung nur für Mittelwerte gilt &mdash; für Varianzen braucht man &chi;<sup>2</sup></button>
+      <button class="pbtn" onclick="rev('r1')">Weil man die Varianz direkt schätzt, ohne sie im Nenner zu normieren</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> Die t-Verteilung entsteht, wenn man <em>den Mittelwert</em> mit der geschätzten Standardabweichung normiert: (&#x0058;&#x0305;&minus;&mu;)/(s*/&#x221A;n) &sim; t<sub>n&minus;1</sub>. Für die <em>Varianz selbst</em> gilt dagegen (n&minus;1)s*&sup2;/&sigma;&sup2; &sim; &chi;<sup>2</sup><sub>n&minus;1</sub> &mdash; das ist die passende Pivotgröße. Deshalb &chi;<sup>2</sup>-Verteilung im KI für &sigma;<sup>2</sup>.</p>
+    </div>
+  </div>
+
+  <nav class="lknav">
+    <a class="boss" href="../reference/boss-f.html">&#9876; Block-Boss F</a>
+    <a href="../reference/dashboard.html">&#8617; Werk</a>
+  </nav>
+</main>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+</script>
+</body>
+</html>

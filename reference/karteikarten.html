@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<!--
+  ════════════════════════════════════════════════════════════════════════
+  LEITNER-KARTEIKARTEN (3 Boxen + Archiv) · Multiple-Choice · localStorage
+  Erfüllt Kriterium #10 (MC statt Tippen) + #11 (Leitner 3 Boxen).
+
+  Regeln:  Start = Box 1.  Richtig → eine Box hoch (1→2→3).  Aus Box 3 richtig
+           → ARCHIVIERT.  Falsch → eine Box zurück (Boden = Box 1).
+  Speicher: localStorage (geräte-lokal, reload-fest).
+
+  ┌─ KARTENDATEN ──────────────────────────────────────────────────────────┐
+  │ Single Source der INHALTE = Karteikarten.md (menschenlesbar).           │
+  │ Weil file://-HTML keine lokale .md per fetch laden kann, rendert die    │
+  │ App aus dem CARDS-Array unten. Claude hält beide synchron:              │
+  │ neue/▸geänderte Karte ⇒ in Karteikarten.md UND hier eintragen.          │
+  │ Format: { id, block, q, options:[…], correct:Index, why:"…" }           │
+  └────────────────────────────────────────────────────────────────────────┘
+  Speichern als  reference/karteikarten.html  · MODULE_KEY unten setzen.
+  ════════════════════════════════════════════════════════════════════════
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karteikarten · Statistik</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2rem 1rem 4rem;}
+  main{max-width:760px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:1.8rem;margin:.2rem 0 .8rem}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  /* progress boxes */
+  .boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin:.4rem 0 0}
+  .box{background:#10142a;border:1px solid #34407a;border-radius:12px;padding:.6rem .4rem;text-align:center}
+  .box .n{font-size:1.5rem;font-weight:800;color:var(--accent)}
+  .box .l{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .box.b3 .n{color:var(--gold)} .box.arch .n{color:var(--good)}
+  .bar{height:8px;border-radius:6px;background:#10142a;border:1px solid #34407a;overflow:hidden;margin:.8rem 0 .2rem}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--good));width:0}
+  /* controls */
+  .ctrl{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0 0}
+  .ctrl label{font-size:.85rem;color:var(--muted)}
+  select,.btn{font:inherit;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);padding:.45rem .8rem;cursor:pointer}
+  .btn:hover,select:hover{border-color:var(--accent)}
+  .btn.ghost{background:transparent}
+  .chk{display:flex;align-items:center;gap:.35rem;font-size:.85rem;color:var(--muted)}
+  /* current card */
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem;margin-bottom:.5rem}
+  .pill{font-size:.72rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#23284a;color:#9fc1ff}
+  .pill.box1{background:#3a2330;color:#ffb3c8}.pill.box2{background:#3a3320;color:#ffe09f}.pill.box3{background:#1e3a2e;color:#9fe9c4}
+  .q{font-size:1.18rem;font-weight:600;margin:.3rem 0 .9rem;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;margin:.45rem 0;padding:.75rem .95rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);cursor:pointer;font:inherit;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:rgba(55,211,153,.18);border-color:var(--good)}
+  .opt.wrong{background:rgba(255,107,107,.15);border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:.8rem;font-size:.96rem;min-height:1.2em}
+  .fb .why{color:var(--muted);display:block;margin-top:.3rem;font-size:.9rem}
+  .next{margin-top:1rem;display:none}
+  .move{font-size:.85rem;font-weight:700}
+  .done{text-align:center;padding:1.5rem 1rem}
+  .done h2{color:var(--good)}
+  .empty{color:var(--muted);text-align:center;padding:1rem}
+  @media(max-width:560px){.boxes{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Modul Statistik · Leitner-Karteikarten</div>
+  <h1>🃏 Karteikarten</h1>
+
+  <div class="card">
+    <div class="boxes">
+      <div class="box"><div class="n" id="c1">0</div><div class="l">Box 1</div></div>
+      <div class="box"><div class="n" id="c2">0</div><div class="l">Box 2</div></div>
+      <div class="box b3"><div class="n" id="c3">0</div><div class="l">Box 3</div></div>
+      <div class="box arch"><div class="n" id="ca">0</div><div class="l">Archiv ✓</div></div>
+    </div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="ctrl">
+      <label>Block:
+        <select id="fBlock"><option value="*">alle</option></select>
+      </label>
+      <span class="chk"><input type="checkbox" id="fDue"> nur fällige</span>
+      <button class="btn ghost" id="reset" title="Lernstand zurücksetzen">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="card" id="stage"><!-- aktuelle Karte / Done-Screen --></div>
+</main>
+
+<script>
+/* ════ KARTENDATEN — AUTO-GENERIERT AUS Karteikarten.md (synchron halten!) ════ */
+const MODULE_KEY = "statistik";          // localStorage-Namespace
+/* CARDS werden in Phase 2 aus den Block-Kartendateien (cards-<x>.md) zusammengeführt.
+   Format: { id, block, q, options:[…], correct:Index, why:"…" } · KaTeX ($…$) erlaubt. */
+const CARDS = [
+  {"id": "A1-1", "block": "A", "q": "Was ist der Unterschied zwischen absoluter Haeufigkeit $h_j$ und relativer Haeufigkeit $f_j$?", "options": ["$h_j$ zaehlt wie oft ein Wert vorkommt; $f_j = h_j / n$ gibt den Anteil an (Werte zwischen 0 und 1)", "$h_j$ ist der Anteil, $f_j$ die Anzahl", "$h_j$ und $f_j$ sind identisch, nur verschiedene Schreibweisen"], "correct": 0, "why": "Die absolute Haeufigkeit $h_j$ gibt die Anzahl der Beobachtungen mit dem Wert $x_j$ an. Die relative Haeufigkeit $f_j = h_j/n$ normiert diese auf das Intervall $[0,1]$ und gibt den prozentualen Anteil an. Beide summieren sich zu $n$ bzw. $1$ auf."},
+  {"id": "A1-2", "block": "A", "q": "Die empirische Verteilungsfunktion $\hat{F}(x)$ gibt an ...", "options": ["den Anteil der Beobachtungen kleiner oder gleich $x$ (kumulierte relative Haeufigkeit)", "die absolute Haeufigkeit des Wertes $x$", "die Dichte des Histogramms bei $x$"], "correct": 0, "why": "$\hat{F}(x) = \sum_{x_j \leq x} f_j$. Sie ist eine Treppenfunktion, die bei jedem Beobachtungswert um $f_j$ springt. Der Wert gibt an: mindestens wie viel Prozent der Daten sind kleiner oder gleich $x$."},
+  {"id": "A2-1", "block": "A", "q": "Was ist die Modalklasse in einem Histogramm?", "options": ["Die Klasse mit der groessten Dichte $f_k / b_k$", "Die Klasse mit der groessten absoluten Haeufigkeit $n_k$", "Die Klasse mit der groessten Klassenbreite $b_k$"], "correct": 0, "why": "Die Modalklasse ist die Klasse mit der groessten Dichte (Histogrammhoehe) $f_k/b_k$, nicht zwingend mit der groessten Haeufigkeit. Bei unterschiedlichen Klassenbreiten kann die Klasse mit der groessten Haeufigkeit eine andere sein als die mit der groessten Dichte. Das Histogramm ist flaechentreu: Flaeche = relative Haeufigkeit $f_k$."},
+  {"id": "A2-2", "block": "A", "q": "Klasse 2 hat Klassenbreite $b_2 = 5$ und relative Haeufigkeit $f_2 = 0{,}30$. Wie gross ist die Histogramm-Hoehe (Dichte)?", "options": ["$0{,}060$", "$0{,}150$", "$1{,}500$"], "correct": 0, "why": "Histogrammhoehe = Dichte = $f_k / b_k = 0{,}30 / 5 = 0{,}060$. Die Flaeche des Balkens ist $\text{Dichte} \times b_k = 0{,}060 \times 5 = 0{,}30 = f_k$. So bleibt das Histogramm flaechentreu."},
+  {"id": "A3-1", "block": "A", "q": "Fur $n = 7$ geordnete Werte 3, 5, 7, 8, 10, 12, 15: Wie gross ist der Median?", "options": ["$\\tilde{x} = 8$", "$\\tilde{x} = 7{,}5$", "$\\tilde{x} = 10$"], "correct": 0, "why": "Bei $n = 7$ (ungerade) ist der Median der $(n+1)/2 = 4$. Wert der geordneten Folge: $x_{[4]} = 8$. Kein Mitteln noetig."},
+  {"id": "A3-2", "block": "A", "q": "Welches Lagemass ist am robustesten gegen Ausreisser?", "options": ["Median", "Arithmetisches Mittel", "Modus"], "correct": 0, "why": "Der Median haengt nur von der Rangposition des mittleren Werts ab. Ein extremer Ausreisser bleibt \"ganz aussen\" und veraendert den Median kaum. Das arithmetische Mittel dagegen summiert alle Werte und wird durch Ausreisser stark verschoben (Bem. 2.30)."},
+  {"id": "A4-1", "block": "A", "q": "Fur $n = 10$ geordnete Werte gilt $z_{0{,}25} = 41000$ und $z_{0{,}75} = 46000$. Wie gross ist der Interquartilsabstand?", "options": ["$IQR = 5000$", "$IQR = 2500$", "$IQR = 87000$"], "correct": 0, "why": "$IQR = d_Q = z_{0{,}75} - z_{0{,}25} = 46000 - 41000 = 5000$. Der IQR gibt die Spanne der mittleren 50 % der Daten an und ist robust gegen Ausreisser, da die extremen 25 % an beiden Enden ignoriert werden."},
+  {"id": "A5-1", "block": "A", "q": "Fur $n = 6$ Werte gilt $\sum x_i = 90$ und $\sum x_i^2 = 1440$. Wie gross ist die unkorrigierte Varianz $s^2$?", "options": ["$s^2 = 15$", "$s^2 = 18$", "$s^2 = 3$"], "correct": 0, "why": "$\bar{x} = 90/6 = 15$. Verschiebesatz: $s^2 = \frac{1}{6} \cdot 1440 - 15^2 = 240 - 225 = 15$. Der Verschiebesatz $s^2 = \frac{1}{n}\sum x_i^2 - \bar{x}^2$ ist rechentechnisch effizienter als die direkte Berechnung aller Abweichungen."},
+  {"id": "A5-2", "block": "A", "q": "Zwei Stadtteile: Stadtteil A hat $s_A = 432$, $\bar{x}_A = 1425$; Stadtteil B hat $s_B = 1091$, $\bar{x}_B = 4800$. Welcher Stadtteil streut relativ staerker?", "options": ["Stadtteil A ($v_A = 0{,}30 > v_B = 0{,}23$)", "Stadtteil B (groessere absolute Standardabweichung)", "Beide gleich, da das Skalenniveau identisch ist"], "correct": 0, "why": "$v_A = 432/1425 \approx 0{,}30$ und $v_B = 1091/4800 \approx 0{,}23$. Obwohl B absolut staerker streut, ist die relative Streuung (Variationskoeffizient) bei A groesser. Der Variationskoeffizient $v = s/\bar{x}$ normiert die Streuung auf den Mittelwert und macht Datensaetze mit verschiedenen Einheiten/Groessenordnungen vergleichbar."},
+  {"id": "A6-1", "block": "A", "q": "Streuungszerlegung: Interne Streuung $= 0{,}70$, Gesamtvarianz $s^2 = 14{,}96$. Wie gross ist die externe Streuung?", "options": ["$14{,}26$", "$0{,}70$", "$15{,}66$"], "correct": 0, "why": "Gesamtvarianz $=$ interne Streuung $+$ externe Streuung. Externe Streuung $= 14{,}96 - 0{,}70 = 14{,}26$. Die externe Streuung misst die Variation der Klassenmittel um den Gesamtmittelwert: $\frac{1}{n}\sum_k n_k (\bar{x}_k - \bar{x})^2$."},
+  {"id": "A7-1", "block": "A", "q": "Eine Einkommensverteilung hat $\bar{x} = 43600$, $\tilde{x} = 42500$, $\hat{x} = 42000$. Welche Aussage zur Schiefe ist korrekt?", "options": ["Rechtsschief (linkssteig): $\\bar{x} > \\tilde{x} > \\hat{x}$", "Linksschief (rechtssteig): $\\bar{x} < \\tilde{x} < \\hat{x}$", "Symmetrisch: $\\bar{x} \\approx \\tilde{x} \\approx \\hat{x}$"], "correct": 0, "why": "$\bar{x} = 43600 > \tilde{x} = 42500 > \hat{x} = 42000$. Der lange Schwanz zeigt nach rechts (hohe Gehaelter ziehen das Mittel hoch). Diese Konstellation heisst linkssteile oder rechtsschiefe Verteilung. Merkhilfe: das Mittel folgt dem Schwanz."},
+  {"id": "A7-2", "block": "A", "q": "Einkaufspreise: $\bar{x} = 14{,}17$ EUR, $s_x = 3{,}87$ EUR. Umrechnung in USD mit Kurs $b = 1{,}1$. Wie gross ist die Standardabweichung in USD?", "options": ["$s_y = 4{,}257$ USD", "$s_y = 16{,}57$ USD", "$s_y = 3{,}87$ USD (bleibt gleich)"], "correct": 0, "why": "Lineare Transformation $y_i = 1{,}1 \cdot x_i$ (also $a=0$, $b=1{,}1$): $s_y = |b| \cdot s_x = 1{,}1 \cdot 3{,}87 = 4{,}257$ USD. Die Standardabweichung wird linear skaliert. Die Varianz waere $s_y^2 = b^2 \cdot s_x^2 = 1{,}21 \cdot 14{,}98 \approx 18{,}12$ USD$^2$."},
+  {"id": "A7-3", "block": "A", "q": "Wann ist ein Lagevergleich zur Bestimmung der Schiefe nur approximativ (nicht exakt)?", "options": ["Wenn nur klassierte Daten vorliegen und Klassenmitten als Reprasentanten verwendet werden", "Wenn $n < 30$ ist", "Wenn Mittelwert und Median sehr nahe beieinander liegen"], "correct": 0, "why": "Bei klassierten Daten sind die Einzelwerte nicht mehr bekannt. Mittelwert und (approximativer) Modus werden dann mit Klassenmitten berechnet, was nur eine Naherung ist. Bei der Urliste dagegen sind alle Werte exakt bekannt (Probeklausur Aufg. 2c)."},
+  {"id": "B1-1", "block": "B", "q": "Eine $3 \times 3$-Kontingenztabelle mit $n=200$ zeigt: Zeilensumme $h_{1\cdot}=70$, Spaltensumme $h_{\cdot 1}=90$. Wie gross ist die erwartete Haeufigkeit $\tilde h_{11}$ bei statistischer Unabhaengigkeit?", "options": ["$31{,}5$", "$40{,}0$", "$63{,}0$", "$25{,}2$"], "correct": 0, "why": "$\tilde h_{ij} = h_{i\cdot} \cdot h_{\cdot j} / n = 70 \cdot 90 / 200 = 31{,}5$. Die Formel verteilt die Zeilensumme proportional zu den Spaltenanteilen."},
+  {"id": "B1-2", "block": "B", "q": "Was ist die bedingte Haeufigkeit $f_{j|i} = h_{ij}/h_{i\cdot}$ bei $h_{11}=40$ und $h_{1\cdot}=70$?", "options": ["$\approx 0{,}571$", "$\approx 0{,}200$", "$\approx 0{,}450$", "$\approx 0{,}286$"], "correct": 0, "why": "$f_{j|i} = 40/70 \approx 0{,}571$. Bedingte Haeufigkeiten einer Zeile muessen sich zu 1 aufaddieren."},
+  {"id": "B2-1", "block": "B", "q": "Eine $3 \times 3$-Tabelle mit $n=200$ ergibt $\chi^2=19{,}52$. Wie gross ist Cramers V?", "options": ["$\approx 0{,}221$", "$\approx 0{,}312$", "$\approx 0{,}098$", "$\approx 0{,}440$"], "correct": 0, "why": "$V = \sqrt{\chi^2 / (n \cdot (\min\{K,L\}-1))} = \sqrt{19{,}52/(200 \cdot 2)} = \sqrt{0{,}0488} \approx 0{,}221$."},
+  {"id": "B2-2", "block": "B", "q": "Fuer eine $3 \times 3$-Tabelle gilt $C = 0{,}298$. Wie gross ist $C^*$ (normierter Pearson-Kontingenzkoeffizient)?", "options": ["$\approx 0{,}365$", "$\approx 0{,}298$", "$\approx 0{,}243$", "$\approx 0{,}816$"], "correct": 0, "why": "$C_{\max} = \sqrt{(\min-1)/\min} = \sqrt{2/3} \approx 0{,}816$; $C^* = C/C_{\max} = 0{,}298/0{,}816 \approx 0{,}365$."},
+  {"id": "B2-3", "block": "B", "q": "Warum kann man $\chi^2$-Koeffizienten aus Tabellen unterschiedlicher Groesse nicht direkt vergleichen (Probeklausur 3c)?", "options": ["Die Obergrenze von $\chi^2$ haengt von $n$ und $\min\{K,L\}$ ab", "$\chi^2$ misst die Richtung, nicht die Staerke", "$\chi^2$ ist nur fuer $2\times2$-Tabellen definiert", "$\chi^2$ kann negative Werte annehmen"], "correct": 0, "why": "Obere Schranke $\chi^2 \le n \cdot (\min\{K,L\}-1)$ haengt von Stichprobengroesse und Tabellenformat ab. Normierte Masse wie V oder $C^*$ beheben das."},
+  {"id": "B3-1", "block": "B", "q": "Fuer $n=5$ Datenpaare gilt $\sum x_i y_i = 206$, $\bar x = 5{,}0$, $\bar y = 7{,}2$. Wie gross ist die Kovarianz $s_{xy}$?", "options": ["$5{,}2$", "$41{,}2$", "$36{,}0$", "$3{,}6$"], "correct": 0, "why": "Verschiebungssatz: $s_{xy} = (1/n)\sum x_i y_i - \bar x \bar y = 206/5 - 5{,}0 \cdot 7{,}2 = 41{,}2 - 36{,}0 = 5{,}2$."},
+  {"id": "B3-2", "block": "B", "q": "Die Kovarianz $s_{xy}$ zwischen Werbeausgaben in Euro und Umsatz in Euro betraegt 4,4. Wie gross waere $s_{xy}$, wenn man die Werbeausgaben in Cent (statt Euro) misst?", "options": ["$440$", "$4{,}4$", "$0{,}044$", "$4400$"], "correct": 0, "why": "Lineare Transformation $\tilde x = 100 \cdot x$: $s_{\tilde x, y} = 100 \cdot s_{xy} = 440$ (Lemma 3.18). Der Zusammenhang aendert sich nicht, aber die Kovarianz wird skaliert."},
+  {"id": "B4-1", "block": "B", "q": "Gegeben: $s_{xy}=2{,}0$, $s_x = \sqrt{2} \approx 1{,}414$, $s_y = \sqrt{2{,}64} \approx 1{,}625$. Wie gross ist der Bravais-Pearson-Korrelationskoeffizient $r$?", "options": ["$\approx 0{,}870$", "$\approx 0{,}756$", "$\approx 1{,}410$", "$\approx 0{,}500$"], "correct": 0, "why": "$r = s_{xy}/(s_x \cdot s_y) = 2{,}0/(1{,}414 \cdot 1{,}625) = 2{,}0/2{,}298 \approx 0{,}870$. Starker positiver linearer Zusammenhang ($|r|\ge 0{,}8$)."},
+  {"id": "B4-2", "block": "B", "q": "Zwei Merkmale haben den exakten Zusammenhang $y_i = x_i^2$. Die x-Werte sind symmetrisch um 0 verteilt. Welchen Wert hat der Bravais-Pearson-Korrelationskoeffizient $r$?", "options": ["$r = 0$", "$r = 1$", "$r = -1$", "$r = 0{,}5$"], "correct": 0, "why": "$r$ misst nur lineare Zusammenhaenge. Bei symmetrischer Verteilung um 0 ist die Kovarianz = 0, daher $r=0$. Nichtlineare Zusammenhaenge werden von $r$ nicht erkannt (Beispiel 3.26 im Skript)."},
+  {"id": "B4-3", "block": "B", "q": "Welche Aussage ueber den Zusammenhang zwischen $r$ (Korrelation) und $R^2$ (Bestimmtheitsmass) ist korrekt?", "options": ["$R^2 = r^2$, also ist $R^2$ immer nicht-negativ", "$R^2 = r$, also kann $R^2$ auch negativ sein", "$R^2 = |r|$, also ist $R^2 = |r|$", "$R^2$ und $r$ sind voneinander unabhaengig"], "correct": 0, "why": "$R^2 = r^2 \in [0,1]$. Auch bei negativem $r$ (gegengerichteter Zusammenhang) ist $R^2 > 0$, da quadriert wird. $R^2$ misst nur den erklaerten Varianzanteil, nicht die Richtung."},
+  {"id": "B4-4", "block": "B", "q": "Welches Zusammenhangsmass ist fuer <em>nominale</em> Merkmale geeignet, welches fuer <em>metrische</em>?", "options": ["Nominal: $\chi^2$ / $C^*$ / $V$ (B2); Metrisch: Bravais-Pearson $r$ (B4)", "Nominal: Bravais-Pearson $r$; Metrisch: Cramer V", "Beides: Bravais-Pearson $r$, da er universell gilt", "Nominal: Varianz; Metrisch: Kovarianz"], "correct": 0, "why": "Nominale Merkmale haben keine Reihenfolge, Abweichungsprodukte sind sinnlos. Deshalb Kontingenzansatz (B1/B2). Metrische Merkmale erlauben Kovarianz und Korrelation (B3/B4)."},
+  {"id": "C1-1", "block": "C", "q": "Wie lautet die Formel für die Steigung $\hat{b}$ der Regressionsgeraden nach der KQ-Methode?", "options": ["$\hat{b} = s_{xy} / s_x^2$", "$\hat{b} = s_x^2 / s_{xy}$", "$\hat{b} = \bar{y} / \bar{x}$"], "correct": 0, "why": "Die Steigung ergibt sich als Quotient aus Kovarianz und Varianz von X: $\hat{b} = s_{xy}/s_x^2$. Merkhilfe: Kovarianz im Zähler, Varianz von X im Nenner (beide deskriptiv, also 1/n)."},
+  {"id": "C1-2", "block": "C", "q": "Durch welchen Punkt verläuft die Regressionsgerade immer?", "options": ["Den Schwerpunkt $(\bar{x}, \bar{y})$", "Den Ursprung $(0,0)$", "Den Punkt $(1, \hat{b})$"], "correct": 0, "why": "Aus $\hat{a} = \bar{y} - \hat{b}\bar{x}$ folgt $\hat{y}(\bar{x}) = \hat{a} + \hat{b}\bar{x} = \bar{y}$. Die Regressionsgerade geht immer durch den Schwerpunkt der Daten (Bemerkung 4.4)."},
+  {"id": "C1-3", "block": "C", "q": "Für n = 4 Punkte gilt $\sum x_i = 10$, $\sum x_i^2 = 30$, $\sum x_i y_i = 28$, $\sum y_i = 10$. Wie groß ist $\hat{b}$?", "options": ["$\hat{b} = 0{,}6$", "$\hat{b} = 1{,}0$", "$\hat{b} = 0{,}25$"], "correct": 0, "why": "$\bar{x}=2{,}5$; $\bar{y}=2{,}5$; $s_x^2=30/4-2{,}5^2=1{,}25$; $s_{xy}=28/4-2{,}5\cdot2{,}5=0{,}75$; $\hat{b}=0{,}75/1{,}25=0{,}6$."},
+  {"id": "C2-1", "block": "C", "q": "Was beschreibt die Steigung $\hat{b}$ der Regressionsgerade inhaltlich?", "options": ["Die Änderung von Y je Einheit X", "Den Wert von Y bei X = 0", "Den Mittelwert von Y"], "correct": 0, "why": "$\hat{b}$ gibt an, um wie viel sich der prognostizierte Y-Wert ändert, wenn X um eine Einheit zunimmt. Mit Einheit angeben (z. B. 10,60 Euro pro qm)."},
+  {"id": "C2-2", "block": "C", "q": "Warum ist der Achsenabschnitt $\hat{a}$ oft inhaltlich nicht sinnvoll interpretierbar?", "options": ["Weil er den Y-Wert bei x = 0 angibt, der oft außerhalb des Datenbereichs liegt", "Weil er immer negativ ist", "Weil er die Steigung der Geraden beschreibt"], "correct": 0, "why": "$\hat{a} = \bar{y} - \hat{b}\bar{x}$ ist der Y-Wert bei X = 0. Falls X = 0 keine reale Beobachtung ist (z. B. Wohnfläche 0 qm), hat $\hat{a}$ keine inhaltliche Bedeutung."},
+  {"id": "C2-3", "block": "C", "q": "Regressionsgerade $\hat{y} = 2 + 1{,}5\,x$. Wie lautet die Prognose für $x_0 = 9$?", "options": ["$\hat{y}_0 = 15{,}5$", "$\hat{y}_0 = 13{,}5$", "$\hat{y}_0 = 11{,}0$"], "correct": 0, "why": "$\hat{y}_0 = 2 + 1{,}5 \cdot 9 = 2 + 13{,}5 = 15{,}5$. Direktes Einsetzen in die Regressionsgerade."},
+  {"id": "C3-1", "block": "C", "q": "Wie lautet die Beziehung zwischen dem Bestimmtheitsmaß $R^2$ und dem Korrelationskoeffizienten $r$?", "options": ["$R^2 = r^2$", "$R^2 = r$", "$R^2 = 1/r^2$"], "correct": 0, "why": "Lemma 4.11: $R^2 = \hat{b}^2 s_x^2 / s_y^2 = (s_{xy})^2/(s_x^2 s_y^2) = r^2$. Das Bestimmtheitsmaß ist das Quadrat des Bravais-Pearson-Korrelationskoeffizienten."},
+  {"id": "C3-2", "block": "C", "q": "Die Regressionsgerade ist horizontal ($\hat{b} = 0$). Welchen Wert nimmt $R^2$ an?", "options": ["$R^2 = 0$", "$R^2 = 0{,}5$", "$R^2 = 1$"], "correct": 0, "why": "Bei $\hat{b}=0$ gilt $\hat{y}_i = \bar{y}$ für alle i, also $SSE = \sum(\hat{y}_i-\bar{y})^2 = 0$, damit $R^2 = SSE/SST = 0$. Keine erklärte Streuung."},
+  {"id": "C3-3", "block": "C", "q": "Welche der folgenden Aussagen zur Streuungszerlegung ist korrekt?", "options": ["$SST = SSE + SSR$ mit SSE = erklärte Streuung und SSR = Residualstreuung", "$SST = SSE - SSR$", "$SSE = SST + SSR$"], "correct": 0, "why": "Lemma 4.6: Gesamtstreuung = erklärte Streuung + Residualstreuung. $\sum(y_i-\bar{y})^2 = \sum(\hat{y}_i-\bar{y})^2 + \sum(y_i-\hat{y}_i)^2$."},
+  {"id": "C3-4", "block": "C", "q": "Der Korrelationskoeffizient beträgt $r = 0{,}8$. Wie groß ist $R^2$, und was bedeutet das?", "options": ["$R^2 = 0{,}64$ — 64 % der Streuung von Y wird durch X erklärt", "$R^2 = 0{,}8$ — 80 % der Streuung wird erklärt", "$R^2 = 0{,}16$ — 16 % der Streuung wird erklärt"], "correct": 0, "why": "$R^2 = r^2 = 0{,}8^2 = 0{,}64$. Das Modell erklärt 64 % der Gesamtstreuung in Y; 36 % verbleiben als Residualstreuung."},
+  {"id": "D1-1", "block": "D", "q": "Welche Mengen werden beim Laspeyres-Preisindex als Gewichte verwendet?", "options": ["Basisjahr-Mengen $q_0$ in Zähler und Nenner", "Berichtsjahr-Mengen $q_t$ in Zähler und Nenner", "Basisjahr-Mengen im Zähler, Berichtsjahr-Mengen im Nenner"], "correct": 0, "why": "Laspeyres haelt den Warenkorb aus dem Basisjahr eingefroren. Formel: $P_L = \frac{\sum p_t q_0}{\sum p_0 q_0}$ — beide Terme enthalten $q_0$. Merkhilfe: L-aspeyres = L-etzte (Basis-)Mengen."},
+  {"id": "D1-2", "block": "D", "q": "Zwei Guter: $p_0=(2{,}00;\ 4{,}00)$, $p_t=(2{,}40;\ 4{,}80)$, $q_0=(100;\ 50)$. Wie gross ist der Laspeyres-Preisindex?", "options": ["$P_L = 1{,}20$", "$P_L = 1{,}30$", "$P_L = 1{,}10$"], "correct": 0, "why": "Zaehler $\sum p_t q_0 = 2{,}40\cdot100 + 4{,}80\cdot50 = 240 + 240 = 480$. Nenner $\sum p_0 q_0 = 2{,}00\cdot100 + 4{,}00\cdot50 = 200 + 200 = 400$. $P_L = 480/400 = 1{,}20$ — Preissteigerung von 20 %."},
+  {"id": "D1-3", "block": "D", "q": "Probeklausur Aufgabe 5: Gut A ($p_0=3{,}30$, $p_t=4{,}00$, $q_0=930$, $q_t=1410$), Gut B ($p_0=3{,}70$, $p_t=4{,}30$, $q_0=540$, $q_t=770$), Gut C ($p_0=2{,}90$, $p_t=3{,}50$, $q_0=660$, $q_t=1020$). Welcher Wert ergibt sich fuer $P_L$?", "options": ["$P_L \approx 1{,}196$", "$P_L \approx 1{,}197$", "$P_L \approx 1{,}250$"], "correct": 0, "why": "Zaehler = 4,00*930 + 4,30*540 + 3,50*660 = 3720 + 2322 + 2310 = 8352. Nenner = 3,30*930 + 3,70*540 + 2,90*660 = 3069 + 1998 + 1914 = 6981. $P_L = 8352/6981 \approx 1{,}196$ (Preissteigerung ca. 19,6 %)."},
+  {"id": "D2-1", "block": "D", "q": "Wie unterscheidet sich die Paasche-Formel von der Laspeyres-Formel?", "options": ["Paasche verwendet Berichtsjahr-Mengen $q_t$ in Zaehler und Nenner", "Paasche verwendet $q_0$ im Zaehler und $q_t$ im Nenner", "Paasche mittelt Preise ohne Mengengewichtung"], "correct": 0, "why": "$P_P = \frac{\sum p_t q_t}{\sum p_0 q_t}$ — beide Terme enthalten $q_t$ (Berichtsjahr-Mengen). Merkhilfe: P-aasche = P-resent (aktuelle Mengen)."},
+  {"id": "D2-2", "block": "D", "q": "Makrooekonomisch gilt oft $P^P_{0t} \le P^L_{0t}$. Was ist der Hauptgrund?", "options": ["Laspeyres uebergewichtet Gueter die teurer wurden, weil er Mengenaenderungen durch Substitution ignoriert", "Paasche ignoriert die Basisjahr-Preise vollstaendig", "Laspeyres rechnet mit einem hoeheren Basiswert"], "correct": 0, "why": "Gueter die stark im Preis steigen werden weniger nachgefragt. Laspeyres haelt die alten hohen Mengen $q_0$ fest (Substitutionsverzerrung nach oben). Paasche nimmt die gesunkenen Mengen $q_t$ und erhaelt einen niedrigeren Index."},
+  {"id": "D3-1", "block": "D", "q": "Eine Zeitreihe hat n=10 Werte. Wie viele geglättete Werte liefert ein gleitender Durchschnitt 5. Ordnung (k=5)?", "options": ["6 Werte (t=3 bis t=8)", "5 Werte (nur die mittleren)", "10 Werte (alle)"], "correct": 0, "why": "k=5 bedeutet m=2. Es gehen je m=2 Randwerte verloren. Berechenbar: $n-2m = 10-4 = 6$ Werte (t=3,...,8)."},
+  {"id": "D3-2", "block": "D", "q": "Zeitreihe $y_1=10,\ y_2=12,\ y_3=9,\ y_4=13,\ y_5=11$. Wie gross ist $g_3$ (gleitender Durchschnitt 3. Ordnung)?", "options": ["$g_3 = (12+9+13)/3 \approx 11{,}33$", "$g_3 = (10+12+9)/3 \approx 10{,}33$", "$g_3 = (9+13+11)/3 = 11{,}00$"], "correct": 0, "why": "k=3, m=1: $g_t = (y_{t-1}+y_t+y_{t+1})/3$. Fuer t=3: $g_3 = (y_2+y_3+y_4)/3 = (12+9+13)/3 = 34/3 \approx 11{,}33$."},
+  {"id": "D4-1", "block": "D", "q": "Exponentielle Glaettung mit $\alpha=0{,}3$, Startwert $m_1=y_1=20$, und $y_2=26$. Wie gross ist $m_2$?", "options": ["$m_2 = 24{,}2$", "$m_2 = 23{,}0$", "$m_2 = 26{,}0$"], "correct": 0, "why": "$m_2 = \alpha \cdot m_1 + (1-\alpha)\cdot y_2 = 0{,}3 \cdot 20 + 0{,}7 \cdot 26 = 6{,}0 + 18{,}2 = 24{,}2$."},
+  {"id": "D4-2", "block": "D", "q": "Was bewirkt ein grosser Glaettungsparameter $\alpha$ (nahe 1) bei der exponentiellen Glaettung?", "options": ["Starke Glaettung: alter Glaettungswert dominiert, traege Reaktion auf neue Daten", "Kaum Glaettung: der Glaettungswert folgt sehr nah den aktuellen Beobachtungen", "Groessere Ordnung k wie beim gleitenden Durchschnitt"], "correct": 0, "why": "Formel $m_t = \alpha \cdot m_{t-1} + (1-\alpha)\cdot y_t$. Grosses $\alpha$ = hohes Gewicht auf $m_{t-1}$ (Vergangenheit). Alten Werte wirken lange nach => starke Glaettung, traege Reaktion. Kleines $\alpha$ => hohes Gewicht auf $y_t$ => reaktionsschnell, wenig Glaettung."},
+  {"id": "D4-3", "block": "D", "q": "In welchem wesentlichen Punkt unterscheidet sich exponentielle Glaettung vom gleitenden Durchschnitt?", "options": ["Kein Randwert-Verlust und geometrisch abnehmende Gewichte auf alle vergangenen Werte", "Gleiche Gewichte auf die k naechsten Nachbarn, kein Randwert-Verlust", "Randwerte gehen verloren, aber Gewichte sind geometrisch fallend"], "correct": 0, "why": "Gleitender Durchschnitt (k=3): gleiche Gewichte (1/3), nur 3 Nachbarn, Randwerte verloren. Exponentielle Glaettung: geometrisch fallende Gewichte auf ALLE vergangenen Werte, kein Randwert-Verlust (Start bei t=1 mit $m_1=y_1$)."},
+  {"id": "E1-1", "block": "E", "q": "Was ist der grundlegende Unterschied zwischen einer diskreten und einer stetigen Zufallsvariablen in Bezug auf Einzelpunkt-Wahrscheinlichkeiten?", "options": ["Bei diskreten ZV gilt $P(X=x)>0$ für jeden Wert; bei stetigen ZV gilt $P(X=x)=0$ für jeden einzelnen Punkt.", "Bei stetigen ZV kann man $P(X=x)$ direkt aus der Dichte $f(x)$ ablesen.", "Diskrete ZV haben eine Verteilungsfunktion, stetige ZV nicht."], "correct": 0, "why": "Satz 6.4 (Folie 252): Bei einer stetigen ZV ergibt sich Wahrscheinlichkeit nur als Fläche (Integral) unter der Dichte. Für jeden einzelnen Punkt gilt $P(X=x)=\int_x^x f(t)\,dt=0$. Bei diskreten ZV hat die Wahrscheinlichkeitsfunktion $P(X=x_k)>0$ für jeden möglichen Wert."},
+  {"id": "E1-2", "block": "E", "q": "**Denkfehler-Karte:** Eine stetige ZV X beschreibt die Reifenlebensdauer. Wie groß ist $P(X = 38\,000\text{ km})$?", "options": ["Exakt $0$ — bei stetiger ZV hat jeder Einzelpunkt Wahrscheinlichkeit null.", "Etwa $20\,\%$, da 38 000 km nahe am Erwartungswert liegt.", "Der Wert der Dichte $f(38000)$, abgelesen aus der Tabelle."], "correct": 0, "why": "Klassischer Denkfehler (Probeklausur Aufg. 7a): Die Normalverteilung ist stetig. Nach Satz 6.4 gilt für jede stetige ZV $P(X=x_0)=0$ für alle $x_0$. Die Dichte $f(x)$ ist **keine** Wahrscheinlichkeit — sie kann sogar Werte $>1$ annehmen. Wahrscheinlichkeit entsteht erst als Integral über ein Intervall."},
+  {"id": "E1-3", "block": "E", "q": "Eine diskrete ZV X nimmt die Werte 1, 2, 3 mit $P(X=1)=0{,}25$, $P(X=2)=0{,}45$, $P(X=3)=0{,}30$ an. Wie groß ist $F(2) = P(X \le 2)$?", "options": ["$F(2) = 0{,}70$", "$F(2) = 0{,}45$", "$F(2) = 1{,}00$"], "correct": 0, "why": "Die Verteilungsfunktion summiert alle Wahrscheinlichkeiten bis einschließlich 2: $F(2) = P(X=1) + P(X=2) = 0{,}25 + 0{,}45 = 0{,}70$. Die Verteilungsfunktion einer diskreten ZV ist eine Treppenfunktion — Sprünge an den möglichen Werten, dazwischen konstant."},
+  {"id": "E2-1", "block": "E", "q": "Eine ZV X nimmt die Werte 0, 2, 5 an mit $P(X=0)=0{,}3$, $P(X=2)=0{,}5$, $P(X=5)=0{,}2$. Wie groß ist $\text{Var}(X)$?", "options": ["$\text{Var}(X) = 3{,}0$", "$\text{Var}(X) = 2{,}0$", "$\text{Var}(X) = 7{,}0$"], "correct": 0, "why": "$E(X) = 0\cdot0{,}3 + 2\cdot0{,}5 + 5\cdot0{,}2 = 2{,}0$. $E(X^2) = 0\cdot0{,}3 + 4\cdot0{,}5 + 25\cdot0{,}2 = 7{,}0$. Verschiebungssatz: $\text{Var}(X) = E(X^2) - [E(X)]^2 = 7{,}0 - 4{,}0 = 3{,}0$."},
+  {"id": "E2-2", "block": "E", "q": "Für $Y = 3X - 2$ gilt mit $E(X)=4$ und $\text{Var}(X)=5$: Wie groß sind $E(Y)$ und $\text{Var}(Y)$?", "options": ["$E(Y)=10$, $\text{Var}(Y)=45$", "$E(Y)=10$, $\text{Var}(Y)=15$", "$E(Y)=12$, $\text{Var}(Y)=45$"], "correct": 0, "why": "Lineare Transformation (Satz 6.9): $E(aX+b)=a\cdot E(X)+b = 3\cdot4-2=10$. $\text{Var}(aX+b)=a^2\cdot\text{Var}(X) = 9\cdot5=45$. Der Verschiebungsterm $b=-2$ geht in die Varianz **nicht** ein, weil Konstanten nicht streuen. Identische Regel wie A7 (empirische lineare Transformation)."},
+  {"id": "E3-1", "block": "E", "q": "$X \sim B(8;\, 0{,}9)$: Wie groß ist $P(X=7)$?", "options": ["$P(X=7) \approx 0{,}3827$", "$P(X=7) \approx 0{,}4305$", "$P(X=7) \approx 0{,}2670$"], "correct": 0, "why": "$P(X=7) = \binom{8}{7}(0{,}9)^7(0{,}1)^1 = 8 \cdot 0{,}4783 \cdot 0{,}1 = 8 \cdot 0{,}04783 \approx 0{,}3827$. Merkhilfe: $\binom{n}{n-1}=n$, also $\binom{8}{7}=8$."},
+  {"id": "E3-2", "block": "E", "q": "Bei $X \sim B(n,\,p)$: Welche Formeln gelten für Erwartungswert und Varianz?", "options": ["$E(X)=np$, $\text{Var}(X)=np(1-p)$", "$E(X)=np$, $\text{Var}(X)=np^2$", "$E(X)=n/p$, $\text{Var}(X)=np(1-p)$"], "correct": 0, "why": "Satz 6.19: Für $X \sim B(n,p)$ gilt $E(X)=np$ und $\text{Var}(X)=np(1-p)$. Beispiel: $X\sim B(8;0{,}9)$: $E(X)=7{,}2$, $\text{Var}(X)=0{,}72$. Die Standardabweichung ist $\sqrt{np(1-p)}$."},
+  {"id": "E3-3", "block": "E", "q": "Qualitätstest: 10 Bauteile, jedes mit $p=0{,}15$ defekt. $X \sim B(10;\,0{,}15)$. Wie groß ist $P(X=2)$?", "options": ["$P(X=2) \approx 0{,}2759$", "$P(X=2) \approx 0{,}3474$", "$P(X=2) \approx 0{,}1500$"], "correct": 0, "why": "$\binom{10}{2}=45$; $0{,}15^2=0{,}0225$; $0{,}85^8\approx0{,}2725$. $P(X=2)=45\cdot0{,}0225\cdot0{,}2725\approx0{,}2759$. Schrittweise: $0{,}85^2=0{,}7225$; $0{,}85^4=0{,}5220$; $0{,}85^8=0{,}2725$."},
+  {"id": "E4-1", "block": "E", "q": "$X \sim N(38000;\,4500^2)$. Wie groß ist $P(X \le 47000)$?", "options": ["$P(X \le 47000) = \Phi(2{,}00) = 0{,}9772$", "$P(X \le 47000) = \Phi(2{,}00) = 0{,}9803$", "$P(X \le 47000) = 1 - \Phi(2{,}00) = 0{,}0228$"], "correct": 0, "why": "z-Standardisierung: $z = (47000-38000)/4500 = 9000/4500 = 2{,}00$. Tabelle (Zeile 2.0, Spalte 0.00): $\Phi(2{,}00)=0{,}9772$. Also $P(X\le47000)=0{,}9772$ (97,72 %)."},
+  {"id": "E4-2", "block": "E", "q": "$X \sim N(38000;\,4500^2)$. Wie groß ist $P(X > 24500)$?", "options": ["$P(X > 24500) = 0{,}9987$", "$P(X > 24500) = 0{,}9772$", "$P(X > 24500) = 0{,}0013$"], "correct": 0, "why": "$z=(24500-38000)/4500=-3{,}00$. $P(X>24500)=1-\Phi(-3{,}00)$. Symmetrie: $\Phi(-3{,}00)=1-\Phi(3{,}00)=1-0{,}9987=0{,}0013$. Also $P(X>24500)=1-0{,}0013=0{,}9987$. Tabellenwert: $\Phi(3{,}00)=0{,}9987$ (Zeile 3.0, Spalte 0.00)."},
+  {"id": "E5-1", "block": "E", "q": "Welches $z$-Quantil gilt für das 97,5%-Quantil der Standardnormalverteilung, d. h. $\Phi(z_{0{,}975})=0{,}9750$?", "options": ["$z_{0{,}975} = 1{,}96$", "$z_{0{,}975} = 1{,}645$", "$z_{0{,}975} = 2{,}576$"], "correct": 0, "why": "Rückwärtssuche in Tabelle A.1: Zeile 1.9, Spalte 0.06 ergibt $\Phi(1{,}96)=0{,}9750$. Dieses Quantil tritt bei 95%-Konfidenzintervallen (zweiseitig, $\alpha=0{,}05$) und beim zweiseitigen Gauß-Test auf. Auswendig lernen: $z_{0{,}95}=1{,}645$; $z_{0{,}975}=1{,}96$; $z_{0{,}995}=2{,}576$."},
+  {"id": "E5-2", "block": "E", "q": "$X \sim N(5;\,9)$ (d. h. $\mu=5$, $\sigma^2=9$, $\sigma=3$). Gesucht: das 10%-Quantil $x_{0{,}1}$.", "options": ["$x_{0{,}1} \approx 1{,}154$", "$x_{0{,}1} \approx 8{,}846$", "$x_{0{,}1} \approx 3{,}718$"], "correct": 0, "why": "Standard-Quantil: $\Phi(z)=0{,}10 \Rightarrow$ Symmetrie: $z_{0{,}1}=-z_{0{,}9}=-1{,}282$ (da $\Phi(1{,}282)\approx0{,}90$). Rückrechnen: $x_{0{,}1}=\mu+\sigma\cdot z_{0{,}1}=5+3\cdot(-1{,}282)=5-3{,}846=1{,}154$. Formel allgemein: $x_p=\mu+\sigma\cdot z_p$."},
+  {"id": "F1-1", "block": "F", "q": "Was ist der Unterschied zwischen der deskriptiven Varianz $s^2$ (Block A) und der korrigierten Stichprobenvarianz $s^{*2}$ (Block F)?", "options": ["$s^2 = \frac{1}{n}\sum(x_i-\bar{x})^2$ beschreibt die Stichprobe; $s^{*2} = \frac{1}{n-1}\sum(x_i-\bar{x})^2$ schätzt $\sigma^2$ erwartungstreu", "$s^2$ verwendet den Median, $s^{*2}$ den Mittelwert", "Beide sind identisch für $n > 30$", "$s^{*2}$ dividiert durch $n+1$"], "correct": 0, "why": "Deskriptiv (1/n) beschreibt diese n Datenpunkte. Induktiv (1/(n-1)) schätzt sigma^2 der Grundgesamtheit erwartungstreu, weil E(s^2) = (n-1)/n * sigma^2 < sigma^2."},
+  {"id": "F1-2", "block": "F", "q": "Ein Schätzer heisst erwartungstreu. Was gilt dann?", "options": ["$E(\hat{\theta}) = \theta$", "$\hat{\theta} = \theta$ für alle Stichproben", "$\text{Var}(\hat{\theta}) = 0$", "$\hat{\theta} \to \theta$ für $n \to \infty$"], "correct": 0, "why": "Erwartungstreu bedeutet E(theta-Dach) = theta: im Mittel trifft der Schätzer den wahren Wert. Konvergenz = Konsistenz, Var=0 ist unmöglich für Zufallsvariable."},
+  {"id": "F1-3", "block": "F", "q": "Was ist der Unterschied zwischen Konsistenz und Effizienz eines Schätzers?", "options": ["Konsistenz = Konvergenz gegen $\theta$ fuer $n\\to\\infty$; Effizienz = kleinste Varianz unter allen erwartungstreuen Schätzern", "Konsistenz = kleinste Varianz; Effizienz = Erwartungstreue", "Beide bedeuten dasselbe", "Konsistenz betrifft nur diskrete Verteilungen"], "correct": 0, "why": "Konsistenz (Konvergenz mit n) und Effizienz (kleinste Varianz) sind verschiedene Qualitätskriterien. Ein Schätzer kann konsistent, aber ineffizient sein, oder erwartungstreu, aber inkonsistent."},
+  {"id": "F2-1", "block": "F", "q": "Stichprobe $n=10$, $\bar{x}=22{,}01$, $s^*=30{,}87$, $\sigma^2$ unbekannt. Welche Formel liefert das 90%-KI für $\mu$?", "options": ["$\bar{x} \pm t_{9;\,0{,}95} \cdot \frac{s^*}{\sqrt{10}}$", "$\bar{x} \pm z_{0{,}95} \cdot \frac{s^*}{\sqrt{10}}$", "$\bar{x} \pm t_{10;\,0{,}95} \cdot \frac{s^*}{\sqrt{10}}$", "$\bar{x} \pm z_{0{,}90} \cdot \frac{\sigma}{\sqrt{10}}$"], "correct": 0, "why": "Sigma unbekannt + Normalverteilung => t-Verteilung mit df=n-1=9. Beim 90%-KI (alpha=0,10) ist das Quantil t(9;0,95), da alpha/2=0,05."},
+  {"id": "F2-2", "block": "F", "q": "Mit $\bar{x}=22{,}01$, $s^*=30{,}87$, $n=10$, $t_{9;\,0{,}95}=1{,}833$: Welches 90%-KI für $\mu$ ergibt sich?", "options": ["$[4{,}11;\; 39{,}91]$", "$[6{,}40;\; 37{,}62]$", "$[12{,}01;\; 32{,}01]$", "$[16{,}89;\; 27{,}13]$"], "correct": 0, "why": "SE = 30,87/sqrt(10) = 9,76. Halbbreite = 1,833*9,76 = 17,90. KI: [22,01-17,90 ; 22,01+17,90] = [4,11 ; 39,91]."},
+  {"id": "F2-3", "block": "F", "q": "Welchen Effekt hat eine Vergrösserung von $n$ auf das KI für $\mu$ (alles andere gleich)?", "options": ["Das Intervall wird schmaler (Breite proportional zu $1/\sqrt{n}$)", "Das Intervall wird breiter", "Die Lage von $\bar{x}$ verschiebt sich", "Das Quantil wird kleiner"], "correct": 0, "why": "Die Breite des KI ist proportional zu sigma/sqrt(n). Grösseres n => grösseres sqrt(n) => kleinere Breite. Mit mehr Daten wird die Schätzung präziser."},
+  {"id": "F2-4", "block": "F", "q": "Stichprobe $n=16$, $\bar{x}=50$, $\sigma=8$ (bekannt). Welches 95%-KI für $\mu$ ergibt sich? ($z_{0{,}975}=1{,}96$)", "options": ["$[46{,}08;\; 53{,}92]$", "$[42{,}00;\; 58{,}00]$", "$[48{,}04;\; 51{,}96]$", "$[46{,}92;\; 53{,}08]$"], "correct": 0, "why": "Sigma bekannt => z-Quantil. SE = 8/sqrt(16) = 2. Halbbreite = 1,96*2 = 3,92. KI: [50-3,92 ; 50+3,92] = [46,08 ; 53,92]."},
+  {"id": "F3-1", "block": "F", "q": "Welche Formel beschreibt das $(1-\alpha)$-KI für $\sigma^2$ bei normalverteilter Grundgesamtheit?", "options": ["$\left[\frac{(n-1)s^{*2}}{\chi^2_{n-1;\,1-\alpha/2}};\;\frac{(n-1)s^{*2}}{\chi^2_{n-1;\,\alpha/2}}\right]$", "$\bar{x} \pm t_{n-1;\,1-\alpha/2}\cdot s^{*2}/\sqrt{n}$", "$\left[\frac{s^{*2}}{\chi^2_{n;\,\alpha/2}};\;\frac{s^{*2}}{\chi^2_{n;\,1-\alpha/2}}\right]$", "$\bar{x} \pm z_{1-\alpha/2}\cdot s^{*2}$"], "correct": 0, "why": "Die Pivotgrösse (n-1)s*^2/sigma^2 ~ chi^2(n-1). Auflösen nach sigma^2 liefert das KI mit den chi^2-Quantilen im Nenner (grosses Quantil => untere Grenze)."},
+  {"id": "F3-2", "block": "F", "q": "Probeklausur Aufgabe 8b: $n=5$, $s^{*2}=0{,}203$. Quantile: $\chi^2_{4;\,0{,}05}=0{,}711$; $\chi^2_{4;\,0{,}95}=9{,}488$. Welches 90%-KI für $\sigma^2$ ergibt sich?", "options": ["$[0{,}086;\; 1{,}142]$", "$[0{,}203;\; 9{,}488]$", "$[0{,}044;\; 0{,}287]$", "$[0{,}711;\; 9{,}488]$"], "correct": 0, "why": "Zähler = (n-1)*s*^2 = 4*0,203 = 0,812. Untere Grenze: 0,812/9,488 = 0,0856. Obere Grenze: 0,812/0,711 = 1,1421. KI = [0,086; 1,142]."},
+  {"id": "F3-3", "block": "F", "q": "Warum ist das KI für $\sigma^2$ asymmetrisch, das KI für $\mu$ (mit t-Verteilung) aber symmetrisch?", "options": ["Die $\chi^2$-Verteilung ist rechtschief (nur positive Werte); die t-Verteilung ist symmetrisch um 0", "Weil $s^{*2}$ immer grösser als $\bar{x}$ ist", "Weil der Nenner der Formel negativ werden kann", "Weil bei $\sigma^2$ zwei verschiedene Stichproben verglichen werden"], "correct": 0, "why": "Chi^2(n-1) ist rechtschief mit Wertebereich [0, inf). Das alpha/2- und (1-alpha/2)-Quantil sind nicht gleich weit vom Zentrum. Bei t-Verteilung: symmetrisch um 0, daher symmetrisches KI."},
+  {"id": "G1-1", "block": "G", "q": "Was ist der Unterschied zwischen Fehler 1. Art und Fehler 2. Art beim Hypothesentest?", "options": ["Fehler 1. Art: H0 wird faelschlich abgelehnt (Wahrscheinlichkeit = alpha). Fehler 2. Art: H0 wird faelschlich beibehalten (Wahrscheinlichkeit = beta).", "Fehler 1. Art: H0 wird faelschlich beibehalten. Fehler 2. Art: H0 wird faelschlich abgelehnt.", "Beide Fehler haben dieselbe Wahrscheinlichkeit alpha."], "correct": 0, "why": "Alpha (Signifikanzniveau) kontrolliert den Fehler 1. Art. Dieser wird vorab festgelegt. Beta (Fehler 2. Art) haengt von der wahren Alternative ab und wird meist nicht direkt kontrolliert. Nur die Ablehnung von H0 hat Informationsgehalt."},
+  {"id": "G1-2", "block": "G", "q": "Was bedeutet es, wenn der p-Wert eines Tests 0,03 betraegt und das Niveau alpha = 0,05 gewaehlt wurde?", "options": ["H0 wird abgelehnt, da p = 0,03 kleiner als alpha = 0,05 ist.", "H0 wird nicht abgelehnt, da p = 0,03 kleiner als alpha = 0,05 ist.", "Der p-Wert gibt an, mit welcher Wahrscheinlichkeit H0 wahr ist."], "correct": 0, "why": "Entscheidungsregel: p-Wert <= alpha -> H0 ablehnen. Hier 0,03 <= 0,05, also H0 ablehnen. Der p-Wert ist KEINE Wahrscheinlichkeit fuer die Wahrheit von H0; das ist ein klassischer Denkfehler."},
+  {"id": "G1-3", "block": "G", "q": "Was ist der p-Wert eines statistischen Tests?", "options": ["Die Wahrscheinlichkeit, unter H0 eine so extreme oder noch extremere Teststatistik zu beobachten wie die berechnete.", "Die Wahrscheinlichkeit, dass H0 wahr ist.", "Das Signifikanzniveau, auf dem der Test durchgefuehrt wird."], "correct": 0, "why": "p = P(G >= g | H0). Der p-Wert ist eine bedingte Wahrscheinlichkeit unter der Annahme H0. Er sagt nichts ueber die Wahrheit von H0 aus. 'p = 0,03 bedeutet H0 ist zu 3% wahr' ist ein verbreiteter und schwerwiegender Denkfehler."},
+  {"id": "G1-4", "block": "G", "q": "Ein Test ergibt p = 0,12, Signifikanzniveau alpha = 0,05. Was folgt?", "options": ["H0 wird nicht abgelehnt. Das beweist jedoch nicht, dass H0 wahr ist.", "H0 wird abgelehnt, da p > alpha zeigt starke Evidenz gegen H0.", "H0 ist mit 12%-iger Wahrscheinlichkeit wahr."], "correct": 0, "why": "p = 0,12 > 0,05 -> H0 wird nicht abgelehnt. Nichtablehnung bedeutet nur fehlende Evidenz gegen H0, nicht deren Beweis (Abwesenheit von Evidenz ist keine Evidenz fuer Abwesenheit). Moegliche Ursache: zu kleine Stichprobe, zu geringe Power."},
+  {"id": "G1-5", "block": "G", "q": "Denkfehler: 'Ein grosser p-Wert (z.B. p = 0,8) beweist, dass H0 wahr ist.' Was stimmt daran nicht?", "options": ["Nichtablehnung bedeutet nur fehlende Evidenz gegen H0, nicht deren Beweis. Die Power des Tests koennte einfach zu gering sein.", "Das stimmt: Ein p-Wert von 0,8 bedeutet, H0 ist zu 80% wahr.", "Das stimmt: Wenn p > alpha, ist H0 bewiesen."], "correct": 0, "why": "'Absence of evidence is not evidence of absence.' Ein grosser p-Wert kann auch bei einer kleinen Stichprobe entstehen (geringe Power). Nur die Ablehnung von H0 hat Informationsgehalt; Nichtablehnung beweist H0 nicht."},
+  {"id": "G3-1", "block": "G", "q": "Ein Gauss-Test wird zweiseitig auf Niveau alpha = 0,05 durchgefuehrt. Die Pruefgroesse ergibt g = 2,10. Welche Entscheidung ist korrekt? (z_0,975 = 1,96)", "options": ["H0 ablehnen, da |g| = 2,10 > 1,96.", "H0 nicht ablehnen, da g = 2,10 < z_0,975 = 1,96.", "H0 ablehnen, da g > z_0,95 = 1,645."], "correct": 0, "why": "Zweiseitiger Test auf alpha = 0,05: Ablehnbereich |g| > z_0,975 = 1,96. Hier |2,10| = 2,10 > 1,96 -> H0 ablehnen. Der Wert z_0,95 = 1,645 gehoert zum einseitigen Test auf 5%-Niveau."},
+  {"id": "G3-2", "block": "G", "q": "Gauss-Test mit n = 36, x-quer = 23,2, sigma = 3,0 (bekannt), mu_0 = 22. Wie lautet die Pruefgroesse g?", "options": ["g = 2,4", "g = 0,4", "g = 1,2"], "correct": 0, "why": "g = (x-quer - mu_0) / (sigma / Wurzel(n)) = (23,2 - 22) / (3,0 / Wurzel(36)) = 1,2 / (3,0/6) = 1,2 / 0,5 = 2,4. Standardfehler = sigma/Wurzel(n) = 3,0/6 = 0,5."},
+  {"id": "G4-1", "block": "G", "q": "Warum verwendet man beim t-Test die korrigierte Varianz s*^2 = 1/(n-1) * Summe(xi - x-quer)^2 und nicht 1/n?", "options": ["Weil s*^2 mit Faktor 1/(n-1) ein erwartungstreuer Schaetzer fuer sigma^2 ist, waehrend 1/n zu einem nach unten verzerrten Schaetzer fuehrt.", "Weil 1/(n-1) groesser als 1/n ist und somit konservativere Tests liefert.", "Aus Konvention, beide Varianten sind gleichwertig."], "correct": 0, "why": "E(s*^2) = sigma^2 nur mit Nenner n-1 (erwartungstreu). Mit Nenner n gilt E(s^2) = (n-1)/n * sigma^2 < sigma^2 (nach unten verzerrt). Man verliert einen Freiheitsgrad, weil x-quer aus den Daten geschaetzt wurde."},
+  {"id": "G4-2", "block": "G", "q": "Probeklausur 8a: n = 5, Messwerte 7,4 / 6,9 / 7,8 / 8,1 / 7,5 (deg C), mu_0 = 7, alpha = 2,5% einseitig rechts. s* approx 0,4506. Welche Teststatistik und welche Entscheidung ergibt sich? (t_4;0,975 = 2,776)", "options": ["g approx 2,68; H0 wird nicht abgelehnt, da g < 2,776.", "g approx 2,68; H0 wird abgelehnt, da g > z_0,975 = 1,96.", "g approx 0,54; H0 wird abgelehnt."], "correct": 0, "why": "x-quer = 7,54; g = (7,54 - 7,00) / (0,4506 / Wurzel(5)) = 0,54 / 0,2015 approx 2,68. Kritischer Wert t_4;0,975 = 2,776 (einseitig rechts, df = 4, alpha = 0,025). Da 2,68 < 2,776: H0 nicht ablehnen."},
+  {"id": "G4-3", "block": "G", "q": "Probeklausur 8c: t-Test mit T = 2,68, df = 4 (einseitig rechts). Aus der t-Tabelle: t_4;0,95 = 2,132 und t_4;0,975 = 2,776. In welchem Bereich liegt der p-Wert?", "options": ["0,025 < p < 0,05", "0,05 < p < 0,10", "p < 0,025"], "correct": 0, "why": "t_4;0,95 = 2,132 entspricht einseitig p = 0,05; t_4;0,975 = 2,776 entspricht einseitig p = 0,025. Da 2,132 < 2,68 < 2,776 liegt der einseitige p-Wert zwischen 0,025 und 0,05. Auf 5%-Niveau abgelehnt, auf 2,5%-Niveau nicht."},
+  {"id": "G4-4", "block": "G", "q": "Beim t-Test mit df = 7 und alpha = 0,05 einseitig rechts wird welcher kritische Wert verwendet?", "options": ["t_7;0,95 = 1,895", "t_7;0,975 = 2,365", "z_0,95 = 1,645"], "correct": 0, "why": "Einseitig rechts auf Niveau alpha = 0,05: kritischer Wert = t_{n-1; 1-alpha} = t_7;0,95 = 1,895. Der Wert t_7;0,975 = 2,365 gehoert zum zweiseitigen 5%-Test oder einseitigen 2,5%-Test. Der z-Wert gilt nur bei bekanntem sigma (Gauss-Test)."},
+  {"id": "G6-1", "block": "G", "q": "Bei einem chi^2-Unabhaengigkeitstest mit einer 2x3-Kontingenztabelle (K = 2 Zeilen, L = 3 Spalten). Wie viele Freiheitsgrade hat die Pruefverteilung?", "options": ["df = (2-1)(3-1) = 2", "df = 2 * 3 = 6", "df = 2 + 3 - 1 = 4"], "correct": 0, "why": "Freiheitsgrade beim chi^2-Unabhaengigkeitstest: df = (K-1)(L-1). Hier: (2-1)(3-1) = 1 * 2 = 2. Faustregel: (Zeilen - 1) mal (Spalten - 1)."},
+  {"id": "G6-2", "block": "G", "q": "In einer 2x2-Tabelle mit n = 200 lauten Zeilensummen 100/100, Spaltensummen 90/110. Wie lautet die erwartete Haeufigkeit fuer die Zelle (Zeile 1, Spalte 1)?", "options": ["45", "90", "50"], "correct": 0, "why": "Erwartete Haeufigkeit: n-tilde_11 = N_1-mal * N-mal-1 / n = 100 * 90 / 200 = 45. Unter H0 (Unabhaengigkeit) gilt: Zeilensumme * Spaltensumme / Gesamtsumme."},
+  {"id": "G6-3", "block": "G", "q": "Was bedeutet es, wenn beim chi^2-Test g = 18,5 und der kritische Wert chi^2_{2;0,95} = 5,991 ist?", "options": ["H0 (Unabhaengigkeit) wird abgelehnt, da g > 5,991.", "H0 wird nicht abgelehnt, da chi^2 asymmetrisch verteilt ist.", "H0 wird abgelehnt, da der p-Wert groesser als alpha ist."], "correct": 0, "why": "g = 18,5 > 5,991 -> g liegt im Ablehnbereich C = {g: g > chi^2_{2;0,95}} -> H0 ablehnen. Der chi^2-Test ist immer einseitig rechts (grosse Werte = grosse Abweichung von Unabhaengigkeit)."},
+  {"id": "H1-1", "block": "H", "q": "Warum dividiert die Residualvarianz $\hat{\sigma}^2 = \frac{1}{n-2}\sum(y_i-\hat{y}_i)^2$ durch $n-2$ und nicht durch $n$?", "options": ["Weil zwei Parameter ($\hat{\beta}_0$ und $\hat{\beta}_1$) aus den Daten geschätzt werden und je einen Freiheitsgrad kosten.", "Weil immer zwei Beobachtungen exakt auf der Gerade liegen.", "Weil die deskriptive Varianz in Block A ebenfalls durch $n-2$ teilt."], "correct": 0, "why": "Jeder aus den Daten geschätzte Parameter reduziert die Zahl der freien Residuen um 1. Da $\hat{\beta}_0$ und $\hat{\beta}_1$ beide geschätzt werden, verbleiben nur $n-2$ unabhängige Residuen. Der Teiler $n-2$ macht $\hat{\sigma}^2$ erwartungstreu: $E(\hat{\sigma}^2)=\sigma^2$ (Satz 10.5). Vgl. $s^{*2}$ in F1 mit Teiler $n-1$ (nur $\mu$ geschätzt)."},
+  {"id": "H1-2", "block": "H", "q": "**Denkfehler-Karte:** Jemand berechnet die Residualvarianz mit $\hat{\sigma}^2 = \frac{1}{n}\sum(y_i-\hat{y}_i)^2$ (wie die deskriptive Varianz aus Block A). Was ist falsch daran?", "options": ["Der Teiler muss $n-2$ sein, nicht $n$ — sonst ist der Schätzer systematisch zu klein (nicht erwartungstreu).", "Es ist korrekt, weil die Formel dieselbe wie in Block A ist.", "Es müsste durch $n-1$ geteilt werden, da nur $\beta_1$ geschätzt wird."], "correct": 0, "why": "Die deskriptive Varianz (Block A5) teilt durch $n$ — sie misst nur, wie stark die Daten streuen, ohne Rücksicht auf Freiheitsgrade. Im Regressionsmodell wurden zwei Parameter ($\hat{\beta}_0$, $\hat{\beta}_1$) aus denselben Beobachtungen geschätzt. Teilt man trotzdem durch $n$, erhält man einen zu kleinen Schätzer: $E\!\left(\frac{1}{n}\sum\hat{\varepsilon}_i^2\right) = \frac{n-2}{n}\sigma^2 < \sigma^2$."},
+  {"id": "H1-3", "block": "H", "q": "Für $n=10$ Beobachtungen gilt: $\sum x_i^2 - n\bar{x}^2 = 46$, $\hat{\sigma}^2 = 0{,}871$. Wie groß ist $\mathrm{SE}(\hat{\beta}_1)$?", "options": ["$\mathrm{SE}(\hat{\beta}_1) \approx 0{,}138$", "$\mathrm{SE}(\hat{\beta}_1) \approx 0{,}019$", "$\mathrm{SE}(\hat{\beta}_1) \approx 0{,}871$"], "correct": 0, "why": "$\mathrm{SE}(\hat{\beta}_1) = \sqrt{\hat{\sigma}^2 / (\sum x_i^2 - n\bar{x}^2)} = \sqrt{0{,}871/46} = \sqrt{0{,}01893} \approx 0{,}138$. Je größer die Streuung der $x$-Werte ($\sum x_i^2-n\bar{x}^2$), desto kleiner und damit genauer ist $\mathrm{SE}(\hat{\beta}_1)$."},
+  {"id": "H2-1", "block": "H", "q": "Welche Prüfgröße und Verteilung werden beim Test $H_0: \beta_1 = 0$ in der einfachen Regression verwendet?", "options": ["$T = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1) \sim t_{n-2}$ unter $H_0$", "$T = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1) \sim t_{n-1}$ unter $H_0$", "$T = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1) \sim N(0,1)$ unter $H_0$"], "correct": 0, "why": "Satz 10.11 (Folie 431): Die Prüfgröße $T = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1)$ folgt unter $H_0:\beta_1=0$ einer $t$-Verteilung mit $\nu = n-2$ Freiheitsgraden (zwei Parameter $\hat{\beta}_0$, $\hat{\beta}_1$ geschätzt). Abgrenzung zu G4 (einfacher t-Test): dort $\nu=n-1$, weil nur $\mu$ geschätzt wird."},
+  {"id": "H2-2", "block": "H", "q": "**Denkfehler-Karte:** Beim Regressionstest $H_0:\beta_1=0$ mit $n=10$ schlägt jemand in der t-Tabelle die Zeile $\nu=n-1=9$ nach. Was ist daran falsch?", "options": ["Die Freiheitsgrade im Regressionstest sind $\nu=n-2=8$, nicht $n-1$, weil zwei Parameter ($\hat{\beta}_0$ und $\hat{\beta}_1$) geschätzt wurden.", "Die t-Tabelle gilt nur für den einfachen Mittelwertstest, nicht für die Regression.", "Es ist korrekt: im Regressionstest gilt immer $\nu=n-1$."], "correct": 0, "why": "Im einfachen Regressionsmodell werden zwei Parameter ($\hat{\beta}_0$ und $\hat{\beta}_1$) aus den Daten geschätzt, daher $\nu=n-2$. Der einfache t-Test (Block G4) hat $\nu=n-1$, weil dort nur $\mu$ geschätzt wird. Für $n=10$: $t_{8;\,0{,}975}=2{,}306$ (nicht $t_{9;\,0{,}975}=2{,}262$)."},
+  {"id": "H2-3", "block": "H", "q": "$n=10$, $\hat{\beta}_1=0{,}761$, $\mathrm{SE}(\hat{\beta}_1)=0{,}1376$, $\alpha=0{,}05$ (zweiseitig). Wie lautet das 95%-Konfidenzintervall für $\beta_1$?", "options": ["$[0{,}444;\; 1{,}078]$", "$[0{,}505;\; 1{,}017]$", "$[0{,}494;\; 1{,}028]$"], "correct": 0, "why": "$t_{8;\,0{,}975}=2{,}306$ (Tabelle A.3, Zeile $\nu=8$, Spalte 0.975). KI: $\hat{\beta}_1 \pm t_{8;\,0{,}975}\cdot\mathrm{SE} = 0{,}761 \pm 2{,}306\cdot0{,}1376 = 0{,}761 \pm 0{,}317 = [0{,}444;\;1{,}078]$. Da 0 nicht im Intervall liegt, wird $H_0:\beta_1=0$ auf dem 5%-Niveau abgelehnt (Äquivalenz von KI und Test)."},
+  {"id": "H2-4", "block": "H", "q": "Das 95%-Konfidenzintervall für $\beta_1$ enthält den Wert 0. Was folgt daraus für den zweiseitigen t-Test zum 5%-Niveau?", "options": ["$H_0: \beta_1 = 0$ wird **nicht** abgelehnt — der Einfluss von X auf Y ist nicht signifikant.", "$H_0: \beta_1 = 0$ wird abgelehnt, weil das KI breit genug ist.", "Keine Aussage möglich, da KI und Test unabhängige Verfahren sind."], "correct": 0, "why": "Dualität von KI und Test (Tipp-ab in H2): Ein $(1-\alpha)$-Konfidenzintervall für $\beta_1$ entspricht genau dem Nicht-Ablehnungsbereich des zweiseitigen Tests zum Niveau $\alpha$. Liegt 0 im KI, wird $H_0$ beibehalten; liegt 0 außerhalb, wird $H_0$ abgelehnt. Die Entscheidungen sind immer konsistent."},
+  {"id": "H3-1", "block": "H", "q": "Warum ist das Prognoseintervall für einen **Einzelwert** $Y_0$ breiter als das Konfidenzintervall für den **Mittelwert** $E(Y|x_0)$?", "options": ["Weil das PI zusätzlich die Streuung des Fehlerterms $\varepsilon_0 \sim N(0,\sigma^2)$ des neuen Einzelwerts abdecken muss (das '+1' unter der Wurzel).", "Weil beim PI ein anderes $t$-Quantil verwendet wird.", "Weil der Mittelwert $E(Y|x_0)$ stärker streut als ein Einzelwert."], "correct": 0, "why": "Der Prognosefehler $Y_0 - \hat{Y}_0$ setzt sich zusammen aus: (a) Schätzunsicherheit von $\hat{\beta}_0+\hat{\beta}_1 x_0$ und (b) dem Fehlerterm $\varepsilon_0$ des neuen Punkts. Beide Varianzen addieren sich, daher erscheint das '$+1$' unter der Wurzel im PI. Das KI des Mittelwerts hat diesen Term nicht."},
+  {"id": "H3-2", "block": "H", "q": "$\hat{\beta}_0=1{,}757$, $\hat{\beta}_1=0{,}761$, $\hat{\sigma}=0{,}933$, $n=10$, $\bar{x}=4$, $\sum x_i^2-n\bar{x}^2=46$, $x_0=5$. Wie lautet das 95%-Prognoseintervall?", "options": ["$[3{,}28;\; 7{,}84]$", "$[4{,}81;\; 6{,}31]$", "$[3{,}56;\; 7{,}57]$"], "correct": 0, "why": "Punktprognose: $\hat{y}_0=1{,}757+0{,}761\cdot5=5{,}562$. Wurzel-Term: $\sqrt{1+\tfrac{1}{10}+\tfrac{(5-4)^2}{46}}=\sqrt{1{,}1217}\approx1{,}059$. $t_{8;\,0{,}975}=2{,}306$. Halbbreite: $2{,}306\cdot0{,}933\cdot1{,}059\approx2{,}28$. PI: $[5{,}56-2{,}28;\;5{,}56+2{,}28]=[3{,}28;\;7{,}84]$. Option 2 wäre das KI des Mittelwerts (ohne $+1$): $[4{,}81;\;6{,}31]$."},
+  {"id": "H3-3", "block": "H", "q": "Welche Formel beschreibt das $(1-\alpha)$-Prognoseintervall für $Y_0$ bei gegebenem $x_0$?", "options": ["$\hat{y}_0 \pm t_{n-2;\,1-\alpha/2}\cdot\hat{\sigma}\cdot\sqrt{1 + \tfrac{1}{n} + \tfrac{(x_0-\bar{x})^2}{\sum x_i^2-n\bar{x}^2}}$", "$\hat{y}_0 \pm t_{n-2;\,1-\alpha/2}\cdot\hat{\sigma}\cdot\sqrt{\tfrac{1}{n} + \tfrac{(x_0-\bar{x})^2}{\sum x_i^2-n\bar{x}^2}}$", "$\hat{y}_0 \pm z_{1-\alpha/2}\cdot\hat{\sigma}\cdot\sqrt{1 + \tfrac{1}{n} + \tfrac{(x_0-\bar{x})^2}{\sum x_i^2-n\bar{x}^2}}$"], "correct": 0, "why": "Satz 10.24 (Folie 451): Das PI enthält das fettgedruckte '$+1$' unter der Wurzel — das ist der Unterschied zum KI des Mittelwerts (Option 2, ohne $+1$). Option 3 ist falsch, weil $\sigma^2$ unbekannt ist und durch $\hat{\sigma}^2$ geschätzt wird, daher t-Verteilung mit $\nu=n-2$ Freiheitsgraden (nicht Normalverteilung)."}
+];
+/* ════════════════════════════════════════════════════════════════════════ */
+
+const DUE_MS = {1:0, 2:1*864e5, 3:3*864e5};   // Box 2 nach 1 Tag, Box 3 nach 3 Tagen fällig
+const LS = "lpv2_leitner_"+MODULE_KEY;
+let state = load();                            // { id: {box, archived, last} }
+let queue = [], cur = null;
+
+function load(){ try{return JSON.parse(localStorage.getItem(LS))||{};}catch(e){return{};} }
+function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+function st(id){ if(!state[id]) state[id]={box:1,archived:false,last:0}; return state[id]; }
+function isDue(c){ const s=st(c.id); if(s.archived) return false; return (Date.now()-s.last) >= DUE_MS[s.box]; }
+
+function counts(){
+  let r={1:0,2:0,3:0,a:0};
+  CARDS.forEach(c=>{const s=st(c.id); if(s.archived) r.a++; else r[s.box]++;});
+  return r;
+}
+function renderProgress(){
+  const r=counts();
+  c1.textContent=r[1]; c2.textContent=r[2]; c3.textContent=r[3]; ca.textContent=r.a;
+  barfill.style.width = Math.round(100*r.a/Math.max(1,CARDS.length))+"%";
+}
+function blocks(){ return [...new Set(CARDS.map(c=>c.block))].sort(); }
+function fillBlockFilter(){
+  blocks().forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent="Block "+b;fBlock.appendChild(o);});
+}
+
+function buildQueue(){
+  const b=fBlock.value, due=fDue.checked;
+  queue = CARDS.filter(c=> (b==="*"||c.block===b) && !st(c.id).archived && (!due || isDue(c)));
+  // Box-1 zuerst, dann ältestes "last" zuerst
+  queue.sort((x,y)=> st(x.id).box-st(y.id).box || st(x.id).last-st(y.id).last);
+}
+function nextCard(){
+  buildQueue();
+  cur = queue[0]||null;
+  renderProgress();
+  cur ? renderCard() : renderDone();
+}
+function renderDone(){
+  const due=fDue.checked, b=fBlock.value;
+  const allArch = CARDS.filter(c=>(b==="*"||c.block===b)).every(c=>st(c.id).archived);
+  stage.innerHTML = allArch
+    ? `<div class="done"><h2>🎉 Alles archiviert!</h2><p>Alle Karten${b==="*"?"":" in Block "+b} sitzen.</p></div>`
+    : `<div class="empty">${due?"Gerade nichts fällig. Haken 'nur fällige' entfernen, um alles zu üben.":"Keine Karten in dieser Auswahl."}</div>`;
+}
+let shownCorrect=0;
+function shuffle(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=r[i]; r[i]=r[j]; r[j]=t; } return r; }
+function renderCard(){
+  const c=cur, s=st(c.id);
+  stage.innerHTML = `
+    <div class="meta"><span class="pill box${s.box}">Box ${s.box}</span><span>Karte ${c.id} · Block ${c.block}</span></div>
+    <div class="q">${c.q}</div>
+    <div id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <button class="btn next" id="next">Weiter →</button>`;
+  const opts=document.getElementById("opts");
+  const order=shuffle(c.options.map((_,i)=>i));
+  shownCorrect=order.indexOf(c.correct);
+  order.forEach((origI,pos)=>{
+    const btn=document.createElement("button");
+    btn.className="opt"; btn.innerHTML=c.options[origI]; btn.onclick=()=>answer(pos);
+    opts.appendChild(btn);
+  });
+  document.getElementById("next").onclick=nextCard;
+  typeset(stage);
+}
+function answer(i){
+  const c=cur, s=st(c.id);
+  const opts=[...document.querySelectorAll(".opt")];
+  opts.forEach(o=>o.disabled=true);
+  const fb=document.getElementById("fb");
+  const right = i===shownCorrect;
+  opts[shownCorrect].classList.add("correct");
+  if(!right) opts[i].classList.add("wrong");
+  // Leitner-Update
+  let moved="";
+  if(right){
+    if(s.box>=3){ s.archived=true; moved="→ archiviert ✓"; }
+    else { s.box++; moved="↑ in Box "+s.box; }
+  } else {
+    s.box=Math.max(1,s.box-1); moved="↓ in Box "+s.box;
+  }
+  s.last=Date.now(); save(); renderProgress();
+  fb.style.color = right?"var(--good)":"var(--bad)";
+  fb.innerHTML = (right?"✅ Richtig! ":"❌ Nein. ")
+    + `<span class="move" style="color:${right?'var(--good)':'var(--bad)'}">${moved}</span>`
+    + `<span class="why">${c.why}</span>`;
+  document.getElementById("next").style.display="inline-block";
+  typeset(fb);
+}
+/* KaTeX-Rendering für dynamisch eingefügte Karten/Feedback (no-op bis KaTeX geladen) */
+function typeset(el){ if(window.renderMathInElement && el) renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); }
+
+fBlock.onchange=nextCard; fDue.onchange=nextCard;
+reset.onclick=()=>{ if(confirm("Lernstand dieses Moduls zurücksetzen?")){ state={}; save(); nextCard(); } };
+
+fillBlockFilter(); nextCard();
+</script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

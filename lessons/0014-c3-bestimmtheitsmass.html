@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C3 &middot; Bestimmtheitsmaß R²</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}.chip a:hover{text-decoration:underline}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .done .done-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(55,211,153,.35)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  ol{margin:.4rem 0 .2rem;padding-left:1.3rem}
+  code{background:#0c0f1d;padding:.1rem .4rem;border-radius:6px;color:#cfe0ff;font-size:.92em}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"tiefer graben -- "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .threecol{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin:.8rem 0}
+  .threecol .hbox{border-radius:12px;padding:.7rem .9rem;font-size:.88rem;border:1px solid #34407a;background:#10142a;text-align:center}
+  .threecol .hbox .val{font-size:1.5rem;font-weight:800;margin:.2rem 0}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"Loesung aufdecken -- erst SELBST rechnen! "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"Prufer bohrt: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.93rem}
+  th,td{padding:.45rem .7rem;border:1px solid #2a3157;text-align:center}
+  th{background:#10142a;color:var(--accent);font-weight:700}
+  td{background:#131828}
+  @media(max-width:560px){.threecol{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block C &middot; Atom C3</div>
+  <h1>Bestimmtheitsmaß R²</h1>
+  <div class="src">Quelle: <b>Kapitel 4, Folien 194&ndash;205</b> &middot; Lemma 4.6 (Streuungszerlegung), Definition 4.8 (R²), Bemerkung 4.9 (R² = r²), Beispiel 4.10/4.12, Folie 199 (horizontale Gerade).</div>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 3 &middot; &bdquo;Ein Muster modellieren&ldquo;</b> &rsaquo; Block C &rsaquo; <b style="color:#e8ebf5">C3 &middot; Bestimmtheitsmaß R²</b></div>
+
+  <div class="card scene">
+    <h2>&#127916; Zwei Geraden &mdash; welche ist besser?</h2>
+    <p>Die Detektei hat zwei Datensätze: Firma 1 (Werbeausgaben &rarr; Umsatz, R² = 0,94) und Firma 2 (selbe Merkmale, R² = 0,19). Die Analystin soll sagen, welches Modell besser taugt. Aber woran misst man das?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Was misst R² &mdash; und was passiert, wenn die Gerade einfach horizontal ist?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">R² = 0,19 für Firma 2 und R² = 0,94 für Firma 1. Was bedeutet das konkret für die Brauchbarkeit des Modells?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Firma 1 ist besser: die Gerade erklärt 94 % der Gesamtstreuung, Firma 2 nur 19 %</button>
+      <button class="pbtn" onclick="rev('r1')">Firma 2 ist besser: 19 % unerklärt bedeutet kleinerer Fehler</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Firma 1 ist besser.</b> R² = 0,94 bedeutet: 94 % der Gesamtstreuung in Y werden durch die lineare Beziehung zu X erklärt &mdash; nur 6 % bleiben Residualstreuung. R² = 0,19 bedeutet: nur 19 % erklärt &mdash; die Gerade passt kaum zu den Daten von Firma 2 (Beispiel 4.10, Folie 201).</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Bestimmtheitsmaß (Definition 4.8, Kap. 4.3)</h2>
+    <p style="font-size:1.05rem">Das <b>Bestimmtheitsmaß R²</b> ist der Anteil der durch die Regression erklärten Streuung an der Gesamtstreuung:</p>
+    <div class="formula">$$ R^2 = \frac{SSE}{SST} = \frac{\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}{\sum_{i=1}^n (y_i - \bar{y})^2} $$</div>
+    <p>mit Streuungszerlegung (Lemma 4.6): $SST = SSE + SSR$, also</p>
+    <div class="formula">$$ R^2 = 1 - \frac{SSR}{SST} = r^2 $$</div>
+    <details class="term"><summary>SST, SSE, SSR</summary>
+      <div class="body">
+        <b>SST</b> (Total) = Gesamtstreuung = $\sum(y_i-\bar{y})^2$<br>
+        <b>SSE</b> (Explained) = erklärte Streuung = $\sum(\hat{y}_i-\bar{y})^2$<br>
+        <b>SSR</b> (Residuals) = Reststreuung = $\sum(y_i-\hat{y}_i)^2$
+        <span class="warum">Warum wichtig: SST = SSE + SSR ist die Kernidentität; R² = SSE/SST.</span>
+      </div>
+    </details>
+    <details class="term"><summary>R² = r²</summary>
+      <div class="body">Lemma 4.11 (Folie 203): $R^2 = \hat{b}^2 \cdot s_x^2 / s_y^2 = (s_{xy})^2 / (s_x^2 \cdot s_y^2) = r^2$. Das Bestimmtheitsmaß ist das Quadrat des Bravais-Pearson-Korrelationskoeffizienten.<span class="warum">Warum wichtig: Bekanntes r &rarr; R² = r² sofort; oder R² berechnen und r = &radic;R² nehmen (Vorzeichen aus b).</span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Wie / Konzept</span> Die drei Fälle</h2>
+    <div class="threecol">
+      <div class="hbox">
+        <div class="val" style="color:var(--good)">R² = 1</div>
+        <div>Alle Punkte liegen exakt auf der Geraden. Perfekter linearer Fit.</div>
+      </div>
+      <div class="hbox">
+        <div class="val" style="color:var(--gold)">0 &lt; R² &lt; 1</div>
+        <div>Teilerklärung: Je näher an 1, desto besser passt die Gerade.</div>
+      </div>
+      <div class="hbox">
+        <div class="val" style="color:var(--bad)">R² = 0</div>
+        <div>Gerade erklärt gar nichts &rarr; horizontale Gerade (b = 0).</div>
+      </div>
+    </div>
+    <details class="dig"><summary>warum horizontale Gerade R² = 0 ergibt (Klausur 4e)</summary>
+      <div class="body">Horizontale Gerade: b = 0 &rarr; &hat;y&#x1D62; = &acirc; = &#x0233; für alle i. Damit gilt $\hat{y}_i - \bar{y} = 0$ für alle i &rarr; $SSE = \sum(\hat{y}_i - \bar{y})^2 = 0$ &rarr; $R^2 = SSE/SST = 0$. Die gesamte Gesamtstreuung landet in SSR (Folie 199, rechte Grafik).<details class="dig"><summary>warum ist b = 0 gleichbedeutend mit r = 0?</summary><div class="body">$\hat{b} = s_{xy}/s_x^2 = 0 \Leftrightarrow s_{xy} = 0 \Leftrightarrow r = s_{xy}/(s_x s_y) = 0$. Kein linearer Zusammenhang &rarr; keine Steigung &rarr; R² = r² = 0.</div></details></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> R² berechnen (Probeklausur Aufgabe 4d+e)</h2>
+    <p><b>Gegeben</b> (aus C1-Rechnung): n = 200, s&#x2093;² = 87, s&#x1D67F;² = 24.096, s&#x2093;&#x1D67F; = 922, b&#770; &approx; 10,598</p>
+    <p><b>Teilaufgabe 4d &mdash; R² berechnen:</b></p>
+    <ol>
+      <li><b>Methode 1</b> (via r²): Zuerst r: $r = s_{xy}/(s_x \cdot s_y) = 922/(\sqrt{87}\cdot\sqrt{24096}) = 922/(9{,}327 \cdot 155{,}23) \approx 922/1447{,}9 \approx 0{,}637$</li>
+      <li>$R^2 = r^2 \approx 0{,}637^2 \approx 0{,}406$</li>
+      <li><b>Interpretation:</b> Rund 40,6 % der Gesamtstreuung in der Kaltmiete werden durch die lineare Beziehung zur Wohnfläche erklärt.</li>
+    </ol>
+    <p><b>Teilaufgabe 4e &mdash; Sonderfall horizontale Gerade:</b></p>
+    <p>Bei einer horizontalen Regressionsgeraden gilt b = 0. Dann ist $\hat{y}_i = \bar{y}$ für alle i, also $SSE = \sum(\hat{y}_i - \bar{y})^2 = 0$. Damit: $R^2 = SSE/SST = 0$. <b>R² = 0</b>, weil die Gerade nichts erklärt &mdash; sie gibt für jeden x-Wert dasselbe &hat;y = &#x0233; aus.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> R² via r² ist meist schneller als der direkte Weg über SSE/SST. Merke: R² = r² &isin; [0,1]. Und für Teilaufgabe 4e reicht ein Satz: &bdquo;b = 0 &rarr; SSE = 0 &rarr; R² = 0.&ldquo;</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln für die Klausur</h2>
+    <div class="formula">
+      $$ R^2 = \frac{SSE}{SST} = 1 - \frac{SSR}{SST} = r^2 \in [0,1] $$
+    </div>
+    <div class="formula">
+      $$ R^2 = 0 \iff \hat{b} = 0 \text{ (horizontale Gerade)} \qquad R^2 = 1 \iff y_i = \hat{y}_i \text{ fuer alle } i $$
+    </div>
+    <p style="color:var(--muted);font-size:.9rem">Im Normalfall: r aus C1/B4 bekannt &rarr; R² = r². Interpretation: R² &middot; 100 % der Gesamtstreuung von Y werden durch X erklärt.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Visual</span> Streuungszerlegung grafisch</h2>
+    <svg viewBox="0 0 560 240" role="img" aria-label="Streuungszerlegung SST SSE SSR">
+      <rect width="560" height="240" fill="#0c0f1d" rx="10"/>
+      <!-- Axes -->
+      <line x1="50" y1="200" x2="530" y2="200" stroke="#34407a" stroke-width="1.5"/>
+      <line x1="50" y1="200" x2="50" y2="20" stroke="#34407a" stroke-width="1.5"/>
+      <!-- y-bar horizontal dashed -->
+      <line x1="50" y1="130" x2="530" y2="130" stroke="#9aa3c0" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="534" y="134" fill="#9aa3c0" font-size="11">y</text>
+      <!-- Regression line -->
+      <line x1="50" y1="185" x2="530" y2="60" stroke="#ffd166" stroke-width="2"/>
+      <!-- One point example: x=300, yi=70, yhat=110, ybar=130 -->
+      <circle cx="300" cy="70" r="5" fill="#6ea8fe"/>
+      <!-- SST: yi to ybar -->
+      <line x1="290" y1="70" x2="290" y2="130" stroke="#ff6b6b" stroke-width="2"/>
+      <text x="248" y="103" fill="#ff6b6b" font-size="10">SST piece</text>
+      <!-- yhat on line: at x=300, line goes 185 to 60 over 480, so at 300: 185-(125/480)*250=185-65=120 -->
+      <circle cx="300" cy="120" r="4" fill="#ffd166" opacity=".9"/>
+      <!-- SSE: yhat to ybar -->
+      <line x1="310" y1="120" x2="310" y2="130" stroke="#37d399" stroke-width="2"/>
+      <text x="316" y="128" fill="#37d399" font-size="10">SSE</text>
+      <!-- SSR: yi to yhat -->
+      <line x1="320" y1="70" x2="320" y2="120" stroke="#c4a3ff" stroke-width="2"/>
+      <text x="326" y="98" fill="#c4a3ff" font-size="10">SSR</text>
+      <!-- Labels -->
+      <text x="290" y="45" fill="#6ea8fe" font-size="11">(xi, yi)</text>
+      <text x="250" y="18" fill="#ffd166" font-size="11">Regressionsgerade</text>
+      <text x="400" y="18" fill="#9aa3c0" font-size="11">------  y</text>
+    </svg>
+    <p style="color:var(--muted);font-size:.88rem;text-align:center">Rot: Gesamtstreuung (SST = Abstand y&#x1D62; von &#x0233;). Grün: erklärte Streuung SSE. Lila: Residualstreuung SSR. SST = SSE + SSR.</p>
+  </div>
+
+  <div class="xlink">&#128279; <b>Zusammenhang:</b> R² = r² verbindet C3 direkt mit <b>B4</b> (Bravais-Pearson r). Die Streuungszerlegung SST = SSE + SSR baut auf <b>A5</b> (Varianz). Induktive Vertiefung: <b>H2</b> (Signifikanztest b = 0 &hArr; R² = 0) und <b>H3</b> (Prognoseintervall &mdash; breiter bei kleinem R²).
+  </div>
+
+  <div class="myth">
+    <b>Denkfehler:</b> &bdquo;R² = 0,4 bedeutet: das Modell ist schlecht.&ldquo; <b>Vorsicht!</b> Was &bdquo;gut&ldquo; ist, hängt vom Fachgebiet ab. In den Sozialwissenschaften kann R² = 0,4 gut sein; in der Physik ist 0,4 meist schlecht. Im Klausurtext auf die Formulierung &bdquo;die Regressionsgerade erklärt 40 % der Gesamtstreuung&ldquo; achten.
+  </div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#129518; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Für n = 5 Messungen (X = Temperatur in °C, Y = Reaktionszeit in Sek.) wurden folgende Kennzahlen berechnet:<br>
+    &xmacr; = 3 &nbsp;&nbsp; &#x0233; = 4 &nbsp;&nbsp; s&#x2093;² = 2 &nbsp;&nbsp; s&#x1D67F;² = 2 &nbsp;&nbsp; s&#x2093;&#x1D67F; = 1,6<br>
+    a) Berechnen Sie den Korrelationskoeffizienten r und das Bestimmtheitsmaß R².<br>
+    b) Begründen Sie, welchen Wert R² annehmen würde, wenn die Regressionsgerade horizontal wäre.</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann Lösung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>a) r und R²:</b></p>
+      <ol>
+        <li>$r = \dfrac{s_{xy}}{s_x \cdot s_y} = \dfrac{1{,}6}{\sqrt{2} \cdot \sqrt{2}} = \dfrac{1{,}6}{2} = 0{,}8$</li>
+        <li>$R^2 = r^2 = 0{,}8^2 = 0{,}64$</li>
+        <li>Interpretation: 64 % der Streuung in der Reaktionszeit werden durch die Temperatur erklärt.</li>
+      </ol>
+      <p><b>b) Horizontale Gerade:</b> Bei b = 0 gilt $s_{xy} = 0$, also r = 0 und $R^2 = 0$. Die Gerade &hat;y = &#x0233; = 4 erklärt nichts &mdash; $SSE = \sum(\hat{y}_i - \bar{y})^2 = 0$.</p>
+      <div class="diglead">Wenn dein R² abweicht, prüfe:</div>
+      <details class="f"><summary>Ich habe r statt r² als R² genommen</summary><div class="body">R² = r², nicht r. Hier: r = 0,8 &rarr; R² = 0,64, nicht 0,8.</div></details>
+      <details class="f"><summary>Ich habe s&#x2093; = s&#x2093;² = 2 statt s&#x2093; = &radic;2 gerechnet</summary><div class="body">s&#x2093; ist die Standardabweichung (Wurzel der Varianz). s&#x2093;² = 2 &rarr; s&#x2093; = &radic;2 &approx; 1,414. Analog s&#x1D67F; = &radic;2.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0013-c2-interpretation-prognose.html">&larr; C2 Interpretation</a>
+    <a class="nav up" href="landkarte-c.html">&#8593; Übersicht</a>
+    <a class="nav drill" href="../reference/transfer-drill-c.html">&#9876; Transfer-Drill</a>
+    <a class="nav next" href="0015-d1-laspeyres.html">D1 Laspeyres &rarr;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  var KEY="statistik";
+  var BLOCK="C", ATOM="C3";
+  var M=window.LP_MANIFEST;
+  var prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

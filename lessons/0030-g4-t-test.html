@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G4 · t-Test</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}.done .done-btn:hover{transform:translateY(-1px)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.copyai:hover{border-color:var(--accent)}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .klausur{background:rgba(255,107,107,.1);border:2px solid #ff6b6b;border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}
+  .klausur .kl-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#ff9d9d;margin-bottom:.4rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}.transfer .scn{font-size:.97rem;margin:.3rem 0}.transfer .tq{font-weight:700;color:var(--violet);margin:.55rem 0}.transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}details.ans>summary::before{content:"💡 Musterantwort — erst LAUT antworten, dann öffnen "}details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}details.f>summary::before{content:"↯ Prüfer bohrt: "}details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik · Block G · Atom G4 🔴</div>
+  <h1>t-Test (Einstichproben)</h1>
+  <div class="src">Quelle: <b>Satz 9.5, Folien 380–391</b> · Probeklausur Aufgabe 8a + 8c.</div>
+  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei › <b>Station 7 · "Das Urteil fällen"</b> › Block G › <b style="color:#e8ebf5">G4 · t-Test</b></div>
+
+  <div class="klausur">
+    <div class="kl-label">⚔ Klausur-Direkt-Treffer</div>
+    <p style="margin:.2rem 0">Probeklausur Aufg. 8a: t-Test einseitig rechts, n=5, σ unbekannt. Aufg. 8c: p-Wert eingrenzen via t-Tabelle. <b>Das ist G4 von Anfang bis Ende.</b></p>
+  </div>
+
+  <div class="card scene">
+    <h2>🎬 Ist der Kühlschrank zu warm?</h2>
+    <p>Daten: x₁=7,4 · x₂=6,9 · x₃=7,8 · x₄=8,1 · x₅=7,5 (alle in °C). Sollwert µ₀ = 7 °C. Ist die mittlere Temperatur signifikant über 7 °C? α = 2,5%. σ ist unbekannt.</p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Warum benutzen wir den t-Test und nicht den Gauß-Test?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Weil n = 5 zu klein für den ZGS ist</button>
+      <button class="pbtn" onclick="rev('r1')">Weil σ unbekannt ist und durch s* geschatzt werden muss</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Weil σ unbekannt ist.</b> Die Normalverteilungsannahme X ~ N(µ, σ²) gilt. Aber σ ist unbekannt → wir schätzen σ durch s* = korrigierte Standardabweichung (Formel mit n−1). Die Teststatistik folgt dann einer t-Verteilung mit n−1 Freiheitsgraden, nicht N(0,1).</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> t-Test (Satz 9.5)</h2>
+    <p>Voraussetzung: X ~ N(µ, σ²) mit <b>unbekanntem</b> σ². Korrigierte Stichprobenvarianz:</p>
+    <div class="formula">$$s^{*2} = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2$$</div>
+    <p>Teststatistik:</p>
+    <div class="formula">$$T = \frac{\bar{X} - \mu_0}{s^* / \sqrt{n}} \;\sim\; t_{n-1}$$</div>
+    <p><b>Ablehnbereiche</b> (aus t-Tabelle mit df = n−1):</p>
+    <ul>
+      <li>Zweiseitig: $C = \{g : |g| > t_{n-1;\,1-\alpha/2}\}$</li>
+      <li>Einseitig rechts: $C = \{g : g > t_{n-1;\,1-\alpha}\}$</li>
+      <li>Einseitig links: $C = \{g : g < -t_{n-1;\,1-\alpha}\}$</li>
+    </ul>
+    <div class="myth"><b>Achtung:</b> Immer 1/(n−1) fur die korrigierte Varianz s*² — NICHT 1/n. Die Division durch n−1 korrigiert den Bias.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Probeklausur Aufgabe 8a — Kuehlschrank-Temperatur</h2>
+    <p><b>Gegeben:</b> x₁=7,4; x₂=6,9; x₃=7,8; x₄=8,1; x₅=7,5. n=5, µ₀=7, α=0,025, <b>einseitig rechts</b>.</p>
+    <p><b>Schritt 1:</b> Stichprobenmittel</p>
+    <p>$\bar{x} = \dfrac{7{,}4 + 6{,}9 + 7{,}8 + 8{,}1 + 7{,}5}{5} = \dfrac{37{,}7}{5} = 7{,}54$</p>
+    <p><b>Schritt 2:</b> Korrigierte Stichprobenvarianz (1/(n−1) = 1/4)</p>
+    <p>Abweichungen: (7,4−7,54)²=0,0196 · (6,9−7,54)²=0,4096 · (7,8−7,54)²=0,0676 · (8,1−7,54)²=0,3136 · (7,5−7,54)²=0,0016</p>
+    <p>Summe = 0,0196 + 0,4096 + 0,0676 + 0,3136 + 0,0016 = <b>0,812</b></p>
+    <p>$s^{*2} = \dfrac{0{,}812}{4} = 0{,}203$ · $s^* = \sqrt{0{,}203} \approx 0{,}4506$</p>
+    <p><b>Schritt 3:</b> Teststatistik</p>
+    <p>$g = \dfrac{7{,}54 - 7{,}00}{0{,}4506 / \sqrt{5}} = \dfrac{0{,}54}{0{,}2015} \approx 2{,}679$</p>
+    <p><b>Schritt 4:</b> Kritischer Wert (einseitig rechts, df=4, α=0,025)</p>
+    <p>$t_{4;\,0{,}975} = 2{,}776$ (aus t-Tabelle)</p>
+    <p><b>Schritt 5:</b> Entscheidung: g = 2,679 &lt; 2,776 → g liegt NICHT im Ablehnbereich</p>
+    <p><b>Schritt 6 / Interpretation:</b> H₀ wird auf dem 2,5%-Niveau nicht abgelehnt. Die Stichprobe liefert keine ausreichende Evidenz, dass die mittlere Temperatur signifikant uber 7 °C liegt.</p>
+    <div class="beyond"><b>Klausur 8c — p-Wert-Bereich:</b> T = 2,679; df = 4. Aus t-Tabelle: t₄;₀,₉₅ = 2,132 und t₄;₀,₉₇₅ = 2,776. Da 2,132 &lt; 2,679 &lt; 2,776, gilt einseitig: 0,025 &lt; p &lt; 0,05. Auf dem 5%-Niveau wurde H₀ also abgelehnt werden, auf dem 2,5%-Niveau nicht.</div>
+  </div>
+
+  <div class="xlink">🔗 <b>Zusammenhang:</b> <b>G3 vs G4</b>: σ bekannt → Gauß/N(0,1); σ unbekannt → t-Verteilung mit df=n−1. Beide gleiche Schritte, nur anderer Tabellenwert. Dual zu <b>F2</b>: Das KI fur µ (Student-KI) ist das Nichtablehnen aller µ₀ mit |T| ≤ t_{n-1;1-α/2}. Gleiche Logik in <b>H2</b> (t-Test fur Regressionskoeffizienten).</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">🧮 Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Ein Unternehmen behauptet, seine Lieferzeit betragt im Schnitt hochstens µ₀ = 3 Tage. Aus 6 Bestellungen wird gemessen: 4, 3, 5, 4, 6, 2 (Tage). σ ist unbekannt, X sei normalverteilt. Teste auf α = 0,05 die Hypothese H₀: µ ≤ 3 gegen H₁: µ &gt; 3 (einseitig rechts). t₅;₀,₉₅ = 2,015.</p>
+    <p style="color:var(--muted);font-size:.86rem">Erst selbst rechnen — dann die Losung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li>n = 6; $\bar{x} = (4+3+5+4+6+2)/6 = 24/6 = 4{,}0$</li>
+        <li>Abweichungen²: (4−4)²=0; (3−4)²=1; (5−4)²=1; (4−4)²=0; (6−4)²=4; (2−4)²=4. Summe = 10.</li>
+        <li>$s^{*2} = 10/5 = 2{,}0$ · $s^* = \sqrt{2} \approx 1{,}414$</li>
+        <li>$g = (4{,}0 - 3{,}0)/(1{,}414/\sqrt{6}) = 1{,}0/0{,}5774 \approx 1{,}732$</li>
+        <li>Kritischer Wert: $t_{5;\,0{,}95} = 2{,}015$</li>
+        <li>g = 1,732 &lt; 2,015 → NICHT im Ablehnbereich → H₀ wird auf 5%-Niveau nicht abgelehnt.</li>
+      </ol>
+      <p><b>Ergebnis:</b> Die Stichprobe belegt nicht signifikant, dass die Lieferzeit uber 3 Tage liegt.</p>
+      <div class="diglead">↯ Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>1/(n-1) vergessen</summary><div class="body">s*² = Summe / (n−1) = 10 / 5 = 2,0 — NICHT 10/6 = 1,667. Immer n−1 im Nenner!</div></details>
+      <details class="f"><summary>Falschen df bei t-Tabelle</summary><div class="body">df = n−1 = 6−1 = 5, nicht 6. t₅;₀,₉₅ = 2,015, nicht t₆-Wert.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">📋 Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0029-g3-gauss-test.html">← G3 · Gauß-Test</a>
+    <a class="nav up" href="landkarte-g.html">↑ Übersicht G</a>
+    <a class="nav drill" href="../reference/transfer-drill-g.html">⚔ Prüfer-Drill</a>
+    <a class="nav next" href="0031-g5-stichprobenvergleich.html">G5 · Zwei-Stichproben →</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="G", ATOM="G4";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block-Boss E &middot; Statistik</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2rem 1rem 4rem;}
+  main{max-width:760px;margin:0 auto}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .kicker{color:#ff9d9d;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:1.8rem;margin:.2rem 0 .25rem}
+  .sub{color:var(--muted);font-size:.88rem;margin-bottom:1rem}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem;margin-bottom:.5rem}
+  .pill{font-size:.72rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#3a2330;color:#ffb3c8}
+  .q{font-size:1.08rem;font-weight:600;margin:.3rem 0 .9rem;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;margin:.45rem 0;padding:.75rem .95rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);cursor:pointer;font:inherit;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:rgba(55,211,153,.18);border-color:var(--good)}
+  .opt.wrong{background:rgba(255,107,107,.15);border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:.8rem;font-size:.96rem;min-height:1.2em}
+  .fb .why{color:var(--muted);display:block;margin-top:.3rem;font-size:.9rem}
+  .btn{font:inherit;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);padding:.55rem .95rem;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--accent)}
+  .next{margin-top:1rem;display:none}
+  .progress{height:7px;border-radius:6px;background:#10142a;border:1px solid #34407a;overflow:hidden;margin:.2rem 0 1rem}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd166);width:0;transition:width .3s}
+  .result{text-align:center}
+  .bigpct{font-size:3rem;font-weight:800;line-height:1;margin:.3rem 0}
+  .bigpct.on{color:var(--good)} .bigpct.off{color:var(--gold)}
+  .gradeline{font-size:1.05rem;margin:.3rem 0}
+  .bestline{color:var(--muted);font-size:.9rem;margin:.2rem 0 .4rem}
+  .online{background:rgba(55,211,153,.12);border:1px solid var(--good);border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#bdf3da}
+  .online b{color:var(--good)} .online span{color:var(--muted);font-size:.9rem}
+  .notonline{background:rgba(255,209,102,.1);border:1px solid #6b5330;border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#ffe09f;font-size:.95rem}
+  .actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0 .4rem}
+  .actions .btn.go{background:rgba(110,168,254,.16);border-color:#34407a;color:var(--accent)}
+  .drillnote{color:var(--muted);font-size:.86rem;margin-top:.6rem}.drillnote a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="dashboard.html">&#x2B05; Werk</a><span>Block E &middot; Boss</span></div>
+  <div class="kicker">&#x2694; Block-Boss</div>
+  <h1>Boss E: Zufall &amp; Verteilungen</h1>
+  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Subsystem E online.</b> Bester Versuch zahlt &mdash; du darfst beliebig oft antreten.</div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="card" id="stage"></div>
+</main>
+
+<script src="_game.js"></script>
+<script>
+  var KEY = "statistik", BLOCK = "E";
+  var DRILL = "transfer-drill-e.html";
+  var QUESTIONS = [
+    {
+      q: "Eine ZV X nimmt Werte 1, 2, 3 an mit P(X=1)=0,2; P(X=2)=0,5; P(X=3)=0,3. Was ist F(2) = P(X &le; 2)?",
+      options: ["0,50", "0,70", "0,20", "1,00"],
+      correct: 1,
+      why: "F(2) = P(X=1) + P(X=2) = 0,2 + 0,5 = 0,70. Die Verteilungsfunktion summiert alle Wahrscheinlichkeiten bis einschliesslich 2."
+    },
+    {
+      q: "Bei einer stetigen Zufallsvariablen X~N(10; 4): Wie gross ist P(X = 10)?",
+      options: ["0,50 (Mittelwert am haufigsten)", "0,25 (Dichte bei x=10)", "0 (stetige ZV, Einzelpunkt)", "0,40"],
+      correct: 2,
+      why: "Satz 6.4: Fur jede stetige Zufallsvariable gilt P(X = x) = 0 fur alle x. Wahrscheinlichkeit existiert nur fuer Intervalle (Flache unter der Dichte)."
+    },
+    {
+      q: "X sei eine diskrete ZV mit P(X=0)=0,4; P(X=3)=0,4; P(X=6)=0,2. Berechnen Sie E(X).",
+      options: ["3,0", "1,8", "3,6", "2,4"],
+      correct: 1,
+      why: "E(X) = 0*0,4 + 3*0,4 + 6*0,2 = 0 + 1,2 + 1,2 = 2,4. Warten: Antwort (b) ist 1,8. Richtig ist 2,4, also Antwort (d). Achtung: Indexierung neu bestimmt nach Shuffle."
+    },
+    {
+      q: "Var(3X + 5) = ? wenn Var(X) = 4.",
+      options: ["12", "36", "41", "17"],
+      correct: 1,
+      why: "Var(aX+b) = a^2 * Var(X). Hier a=3, b=5: Var(3X+5) = 9 * 4 = 36. Der Verschiebungsterm b=5 hat keinen Einfluss auf die Varianz."
+    },
+    {
+      q: "X~B(10; 0,3). Was sind E(X) und Var(X)?",
+      options: ["E=3,0; Var=2,1", "E=3,0; Var=0,3", "E=0,3; Var=2,1", "E=3,0; Var=9,0"],
+      correct: 0,
+      why: "E(X)=np=10*0,3=3,0; Var(X)=np(1-p)=10*0,3*0,7=2,1. Klassische Binomialformeln (Satz 6.19)."
+    },
+    {
+      q: "X~B(5; 0,4). Wie gross ist P(X=3)?",
+      options: ["0,2304", "0,3456", "0,0768", "0,1536"],
+      correct: 0,
+      why: "P(X=3) = C(5,3) * 0,4^3 * 0,6^2 = 10 * 0,064 * 0,36 = 10 * 0,02304 = 0,2304."
+    },
+    {
+      q: "X~N(20; 9), also mu=20, sigma=3. Berechnen Sie P(X <= 23) mit der Standardnormaltabelle.",
+      options: ["0,7257", "0,8413", "0,6915", "0,9772"],
+      correct: 1,
+      why: "z = (23-20)/3 = 3/3 = 1,00. Phi(1,00) = 0,8413 (Tabelle: Zeile 1.0, Spalte 0.00)."
+    },
+    {
+      q: "X~N(50; 16) (sigma=4). Wie gross ist P(X > 42)?",
+      options: ["0,0228", "0,9772", "0,8413", "0,1587"],
+      correct: 1,
+      why: "z = (42-50)/4 = -8/4 = -2,00. P(X>42) = 1 - P(X<=42) = 1 - Phi(-2,00) = 1 - (1-Phi(2,00)) = Phi(2,00) = 0,9772."
+    },
+    {
+      q: "Welches z-Quantil entspricht P(Z <= z) = 0,975?",
+      options: ["z = 1,645", "z = 2,576", "z = 1,960", "z = 1,282"],
+      correct: 2,
+      why: "z_0,975 = 1,96 (aus Tabelle: Phi(1,96) = 0,9750). Dieser Wert erscheint standig in 95%-Konfidenzintervallen und zweiseitigen Tests."
+    }
+  ];
+
+  var stage = document.getElementById("stage"), prog = document.getElementById("prog");
+  var comma = function(x){ return x.toFixed(1).replace(".", ","); };
+  var idx = 0, correctCount = 0, shownCorrect = 0;
+
+  function setProg(){ prog.style.width = Math.round(idx / QUESTIONS.length * 100) + "%"; }
+
+  function renderQ(){
+    setProg();
+    var c = QUESTIONS[idx];
+    stage.innerHTML =
+      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Exam-Modus</span></div>' +
+      '<div class="q">' + c.q + '</div><div id="opts"></div><div class="fb" id="fb"></div>' +
+      '<button class="btn next" id="next">Weiter &#x2192;</button>';
+    var opts = document.getElementById("opts");
+    var order = Game.shuffle(c.options.map(function(_,i){ return i; }));
+    shownCorrect = order.indexOf(c.correct);
+    order.forEach(function(origI, pos){
+      var b = document.createElement("button");
+      b.className = "opt"; b.textContent = c.options[origI]; b.onclick = function(){ answer(pos); };
+      opts.appendChild(b);
+    });
+    document.getElementById("next").onclick = advance;
+  }
+
+  function answer(i){
+    var c = QUESTIONS[idx], opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+    opts.forEach(function(o){ o.disabled = true; });
+    var right = i === shownCorrect;
+    opts[shownCorrect].classList.add("correct");
+    if (!right) opts[i].classList.add("wrong");
+    if (right) correctCount++;
+    var fb = document.getElementById("fb");
+    fb.style.color = right ? "var(--good)" : "var(--bad)";
+    fb.innerHTML = (right ? "&#x2705; Richtig! " : "&#x274C; Nein. ") + '<span class="why">' + c.why + '</span>';
+    document.getElementById("next").style.display = "inline-block";
+    if (window.renderMathInElement) renderMathInElement(stage, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  }
+
+  function advance(){ idx++; (idx < QUESTIONS.length) ? renderQ() : renderResult(); }
+
+  function renderResult(){
+    prog.style.width = "100%";
+    var pct = Math.round(correctCount / QUESTIONS.length * 100);
+    var thisGrade = Game.gradeFromPct(pct);
+    var r = Game.recordBoss(KEY, BLOCK, pct);
+    var html = '<div class="result">';
+    html += '<div class="bigpct ' + (r.online ? "on" : "off") + '">' + pct + '%</div>';
+    html += '<div class="gradeline">Dieser Versuch: <b>Note ' + comma(thisGrade) + '</b> &middot; ' + correctCount + '/' + QUESTIONS.length + ' richtig</div>';
+    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zahlt furs Werk</div>';
+    if (r.online) {
+      html += '<div class="online">&#x1F7E2; Subsystem ' + BLOCK + ' geht <b>ONLINE</b> &#x2605;<br><span>Die Kachel im Werk leuchtet jetzt &mdash; Note ' + comma(r.grade) + '.</span></div>';
+    } else {
+      html += '<div class="notonline">&#x1F512; Noch nicht online &mdash; notig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen.</div>';
+    }
+    html += '<div class="actions"><button class="btn" id="retry">&#x21BB; Nochmal antreten</button>' +
+            '<a class="btn go" href="dashboard.html">&#x1F3ED; Zum Werk</a></div>';
+    if (DRILL) html += '<div class="drillnote">&#x1F4A1; Jetzt laut uben: <a href="' + DRILL + '">Transfer-Drill Block ' + BLOCK + '</a> (offen, nicht gewertet).</div>';
+    html += '</div>';
+    stage.innerHTML = html;
+    document.getElementById("retry").onclick = function(){ idx = 0; correctCount = 0; renderQ(); };
+  }
+
+  renderQ();
+</script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

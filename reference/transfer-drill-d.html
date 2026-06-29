@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer-Drill &middot; Block D &mdash; Indizes &amp; Zeitreihen</title>
+<style>
+  :root{--ink:#1a1f2e;--muted:#5b6478;--accent:#2563eb;--gold:#b45309;--line:#d7dce8;--pred:#7c3aed;--dig:#ea580c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:1.5rem}
+  main{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.9rem;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+  h1{font-size:1.55rem;margin:0 0 .2rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem}.sub b{color:var(--gold)}
+  .how{background:#fffbeb;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;margin:.6rem 0 1.4rem;font-size:.9rem}
+  h2{font-size:1.1rem;margin:1.8rem 0 .3rem;color:var(--accent);border-bottom:2px solid #eef2fb;padding-bottom:.2rem}
+  .item{border:1px solid var(--line);border-radius:11px;padding:.85rem 1rem;margin:.8rem 0;background:#fff}
+  .domain{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);padding:.1rem .55rem;border-radius:999px;margin-bottom:.4rem}
+  .scn{font-size:.93rem;margin:.2rem 0}
+  .q{font-weight:700;margin:.45rem 0;color:var(--ink)}.q::before{content:"❓ "}
+  details{margin:.4rem 0;border-radius:9px;overflow:hidden}
+  details.ans{border:1px solid #e0d4f7}
+  details.ans>summary{background:#f3eefe;color:var(--pred);font-weight:700;padding:.5rem .8rem;cursor:pointer;list-style:none}
+  details.ans[open]>summary{border-bottom:1px solid #e0d4f7}
+  .body{padding:.6rem .85rem;font-size:.92rem;background:#faf8ff}
+  .dig{margin-top:.7rem}.dig>.lead{font-weight:700;color:var(--dig);font-size:.85rem;margin:.3rem 0}
+  details.f{border:1px solid #f6d8c2;margin:.3rem 0}
+  details.f>summary{background:#fff4ec;color:var(--dig);font-weight:600;padding:.4rem .7rem;cursor:pointer;font-size:.88rem;list-style:none}
+  details.f .body{background:#fffaf6;font-size:.9rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";font-weight:700}
+  details[open]>summary::before{content:"▾ "}
+  b.key{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.9rem}
+  th{background:#f0f4ff;color:var(--accent);padding:.3rem .6rem;text-align:right;font-weight:700}
+  th:first-child{text-align:left}
+  td{padding:.3rem .6rem;border-bottom:1px solid #e8ecf7;text-align:right}
+  td:first-child{text-align:left}
+  tr:last-child td{border-bottom:none;font-weight:700}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem 0 .4rem}
+  .copyai{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{background:#eef3ff}
+  .dnav{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .dnav a{color:var(--accent);text-decoration:none;font-weight:700}
+  @media print{body{background:#fff;padding:0}main{border:none;box-shadow:none}.item{break-inside:avoid}.aibar,.dnav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>&#x1F3AF; Transfer-Drill &mdash; Block D: Indizes &amp; Zeitreihen</h1>
+  <div class="sub">Der Prüfer testet, ob du dein Wissen auf <b>Ungesehenes</b> überträgst &mdash; und bohrt nach, bis es hakt. Szenarien aus <b>fremden Domänen</b>, jedes mit Nachbohr-Kette.</div>
+  <div class="how"><b>So drillst du:</b> Szenario + Frage lesen &rarr; <b>Antwort LAUT sagen</b> (nicht denken &mdash; sprechen!) &rarr; erst dann &bdquo;Musterantwort&ldquo; öffnen. Dann die orangen Nachbohr-Fragen: jede erst selbst beantworten, dann aufdecken. Wo es stockt &rarr; das ist dein Lernpunkt.</div>
+
+  <h2>D1 / D2 &mdash; Preisindizes Laspeyres und Paasche</h2>
+
+  <div class="item">
+    <span class="domain">Energie</span>
+    <div class="scn">Ein Versorger verfolgt die Preisentwicklung von Strom (S), Gas (G) und Fernwärme (F). Im Basisjahr (Periode 0) zahlten Haushaltskunden folgende Preise und verbrauchten folgende Mengen (in MWh):<br>
+    S: p&#x2080;=0,28 &#x20AC;/kWh, q&#x2080;=4.000; G: p&#x2080;=0,10, q&#x2080;=12.000; F: p&#x2080;=0,08, q&#x2080;=3.000.<br>
+    Im Berichtsjahr (Periode t): S: p&#x209C;=0,35, q&#x209C;=3.800; G: p&#x209C;=0,12, q&#x209C;=11.000; F: p&#x209C;=0,09, q&#x209C;=3.200.</div>
+    <div class="q">Berechne P&#x1D46C; (Laspeyres) und P&#x1D47A; (Paasche). Welcher Index fällt höher aus, und warum?</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <b>Laspeyres (Basisjahr-Mengen q&#x2080;):</b><br>
+      Zähler: 0,35&middot;4000 + 0,12&middot;12000 + 0,09&middot;3000 = 1400 + 1440 + 270 = <b>3110</b><br>
+      Nenner: 0,28&middot;4000 + 0,10&middot;12000 + 0,08&middot;3000 = 1120 + 1200 + 240 = <b>2560</b><br>
+      P&#x1D46C; = 3110 / 2560 &#x2248; <b class="key">1,215</b> (21,5 % Preissteigerung)<br><br>
+      <b>Paasche (Berichtsjahr-Mengen q&#x209C;):</b><br>
+      Zähler: 0,35&middot;3800 + 0,12&middot;11000 + 0,09&middot;3200 = 1330 + 1320 + 288 = <b>2938</b><br>
+      Nenner: 0,28&middot;3800 + 0,10&middot;11000 + 0,08&middot;3200 = 1064 + 1100 + 256 = <b>2420</b><br>
+      P&#x1D47A; = 2938 / 2420 &#x2248; <b class="key">1,214</b> (21,4 % Preissteigerung)<br><br>
+      Laspeyres (1,215) minimal über Paasche (1,214). Die Werte liegen hier sehr nah beieinander, weil die Mengenverschiebungen gering sind. Grundsätzlich gilt makroökonomisch P&#x1D47A; &#x2264; P&#x1D46C; wegen der Substitutionsverzerrung bei Laspeyres.
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Was bedeutet ein Laspeyres-Index von 1,215 konkret?</summary><div class="body">Der Basisjahr-Warenkorb kostet im Berichtsjahr 21,5 % mehr als im Basisjahr. Das ist eine Preissteigerung, kein Mengenwachstum, da die Mengen q&#x2080; eingefroren sind.</div></details>
+        <details class="f"><summary>Warum muss man die Mengen als Gewichte verwenden und kann nicht einfach Preise mitteln?</summary><div class="body">Ein einfacher Preis-Mittelwert gibt jedem Gut dasselbe Gewicht. Güter mit hohem Konsum (z.&nbsp;B. Gas mit 12.000 MWh) sollen aber stärker ins Gewicht fallen als solche mit geringem Konsum (F: 3.000 MWh). Die Mengen bilden die Gewichte.</div></details>
+        <details class="f"><summary>Was wäre der Fisher-Index?</summary><div class="body">P&#x1D5B;&#x1D48; = &radic;(P&#x1D46C; &middot; P&#x1D47A;) = &radic;(1,215 &middot; 1,214) &#x2248; 1,2145. Das geometrische Mittel beider Indizes, das Substitutionsverzerrungen beider Richtungen ausgleicht (Def.&nbsp;5.7 des Skripts).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="item">
+    <span class="domain">Landwirtschaft</span>
+    <div class="scn">Ein Landwirt beobachtet die Preisentwicklung für Weizen (W) und Mais (M). Basisjahr 2020, Berichtsjahr 2023:<br>
+    W: p&#x2080;=180 &#x20AC;/t, p&#x209C;=240 &#x20AC;/t, q&#x2080;=500 t, q&#x209C;=420 t.<br>
+    M: p&#x2080;=150 &#x20AC;/t, p&#x209C;=190 &#x20AC;/t, q&#x2080;=800 t, q&#x209C;=850 t.</div>
+    <div class="q">Berechne ausschliesslich P&#x1D47A; (Paasche). Interpretiere das Ergebnis.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <b>Paasche (q&#x209C;):</b><br>
+      Zähler: 240&middot;420 + 190&middot;850 = 100.800 + 161.500 = <b>262.300</b><br>
+      Nenner: 180&middot;420 + 150&middot;850 = 75.600 + 127.500 = <b>203.100</b><br>
+      P&#x1D47A; = 262.300 / 203.100 &#x2248; <b class="key">1,291</b><br><br>
+      <b>Interpretation:</b> Der aktuelle Warenkorb (2023-Mengen) kostet 29,1 % mehr als zu den Preisen von 2020. Weizen-Preise stiegen stärker (+33 %), Mais moderater (+27 %). Da Weizen-Menge gesunken ist (500&rarr;420 t), setzt Paasche bei Weizen ein niedrigeres Gewicht an als Laspeyres &mdash; Paasche würde daher etwas niedriger als ein entsprechender Laspeyres ausfallen.
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum unterscheidet sich Paasche von Laspeyres, obwohl beide dieselben Preise verwenden?</summary><div class="body">Die Gewichte unterscheiden sich: Laspeyres nimmt q&#x2080; (2020-Mengen), Paasche nimmt q&#x209C; (2023-Mengen). Da Weizen stark gestiegen ist und die Weizen-Menge gesunken ist, gewichtet Paasche diesen Preisanstieg niedriger.</div></details>
+        <details class="f"><summary>Warum muss Paasche in jeder Periode neu erhoben werden?</summary><div class="body">Die Berichtsjahr-Mengen q&#x209C; ändern sich mit jeder neuen Periode. Das macht Paasche aufwändiger als Laspeyres, dessen q&#x2080; nur einmal erhoben wird.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <h2>D3 &mdash; Gleitende Durchschnitte</h2>
+
+  <div class="item">
+    <span class="domain">Meteorologie</span>
+    <div class="scn">Eine Wetterstation misst täglich die Temperatur (in °C). Für eine Woche (t=1,...,7) gelten die Werte: 12, 15, 11, 14, 17, 13, 16. Man möchte den kurzfristigen Temperaturtrend mittels gleitendem Durchschnitt 3. Ordnung glätten.</div>
+    <div class="q">Welche Werte g&#x209C; können berechnet werden? Berechne g&#x2082;, g&#x2084; und g&#x2086;.</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      k=3 (m=1): Randwerte g&#x2081; und g&#x2087; <b>nicht berechenbar</b>. Berechenbar: g&#x2082; bis g&#x2086; (5 Werte).<br><br>
+      <table>
+        <tr><th>t</th><th>y&#x209C;</th><th>g&#x209C;</th></tr>
+        <tr><td>1</td><td>12</td><td>&mdash;</td></tr>
+        <tr><td>2</td><td>15</td><td>(12+15+11)/3 = 38/3 &#x2248; <b>12,67</b></td></tr>
+        <tr><td>3</td><td>11</td><td>(15+11+14)/3 = 40/3 &#x2248; 13,33</td></tr>
+        <tr><td>4</td><td>14</td><td>(11+14+17)/3 = 42/3 = <b>14,00</b></td></tr>
+        <tr><td>5</td><td>17</td><td>(14+17+13)/3 = 44/3 &#x2248; 14,67</td></tr>
+        <tr><td>6</td><td>13</td><td>(17+13+16)/3 = 46/3 &#x2248; <b>15,33</b></td></tr>
+        <tr><td>7</td><td>16</td><td>&mdash;</td></tr>
+      </table>
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum geht die Ordnung k=3 und nicht k=4?</summary><div class="body">Bei gerader Ordnung liegt der Mittelpunkt des Stützbereichs zwischen zwei Zeitpunkten. Dann ist der geglättete Wert keinem konkreten Zeitpunkt t zugeordnet. Ungerade Ordnung (k=2m+1) ermöglicht einen symmetrischen Stützbereich mit eindeutigem Mittelpunkt t.</div></details>
+        <details class="f"><summary>Was bedeutet eine groessere Ordnung k (z. B. k=5 statt k=3)?</summary><div class="body">Mehr Nachbarn fließen ein (m=2 auf jeder Seite statt m=1). Die Glättungswirkung steigt (kurzfristige Schwankungen werden stärker unterdrückt), aber es gehen mehr Randwerte verloren (je 2 auf jeder Seite).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <h2>D4 &mdash; Exponentielle Glättung</h2>
+
+  <div class="item">
+    <span class="domain">Logistik</span>
+    <div class="scn">Ein Lagerverwalter verfolgt wöchentlich die Lieferzeiten (in Stunden) für eine Produktkomponente. Für t=1,...,5 gelten: 24, 30, 22, 28, 26. Er verwendet exponentielle Glättung mit &#x03B1;=0,4 und Startwert m&#x2081;=y&#x2081;.</div>
+    <div class="q">Berechne m&#x2082; bis m&#x2084;. Wie würde das Ergebnis mit alpha=0,9 aussehen &mdash; und warum?</div>
+    <details class="ans"><summary>Musterantwort</summary><div class="body">
+      <b>alpha=0,4, m&#x2081;=24:</b><br>
+      m&#x2082; = 0,4&middot;24 + 0,6&middot;30 = 9,6 + 18 = <b>27,60</b><br>
+      m&#x2083; = 0,4&middot;27,60 + 0,6&middot;22 = 11,04 + 13,2 = <b>24,24</b><br>
+      m&#x2084; = 0,4&middot;24,24 + 0,6&middot;28 = 9,70 + 16,8 = <b>26,50</b><br><br>
+      <b>Mit alpha=0,9:</b><br>
+      m&#x2082; = 0,9&middot;24 + 0,1&middot;30 = 21,6 + 3 = <b>24,60</b><br>
+      m&#x2083; = 0,9&middot;24,60 + 0,1&middot;22 = 22,14 + 2,2 = <b>24,34</b><br>
+      m&#x2084; = 0,9&middot;24,34 + 0,1&middot;28 = 21,91 + 2,8 = <b>24,71</b><br><br>
+      <b>Vergleich:</b> Grosses &#x03B1;=0,9 bedeutet: viel Gewicht auf m&#x209C;&#x208B;&#x2081; (den alten Glaettungswert). Der gegllaettete Wert aendert sich nur langsam => starke Glaettung, bleibt nahe am Startwert 24. Kleines &#x03B1; (wie 0,4 hier) bedeutet: mehr Gewicht auf y&#x209C; => schnellere Anpassung an die aktuellen Lieferzeiten.
+      <div class="dig"><div class="lead">↯ Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum hat die exponentielle Glaettung keinen Randwert-Verlust?</summary><div class="body">Die Rekursion startet bei t=1 mit m&#x2081;=y&#x2081;. Fuer jeden folgenden Zeitpunkt genuegt der jeweils letzte gegllaettete Wert. Es sind keine zukuenftigen Werte y&#x209C;&#x208A;&#x1D50; erforderlich &mdash; anders als beim gleitenden Durchschnitt, der symmetrisch nach vorne und hinten schaut.</div></details>
+        <details class="f"><summary>In welchen Situationen bevorzugt man exponentielle Glaettung gegenueber dem gleitenden Durchschnitt?</summary><div class="body">Wenn kein systematisches Muster (kein linearer Trend, keine Saison) erkennbar ist (Bem. 5.21 des Skripts), und wenn man keinen Randwert-Verlust akzeptieren kann. Ausserdem wenn man juengere Werte staerker gewichten moechte als aeltere.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="how" style="margin-top:1.6rem"><b>Nach dem Drill:</b> Notiere die 2&ndash;3 Stellen, an denen du beim lauten Antworten gestockt hast. Diese Punkte kommen in die Wiederholung (Leitner Box&nbsp;1) und in die Übungsphase vor der Klausur.</div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#x1F4CB; Für KI kopieren</button>
+    <span style="color:var(--muted);font-size:.85rem">Optional: Prüfer-Prompt + diese Drills für ChatGPT/Gemini.</span>
+  </div>
+  <div class="dnav">
+    <a href="dashboard.html">&#x21A9; Werk</a>
+    <a href="../lessons/landkarte-d.html">&#x2191; Landkarte Block D</a>
+  </div>
+</main>
+<script src="_game.js"></script>
+<script>
+  var MODULE_NAME = "Statistik";
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+</script>
+</body>
+</html>

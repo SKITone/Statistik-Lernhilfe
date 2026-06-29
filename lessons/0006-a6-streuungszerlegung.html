@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A6 &middot; Streuungszerlegung (klassiert)</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}.src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}.here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}.chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.copyai:hover{border-color:var(--accent)}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul,ol{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}.aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}details.term>summary::before{content:"📖 Begriff: "}details.term[open]>summary{border-bottom:1px solid #2a3157}details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}details.dig>summary::before{content:"⛏️ tiefer graben — "}details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}.xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}.transfer .scn{font-size:.97rem;margin:.3rem 0}.transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}details.ans>summary::before{content:"💡 Losung aufdecken — erst selbst rechnen! "}details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}details.f>summary::before{content:"↯ Typischer Fehler: "}details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  table{border-collapse:collapse;width:100%;margin:.7rem 0;font-size:.9rem}th,td{border:1px solid #2a3157;padding:.4rem .6rem;text-align:right}th{background:#10142a;color:var(--accent);text-align:center}td:first-child{text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block A &middot; Atom A6</div>
+  <h1>Streuungszerlegung: intern + extern</h1>
+  <div class="src">Quelle: <b>Kapitel 2.3 (Folien 69&ndash;77), Satz 2.15</b> &middot; Deskriptive Statistik, Sommersemester 2026.</div>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station A</b> &rsaquo; Block A &rsaquo; <b style="color:#e8ebf5">A6 &middot; Streuungszerlegung</b></div>
+
+  <div class="card scene">
+    <h2>&#127909; Probeklausur Aufg. 2a: Varianz aus 5 Klassen berechnen</h2>
+    <p>60 Einkaufspreise in 5 Klassen. Von jeder Klasse ist das Klassenmittel $\bar{x}_k$ und die Klassenvarianz $s_k^2$ bekannt. Wie ergibt sich daraus die Gesamtvarianz $s^2$ aller 60 Werte?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Gesamtvarianz = interne Streuung + externe Streuung &mdash; aber was ist was?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Wenn alle Klassen denselben Klassenmittelwert hatten ($\bar{x}_k = \bar{x}$ fur alle k), was ware dann die externe Streuung?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Null &mdash; keine Unterschiede zwischen Klassenmitteln</button>
+      <button class="pbtn" onclick="rev('r1')">Gleich der internen Streuung</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> Null! Externe Streuung = $\frac{1}{n}\sum_k n_k(\bar{x}_k - \bar{x})^2$. Wenn $\bar{x}_k = \bar{x}$ fur alle $k$, dann sind alle Summanden $= 0$. Das zeigt den Sinn: externe Streuung misst, wie stark die Klassen-Mittelwerte um den Gesamtmittelwert variieren. Interne Streuung dagegen misst die Variabilitat <em>innerhalb</em> der Klassen.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Streuungszerlegung (Kap. 2.3, Satz 2.15)</h2>
+    <p>Sind $n$ Beobachtungen in $K$ Klassen eingeteilt, mit $n_k$ Beobachtungen, Klassenmittelwert $\bar{x}_k$ und Klassenvarianz $s_k^2$ pro Klasse, dann gilt:</p>
+    <div class="formula">$$s^2 = \underbrace{\frac{1}{n}\sum_{k=1}^K n_k s_k^2}_{\text{intern}} + \underbrace{\frac{1}{n}\sum_{k=1}^K n_k (\bar{x}_k - \bar{x})^2}_{\text{extern}}$$</div>
+    <p>mit dem Gesamtmittelwert $\bar{x} = \dfrac{1}{n}\sum_{k=1}^K n_k \bar{x}_k$.</p>
+    <details class="term"><summary>Interne Streuung</summary>
+      <div class="body">$s_{\text{int}}^2 = \frac{1}{n}\sum_k n_k s_k^2$ &mdash; gewichteter Durchschnitt der Klassenvarianzеn. Misst die Streuung <em>innerhalb</em> der Klassen.<span class="warum">Warum wichtig: Wenn die internen Varianzen $s_k^2$ bekannt sind (wie in Aufg. 2 der Probeklausur), kann man sie direkt einsetzen.</span></div>
+    </details>
+    <details class="term"><summary>Externe Streuung</summary>
+      <div class="body">$s_{\text{ext}}^2 = \frac{1}{n}\sum_k n_k(\bar{x}_k - \bar{x})^2$ &mdash; misst, wie stark die Klassenmittelwerte um den Gesamtmittelwert streuen.<span class="warum">Das ist die "Zwischen-Klassen"-Streuung. Je mehr sich die Klassen in ihren Mitteln unterscheiden, desto grosser ist $s_{\text{ext}}^2$.</span></div>
+    </details>
+    <details class="dig"><summary>Herleitung der Zerlegungsformel</summary>
+      <div class="body">Man schreibt $s^2 = \frac{1}{n}\sum_i(x_i-\bar{x})^2 = \frac{1}{n}\sum_k \sum_{v=1}^{n_k}(x_{k,v}-\bar{x})^2$. Durch geschicktes Addieren und Subtrahieren von $\bar{x}_k$: $(x_{k,v}-\bar{x}) = (x_{k,v}-\bar{x}_k) + (\bar{x}_k-\bar{x})$. Quadrieren und summieren: gemischter Term verschwindet wegen $\sum_v(x_{k,v}-\bar{x}_k) = 0$. Ergebnis: Satz 2.15 (Folie 71).</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Probeklausur Aufg. 2a vollstandig</h2>
+    <p><b>Gegeben:</b> $n=60$ Einkaufspreise in 5 Klassen:</p>
+    <table>
+      <tr><th>k</th><th>Klasse</th><th>$n_k$</th><th>$\bar{x}_k$</th><th>$s_k^2$</th></tr>
+      <tr><td>1</td><td>[9, 11)</td><td>15</td><td>10</td><td>0,36</td></tr>
+      <tr><td>2</td><td>[11, 13)</td><td>20</td><td>12,5</td><td>0,41</td></tr>
+      <tr><td>3</td><td>[13, 17)</td><td>15</td><td>16</td><td>1,20</td></tr>
+      <tr><td>4</td><td>[17, 21)</td><td>5</td><td>19,5</td><td>1,42</td></tr>
+      <tr><td>5</td><td>[21, 23)</td><td>5</td><td>22,5</td><td>0,63</td></tr>
+    </table>
+    <p><b>Schritt 1: Gesamtmittelwert:</b><br>
+    $\bar{x} = \frac{1}{60}(15\cdot10 + 20\cdot12{,}5 + 15\cdot16 + 5\cdot19{,}5 + 5\cdot22{,}5)$<br>
+    $= \frac{1}{60}(150 + 250 + 240 + 97{,}5 + 112{,}5) = \frac{850}{60} \approx 14{,}167$.</p>
+    <p><b>Schritt 2: Interne Streuung:</b><br>
+    $s_{\text{int}}^2 = \frac{1}{60}(15\cdot0{,}36 + 20\cdot0{,}41 + 15\cdot1{,}20 + 5\cdot1{,}42 + 5\cdot0{,}63)$<br>
+    $= \frac{1}{60}(5{,}4 + 8{,}2 + 18{,}0 + 7{,}1 + 3{,}15) = \frac{41{,}85}{60} = 0{,}6975$.</p>
+    <p><b>Schritt 3: Externe Streuung:</b><br>
+    $s_{\text{ext}}^2 = \frac{1}{60}\left[15(10-14{,}167)^2 + 20(12{,}5-14{,}167)^2 + 15(16-14{,}167)^2 + 5(19{,}5-14{,}167)^2 + 5(22{,}5-14{,}167)^2\right]$<br>
+    $= \frac{1}{60}\left[15\cdot17{,}361 + 20\cdot2{,}778 + 15\cdot3{,}361 + 5\cdot28{,}444 + 5\cdot69{,}444\right]$<br>
+    $= \frac{1}{60}(260{,}42 + 55{,}56 + 50{,}42 + 142{,}22 + 347{,}22) = \frac{855{,}83}{60} \approx 14{,}264$.</p>
+    <p><b>Schritt 4: Gesamtvarianz:</b><br>
+    $s^2 = s_{\text{int}}^2 + s_{\text{ext}}^2 = 0{,}6975 + 14{,}264 \approx 14{,}96$.<br>
+    $s = \sqrt{14{,}96} \approx 3{,}87$.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Kontrolle: $s_{\text{int}}^2 + s_{\text{ext}}^2$ muss $s^2$ ergeben. Wenn du $s^2$ auf einem anderen Weg (Verschiebesatz aus Daten) berechnen kannst, prufe ob die Summe stimmt. Gib immer <b>beide Einzelterme</b> an &mdash; die Aufgabe fordert explizit interne und externe Streuung!</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln fur die Klausur</h2>
+    <div class="formula">$$\bar{x} = \frac{1}{n}\sum_{k=1}^K n_k \bar{x}_k, \qquad s^2 = \frac{1}{n}\sum_{k=1}^K n_k s_k^2 + \frac{1}{n}\sum_{k=1}^K n_k (\bar{x}_k - \bar{x})^2$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Intern = gewichtete Klassenvarianz. Extern = gewichtete Abweichung der Klassenmittel vom Gesamtmittel. Summe = Gesamtvarianz.</p>
+  </div>
+
+  <div class="xlink">&#128279; <b>Zusammenhang:</b> A6 kombiniert A2 (Klassen, Klassenmitten) und A5 (Varianz). Die exakte Berechnung (wenn Klassenmittelwerte bekannt) vs. approximative Schatzung (wenn nur Klassenmitten bekannt) ist Thema in <a href="0007-a7-schiefe-transformation.html" style="color:var(--accent)">A7</a>. In Block C und G (Regression, Tests) wird die Streuungszerlegung als erkannte vs. unerklarte Streuung wiederkehren.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#129518; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> $n=30$ Wartezeiten in 3 Klassen: Klasse 1 ([0,10), $n_1=10$, $\bar{x}_1=5$, $s_1^2=4$); Klasse 2 ([10,20), $n_2=15$, $\bar{x}_2=15$, $s_2^2=9$); Klasse 3 ([20,30), $n_3=5$, $\bar{x}_3=25$, $s_3^2=6$). Berechne $\bar{x}$, interne Streuung, externe Streuung und $s^2$.</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>Gesamtmittelwert:</b><br>$\bar{x} = \frac{1}{30}(10\cdot5 + 15\cdot15 + 5\cdot25) = \frac{50+225+125}{30} = \frac{400}{30} = 13{,}33$.</p>
+      <p><b>Interne Streuung:</b><br>$s_{\text{int}}^2 = \frac{1}{30}(10\cdot4 + 15\cdot9 + 5\cdot6) = \frac{40+135+30}{30} = \frac{205}{30} = 6{,}83$.</p>
+      <p><b>Externe Streuung:</b><br>$s_{\text{ext}}^2 = \frac{1}{30}\left[10(5-13{,}33)^2 + 15(15-13{,}33)^2 + 5(25-13{,}33)^2\right]$<br>
+      $= \frac{1}{30}[10\cdot69{,}39 + 15\cdot2{,}79 + 5\cdot136{,}19]$<br>
+      $= \frac{693{,}9 + 41{,}85 + 680{,}95}{30} = \frac{1416{,}7}{30} = 47{,}22$.</p>
+      <p><b>Gesamtvarianz:</b> $s^2 = 6{,}83 + 47{,}22 = 54{,}05$; $s = \sqrt{54{,}05} \approx 7{,}35$.</p>
+      <div class="diglead">&#8623; Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>Gesamtmittelwert nicht gewichtet berechnet</summary><div class="body">$\bar{x} = \frac{1}{n}\sum n_k \bar{x}_k$, nicht einfach $(5+15+25)/3$!</div></details>
+      <details class="f"><summary>Externe Streuung vergessen zu gewichten</summary><div class="body">Jeder Summand ist $n_k \cdot (\bar{x}_k - \bar{x})^2$, dann durch $n$ dividieren.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Fur KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0005-a5-streuungsmasse.html">&#8592; A5 Streuungsmase</a>
+    <a class="nav up" href="landkarte-a.html">&#8593; Block A</a>
+    <a class="nav drill" href="../reference/transfer-drill-a.html">&#9876; Drill</a>
+    <a class="nav next" href="0007-a7-schiefe-transformation.html">A7 Schiefe &#8594;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="A", ATOM="A6";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  if(window.Game){
+    Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+    Game.renderProgress(prog, KEY, BLOCK, M);
+    Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+    document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+  }
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

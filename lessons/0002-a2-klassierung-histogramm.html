@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A2 &middot; Klassierung &amp; flachentrеues Histogramm</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}.done .done-btn:hover{transform:translateY(-1px)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.copyai:hover{border-color:var(--accent)}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul,ol{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .ex{background:rgba(255,209,102,.08);border-left:4px solid var(--gold);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.ex b{color:#ffe6a3}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"📖 Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"⛏️ tiefer graben — "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}.transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"💡 Losung aufdecken — erst selbst rechnen! "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"↯ Typischer Fehler: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  table{border-collapse:collapse;width:100%;margin:.7rem 0;font-size:.92rem}
+  th,td{border:1px solid #2a3157;padding:.4rem .7rem;text-align:right}th{background:#10142a;color:var(--accent);text-align:center}td:first-child{text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block A &middot; Atom A2</div>
+  <h1>Klassierung &amp; flachentrеues Histogramm</h1>
+  <div class="src">Quelle: <b>Kapitel 1.5 (Folien 30&ndash;38)</b> &middot; Deskriptive Statistik, Sommersemester 2026.</div>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station A &middot; "Den Fall sichten"</b> &rsaquo; Block A &rsaquo; <b style="color:#e8ebf5">A2 &middot; Klassierung &amp; Histogramm</b></div>
+
+  <div class="card scene">
+    <h2>&#127909; 60 Einkaufspreise &mdash; zu viele fur ein Stabdiagramm</h2>
+    <p>Die Detektei hat 60 klassierte Einkaufspreise eines Grosshandlers (Probeklausur Aufg. 2): Die Preise liegen in 5 Klassen ([9,11), [11,13), [13,17), [17,21), [21,23)). Du sollst ein Histogramm zeichnen. Wie hoch wird jedes Rechteck &mdash; und welche Klasse ist die Modalklasse?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Warum ist die Rechteckshohe im Histogramm NICHT gleich der Haufigkeit?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Klasse 3 hat die relative Haufigkeit $h_3 = 0{,}25$ und Breite $b_3 = 4$. Klasse 2 hat $h_2 = 0{,}33$ und Breite $b_2 = 2$. Welche Klasse hat den hoheren Rechteck im Histogramm?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Klasse 3, weil $h_3 = 0{,}25 > h_2 / 2$</button>
+      <button class="pbtn" onclick="rev('r1')">Klasse 2, weil $l_2 = h_2/b_2 = 0{,}165 > l_3 = h_3/b_3 = 0{,}0625$</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> Klasse 2 &mdash; die Hohe im Histogramm ist die <b>Dichte</b> $l_k = h_k / b_k$, nicht $h_k$ direkt. Klasse 2: $0{,}33/2 = 0{,}165$. Klasse 3: $0{,}25/4 = 0{,}0625$. Klasse 2 ist deutlich hoher. Das nennt man <b>Flachentreue</b>: nicht die Hohe, sondern die <b>Flache</b> $= b_k \cdot l_k = h_k$ gibt die relative Haufigkeit an.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Histogramm &amp; Dichte (Kap. 1.5, Def. 1.18)</h2>
+    <p style="font-size:1.05rem">Fur $K$ Klassen $[x_{k-1}^*, x_k^*)$ mit Klassenbreite $b_k = x_k^* - x_{k-1}^*$ und relativer Klassenhaufigkeit $h_k$:</p>
+    <ul>
+      <li><b>Rechteckshohe</b> (Dichte): $l_k = \dfrac{h_k}{b_k}$</li>
+      <li><b>Flachentreue</b>: Flache des Rechtecks $= b_k \cdot l_k = h_k$ &mdash; entspricht relativer Haufigkeit.</li>
+      <li><b>Summe aller Flachen</b>: $\sum_{k=1}^K b_k \cdot l_k = \sum h_k = 1$</li>
+    </ul>
+    <details class="term"><summary>Modalklasse</summary>
+      <div class="body">Die Klasse mit der <b>grossten Dichte</b> $l_k$. Bei ungleichen Klassenbreiten ist das NICHT unbedingt die Klasse mit grosstem $h_k$!<span class="warum">Warum wichtig: Die Modalklasse bezeichnet die "typischste" Region &mdash; nicht zu verwechseln mit dem Modus (haufigster Einzelwert, A3).</span></div>
+    </details>
+    <details class="term"><summary>Klassenmitte</summary>
+      <div class="body">$\bar{x}_k^{\text{Mitte}} = \frac{x_{k-1}^* + x_k^*}{2}$ &mdash; wird als Reprasentant verwendet, wenn Einzelwerte nicht bekannt sind (approximative Berechnung, vgl. A6/A7).<span class="warum">Klassenmitte statt echtem Klassenmittelwert fuhrt zur Approximation &mdash; wichtige Unterscheidung in Probeklausur Aufg. 2c!</span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Wie / Konzept</span> Histogramm zeichnen und Modalklasse bestimmen</h2>
+    <ol>
+      <li><b>Klassentabelle erstellen</b>: Grenzen $x_{k-1}^*$, $x_k^*$, Breite $b_k$, absolute Haufigkeit $n_k$, relative Haufigkeit $h_k = n_k/n$.</li>
+      <li><b>Dichte berechnen</b>: $l_k = h_k / b_k$ fur jede Klasse.</li>
+      <li><b>Rechtecke zeichnen</b>: Breite = Klassenbreite, Hohe = $l_k$. Kein Abstand zwischen Rechtecken.</li>
+      <li><b>Modalklasse</b>: Klasse mit grosstem $l_k$.</li>
+    </ol>
+    <div class="myth"><b>Denkfehler:</b> "Modalklasse = Klasse mit grosstem $h_k$" &mdash; stimmt nur bei gleichen Klassenbreiten. Bei unterschiedlichen Breiten immer $l_k = h_k/b_k$ vergleichen!</div>
+    <details class="dig"><summary>warum Flachentreue wichtig ist</summary>
+      <div class="body">Wenn alle Rechtecke gleich breit waren, konnte man die Hohe direkt mit der Haufigkeit gleichsetzen. Bei ungleichen Breiten wurde man aber breite Klassen optisch uberbewerten. Die Dichte $l_k$ kompensiert das: ein doppelt so breites Rechteck, das halb so hoch ist, hat dieselbe Flache &mdash; und damit dieselbe relative Haufigkeit. Das macht Histogramme mit ungleichen Klassen fair vergleichbar.</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Probeklausur Aufg. 2b durchgerechnet</h2>
+    <p><b>Gegeben:</b> Grosshandler, 60 Guter, klassierte Einkaufspreise:</p>
+    <table>
+      <tr><th>k</th><th>$[x_{k-1}^*, x_k^*)$</th><th>$b_k$</th><th>$n_k$</th><th>$h_k$</th><th>$l_k = h_k/b_k$</th></tr>
+      <tr><td>1</td><td>[9, 11)</td><td>2</td><td>15</td><td>0,2500</td><td>0,1250</td></tr>
+      <tr><td>2</td><td>[11, 13)</td><td>2</td><td>20</td><td>0,3333</td><td>0,1667</td></tr>
+      <tr><td>3</td><td>[13, 17)</td><td>4</td><td>15</td><td>0,2500</td><td>0,0625</td></tr>
+      <tr><td>4</td><td>[17, 21)</td><td>4</td><td>5</td><td>0,0833</td><td>0,0208</td></tr>
+      <tr><td>5</td><td>[21, 23)</td><td>2</td><td>5</td><td>0,0833</td><td>0,0417</td></tr>
+    </table>
+    <p><b>Schritt 1:</b> $h_k = n_k/60$: $h_1=15/60=0{,}25$; $h_2=20/60=0{,}333$; $h_3=15/60=0{,}25$; $h_4=5/60=0{,}083$; $h_5=5/60=0{,}083$. Kontrolle: $0{,}25+0{,}333+0{,}25+0{,}083+0{,}083=1$ &#10003;</p>
+    <p><b>Schritt 2:</b> $l_k = h_k/b_k$: $l_1=0{,}25/2=0{,}125$; $l_2=0{,}333/2=0{,}167$; $l_3=0{,}25/4=0{,}063$; $l_4=0{,}083/4=0{,}021$; $l_5=0{,}083/2=0{,}042$.</p>
+    <p><b>Modalklasse:</b> grosste Dichte bei $l_2 = 0{,}167$ &rarr; <b>Klasse 2 = [11, 13) ist die Modalklasse.</b></p>
+    <p><b>Ergebnis:</b> Obwohl Klasse 2 und Klasse 1 gleich viele Beobachtungen haben (n=20 vs. n=15... nein: n_2=20 > n_1=15), ware schon bei gleicher Haufigkeit die schmalere Klasse die Modalklasse. Hier haben Klasse 2 die meisten Werte UND ist schmalerals Klasse 3 &mdash; eindeutige Modalklasse.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> In Aufg. 2 der Probeklausur wird auch das Histogramm gezeichnet verlangt. Achse: y = Dichte $l_k$, x = Preisintervalle. Rechtecke lukenlos nebeneinander!</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Visual</span> Histogramm mit ungleichen Klassenbreiten</h2>
+    <svg viewBox="0 0 580 210" role="img" aria-label="Histogramm mit 5 Klassen unterschiedlicher Breite">
+      <rect width="580" height="210" fill="#0c0f1d" rx="10"/>
+      <!-- axes -->
+      <line x1="55" y1="175" x2="545" y2="175" stroke="#34407a" stroke-width="1.5"/>
+      <line x1="55" y1="15" x2="55" y2="175" stroke="#34407a" stroke-width="1.5"/>
+      <!-- Klassen: x-range 9..23 -> pixel 55..545 => 490px / 14 units = 35px per unit -->
+      <!-- k1: [9,11) b=2 l=0.125 -> x=55..125, h=0.125/0.1667*120=90px from bottom -->
+      <rect x="55" y="100" width="70" height="75" fill="rgba(110,168,254,0.35)" stroke="#6ea8fe" stroke-width="1.5"/>
+      <!-- k2: [11,13) b=2 l=0.1667 -> x=125..195, h=120px -->
+      <rect x="125" y="55" width="70" height="120" fill="rgba(110,168,254,0.55)" stroke="#6ea8fe" stroke-width="2"/>
+      <!-- k3: [13,17) b=4 l=0.0625 -> x=195..335, h=45px -->
+      <rect x="195" y="130" width="140" height="45" fill="rgba(110,168,254,0.35)" stroke="#6ea8fe" stroke-width="1.5"/>
+      <!-- k4: [17,21) b=4 l=0.0208 -> x=335..475, h=15px -->
+      <rect x="335" y="160" width="140" height="15" fill="rgba(110,168,254,0.25)" stroke="#6ea8fe" stroke-width="1.5"/>
+      <!-- k5: [21,23) b=2 l=0.0417 -> x=475..545, h=30px -->
+      <rect x="475" y="145" width="70" height="30" fill="rgba(110,168,254,0.3)" stroke="#6ea8fe" stroke-width="1.5"/>
+      <!-- x labels -->
+      <text x="55" y="190" fill="#9aa3c0" font-size="10" text-anchor="middle">9</text>
+      <text x="125" y="190" fill="#9aa3c0" font-size="10" text-anchor="middle">11</text>
+      <text x="195" y="190" fill="#9aa3c0" font-size="10" text-anchor="middle">13</text>
+      <text x="335" y="190" fill="#9aa3c0" font-size="10" text-anchor="middle">17</text>
+      <text x="475" y="190" fill="#9aa3c0" font-size="10" text-anchor="middle">21</text>
+      <text x="545" y="190" fill="#9aa3c0" font-size="10" text-anchor="middle">23</text>
+      <!-- y label -->
+      <text x="20" y="55" fill="#9aa3c0" font-size="9" text-anchor="middle">l_k</text>
+      <text x="20" y="100" fill="#9aa3c0" font-size="9" text-anchor="middle">0,125</text>
+      <!-- Modalklasse label -->
+      <text x="160" y="48" fill="#ffd166" font-size="11" text-anchor="middle">Modalklasse</text>
+      <line x1="160" y1="52" x2="160" y2="57" stroke="#ffd166" stroke-width="1"/>
+      <text x="290" y="12" fill="#ffd166" font-size="11" text-anchor="middle">Flachentreues Histogramm: Hohe = Dichte l_k = h_k/b_k</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln fur die Klausur</h2>
+    <div class="formula">$$l_k = \frac{h_k}{b_k} = \frac{n_k/n}{x_k^* - x_{k-1}^*} \qquad \text{(Dichte = Histogramm-Hohe)}$$</div>
+    <div class="formula">$$\text{Modalklasse} = \arg\max_k l_k \qquad \text{(Klasse mit grosster Dichte)}$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Flachentreue: $b_k \cdot l_k = h_k$. Summe aller Flachen = 1. Klassenmitte: $\bar{x}_k^{\text{Mitte}} = (x_{k-1}^* + x_k^*)/2$.</p>
+  </div>
+
+  <div class="xlink">&#128279; <b>Zusammenhang:</b> A2 baut auf A1 (relative Haufigkeiten $h_k$). Die Klassenmitten fliessen in <a href="0006-a6-streuungszerlegung.html" style="color:var(--accent)">A6 (Streuungszerlegung)</a> als approximative Klassenmittelwerte ein. Die Modalklasse ist der "klassenformige Modus" &mdash; nicht mit dem Modus aus <a href="0003-a3-lagemasse.html" style="color:var(--accent)">A3</a> verwechseln!</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#129518; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> $n = 100$ Laufzeiten (in Stunden) sind in 4 Klassen eingeteilt: Klasse 1: [0,50), $n_1=10$; Klasse 2: [50,100), $n_2=40$; Klasse 3: [100,200), $n_3=35$; Klasse 4: [200,300), $n_4=15$. Berechne die Dichten $l_k$ und bestimme die Modalklasse.</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann die Losung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>Schritt 1:</b> Klassenbreiten: $b_1=50$, $b_2=50$, $b_3=100$, $b_4=100$.</p>
+      <p><b>Schritt 2:</b> Relative Haufigkeiten: $h_1=10/100=0{,}10$; $h_2=40/100=0{,}40$; $h_3=35/100=0{,}35$; $h_4=15/100=0{,}15$.</p>
+      <p><b>Schritt 3:</b> Dichten: $l_1=0{,}10/50=0{,}0020$; $l_2=0{,}40/50=0{,}0080$; $l_3=0{,}35/100=0{,}0035$; $l_4=0{,}15/100=0{,}0015$.</p>
+      <p><b>Ergebnis:</b> Grosste Dichte bei $l_2 = 0{,}008$ &rarr; <b>Modalklasse = Klasse 2 = [50,100).</b></p>
+      <p>Hinweis: Klasse 3 hat zwar die zweitgroste relative Haufigkeit ($h_3=0{,}35 > h_2=0{,}40$? nein, $h_2 > h_3$), aber selbst wenn $h_3 > h_2$ ware, ware $l_2 > l_3$ wegen der halben Breite.</p>
+      <div class="diglead">&#8623; Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>Modalklasse nach h_k statt l_k bestimmt</summary><div class="body">Immer erst $l_k = h_k/b_k$ berechnen, dann vergleichen. Nur bei gleichen Breiten kann man $h_k$ direkt vergleichen.</div></details>
+      <details class="f"><summary>Klassenbreite falsch berechnet</summary><div class="body">$b_k = x_k^* - x_{k-1}^*$ (rechte Grenze minus linke Grenze der Klasse k).</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Fur KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0001-a1-haeufigkeiten.html">&#8592; A1 Haufigkeiten</a>
+    <a class="nav up" href="landkarte-a.html">&#8593; Block A</a>
+    <a class="nav drill" href="../reference/transfer-drill-a.html">&#9876; Drill</a>
+    <a class="nav next" href="0003-a3-lagemasse.html">A3 Lagemase &#8594;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="A", ATOM="A2";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  if(window.Game){
+    Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+    Game.renderProgress(prog, KEY, BLOCK, M);
+    Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+    document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+  }
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

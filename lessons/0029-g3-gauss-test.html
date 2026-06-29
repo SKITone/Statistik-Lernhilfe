@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G3 · Gauß-Test</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}.done .done-btn:hover{transform:translateY(-1px)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.copyai:hover{border-color:var(--accent)}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}.transfer .scn{font-size:.97rem;margin:.3rem 0}.transfer .tq{font-weight:700;color:var(--violet);margin:.55rem 0}.transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}details.ans>summary::before{content:"💡 Musterantwort — erst LAUT antworten, dann öffnen "}details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}details.f>summary::before{content:"↯ Prüfer bohrt: "}details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  table{width:100%;border-collapse:collapse;margin:.7rem 0;font-size:.92rem}th{background:#0c0f1d;color:var(--accent);padding:.4rem .7rem;text-align:left}td{padding:.35rem .7rem;border-bottom:1px solid #2a3157}tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik · Block G · Atom G3 🔴</div>
+  <h1>Gauß-Test</h1>
+  <div class="src">Quelle: <b>Satz 8.7, Folien 339–348 &amp; Satz 9.1, Folie 374</b> · Test bei bekannter Varianz.</div>
+  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei › <b>Station 7 · "Das Urteil fällen"</b> › Block G › <b style="color:#e8ebf5">G3 · Gauß-Test</b></div>
+
+  <div class="card scene">
+    <h2>🎬 Maschine außer Kontrolle?</h2>
+    <p>Eine Fabrik produziert Bolzen. Aus langjähriger Erfahrung weiß man: die Länge ist normalverteilt mit bekannter Varianz σ² = 0,0064. Die Qualitätskontrolle misst n = 25 Bolzen und erhält x̄ = 0,971 m. Der Sollwert ist µ₀ = 1 m. Ist die Maschine verstellt?</p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">σ² = 0,0064 ist bekannt. Welchen kritischen Wert benutzt du beim zweiseitigen Gauß-Test auf α = 0,05?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">z₀,₉₇₅ = 1,96 (aus N(0,1)-Tabelle)</button>
+      <button class="pbtn" onclick="rev('r1')">t₂₄;₀,₉₇₅ (aus t-Tabelle mit 24 Freiheitsgraden)</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>z₀,₉₇₅ = 1,96.</b> Weil σ bekannt ist, folgt die Teststatistik exakt einer N(0,1)-Verteilung. Die t-Tabelle brauchen wir nur, wenn σ unbekannt ist (G4).</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Gauß-Test (Satz 8.7)</h2>
+    <p>Voraussetzung: X ~ N(µ, σ²) mit bekanntem σ². Teststatistik:</p>
+    <div class="formula">$$G = \frac{\bar{X} - \mu_0}{\sigma / \sqrt{n}} \;\sim\; N(0,1)$$</div>
+    <table>
+      <tr><th>Hypothesen</th><th>Ablehnbereich C</th></tr>
+      <tr><td>$H_0: \mu = \mu_0$ vs. $H_1: \mu \neq \mu_0$</td><td>$|g| > z_{1-\alpha/2}$</td></tr>
+      <tr><td>$H_0: \mu \leq \mu_0$ vs. $H_1: \mu > \mu_0$</td><td>$g > z_{1-\alpha}$</td></tr>
+      <tr><td>$H_0: \mu \geq \mu_0$ vs. $H_1: \mu < \mu_0$</td><td>$g < -z_{1-\alpha}$</td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:.87rem">Approximativer Gauß-Test: Auch ohne Normalverteilung gultig fur n ≥ 30 (Satz 9.1 / ZGS).</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Bolzen-Qualitätskontrolle (Bsp. 8.9)</h2>
+    <p><b>Gegeben:</b> n = 25, x̄ = 0,971, σ² = 0,0064 (→ σ = 0,08), µ₀ = 1, α = 0,05, zweiseitig.</p>
+    <ol>
+      <li>H₀: µ = 1, H₁: µ ≠ 1</li>
+      <li>α = 0,05 → zweiseitig → z₀,₉₇₅ = 1,96</li>
+      <li>Prüfgröße: $g = \dfrac{0{,}971 - 1{,}000}{0{,}08 / \sqrt{25}} = \dfrac{-0{,}029}{0{,}016} = -1{,}8125$</li>
+      <li>Ablehnbereich: C = {g : |g| &gt; 1,96}</li>
+      <li>|g| = 1,8125 &lt; 1,96 → g liegt NICHT in C</li>
+      <li>Entscheidung: H₀ wird auf dem 5%-Niveau nicht abgelehnt.</li>
+    </ol>
+    <p><b>Interpretation:</b> Die Stichprobe liefert keine ausreichende Evidenz, dass die Maschine verstellt ist. (Die Abweichung von 0,029 m kann noch durch Zufall erklärt werden.)</p>
+
+    <hr style="border-color:#2a3157;margin:1rem 0">
+    <h2><span class="tag">Zweites Beispiel</span> Brötchengewicht (Bsp. 8.10) — einseitig links</h2>
+    <p><b>Gegeben:</b> n = 25, x̄ = 49,0, σ² = 1,44 (→ σ = 1,2), µ₀ = 50, α = 0,01, <b>linksseitig</b>.</p>
+    <ol>
+      <li>H₀: µ ≥ 50, H₁: µ &lt; 50</li>
+      <li>α = 0,01 → linksseitig → $-z_{0{,}99} = -2{,}326$</li>
+      <li>Prüfgröße: $g = \dfrac{49{,}0 - 50{,}0}{1{,}2 / \sqrt{25}} = \dfrac{-1{,}0}{0{,}24} = -4{,}1\overline{6}$</li>
+      <li>Ablehnbereich: C = {g : g &lt; −2,326}</li>
+      <li>g = −4,167 &lt; −2,326 → g liegt IN C</li>
+      <li>Entscheidung: H₀ wird auf dem 1%-Niveau abgelehnt.</li>
+    </ol>
+    <p><b>Interpretation:</b> Das Durchschnittsgewicht ist signifikant unter 50 g. Die Bäckerei unterschreitet den Sollwert.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Bei einseitigem Test links: kritischer Wert ist −z₁₋α (negatives Quantil). Nicht −z₁₋α/₂ benutzen — das ware zweiseitig!</div>
+  </div>
+
+  <div class="xlink">🔗 <b>Zusammenhang:</b> <b>G3 vs G4</b> — einziger Unterschied: σ bekannt (G3) vs unbekannt (G4). Bei G4 wird σ durch s* geschatzt und die t-Verteilung genutzt. Dual zu <b>F3</b>: Das KI fur µ bei bekanntem σ ist das Nichtablehnen für alle µ₀-Werte in [x̄ ± z·σ/√n]. Approximativer Gauß-Test ist dasselbe wie Satz 9.1 fur grosse n (n ≥ 30) auch ohne Normalverteilung.</div>
+
+  <div class="myth"><b>Nicht verwechseln:</b> Zwei- vs. einseitiger Test — bei zweiseitigem Test ist der Ablehnbereich auf BEIDEN Seiten, das Niveau α wird auf beide Schwanze aufgeteilt (α/2). Bei einseitigem Test ist C nur auf einer Seite.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">🧮 Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Ein Getrankeautomat soll pro Becher genau µ₀ = 200 ml ausschenken. Die Fulle ist normalverteilt mit bekannter Varianz σ² = 25 (σ = 5). In einer Stichprobe (n = 16) wird x̄ = 197,5 ml gemessen. Teste auf Niveau α = 0,05 die Hypothese H₀: µ ≥ 200 gegen H₁: µ &lt; 200 (einseitig links). z₀,₉₅ = 1,645.</p>
+    <p style="color:var(--muted);font-size:.86rem">Erst selbst rechnen — dann die Losung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li>Prufgrosse: $g = \dfrac{197{,}5 - 200}{5 / \sqrt{16}} = \dfrac{-2{,}5}{1{,}25} = -2{,}00$</li>
+        <li>Ablehnbereich (linksseitig, α=0,05): C = {g : g &lt; −1,645}</li>
+        <li>g = −2,00 &lt; −1,645 → g liegt IN C</li>
+        <li>Entscheidung: H₀ wird auf dem 5%-Niveau abgelehnt.</li>
+      </ol>
+      <p><b>Ergebnis:</b> Der Automat schenkt signifikant weniger als 200 ml aus.</p>
+      <div class="diglead">↯ Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>Falscher kritischer Wert</summary><div class="body">Linksseitiger Test auf α=0,05: kritischer Wert ist −z₀,₉₅ = −1,645. Nicht 1,96 (ware zweiseitig auf 5%). Nicht 2,326 (ware einseitig auf 1%).</div></details>
+      <details class="f"><summary>σ vs σ² verwechselt</summary><div class="body">σ² = 25 → σ = 5. In der Formel steht σ (die Standardabweichung), nicht σ².</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">📋 Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0028-g2-binomialtest.html">← G2 · Binomialtest</a>
+    <a class="nav up" href="landkarte-g.html">↑ Übersicht G</a>
+    <a class="nav drill" href="../reference/transfer-drill-g.html">⚔ Prüfer-Drill</a>
+    <a class="nav next" href="0030-g4-t-test.html">G4 · t-Test →</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="G", ATOM="G3";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

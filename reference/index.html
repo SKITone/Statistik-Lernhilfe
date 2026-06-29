@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<!--
+  ════════════════════════════════════════════════════════════════════════
+  GESAMT-SHELL (Option 2) — bindet L0 + Landkarten + Lektionen via <iframe> EIN.
+  KEINE Inhalts-Duplikate: die Shell lädt nur die bestehenden HTML-Dateien.
+  Zweck/Test (Phase D): Ist das iframe-Einbinden auf file:// fehleranfällig?
+  Falls eine Lektion im iframe nicht lädt: „↗ in neuem Tab" nutzen (Fallback).
+
+  Pflege: MANIFEST unten = Inhaltsverzeichnis. Pro Eintrag:
+          { type:"meta"|"landkarte"|"lektion", block, id, title, file }
+          (file = Pfad relativ zu DIESER Datei, also reference/ → ../lessons/…)
+  Speichern als  reference/index.html  · TITLE setzen.
+  ════════════════════════════════════════════════════════════════════════
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{MODUL_NAME}} · Lern-Shell</title>
+<style>
+  :root{--bg:#0f1220;--panel:#141937;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  header{display:flex;align-items:center;gap:.8rem;padding:.6rem 1rem;background:linear-gradient(160deg,#0f1220,#141937);border-bottom:1px solid #2a3157;flex:0 0 auto}
+  header .brand{font-weight:800}.header .brand small{color:var(--muted)}
+  header .kick{color:var(--accent);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  header .grow{flex:1}
+  header a.ext{font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid #34407a;border-radius:8px;padding:.35rem .7rem}
+  header a.ext:hover{border-color:var(--accent)}
+  .menu-btn{display:none;font:inherit;background:#10142a;color:var(--ink);border:1px solid #34407a;border-radius:8px;padding:.35rem .6rem;cursor:pointer}
+  .wrap{display:flex;flex:1;min-height:0}
+  nav{width:300px;flex:0 0 auto;background:var(--panel);border-right:1px solid #2a3157;overflow:auto;padding:.7rem}
+  nav .grp{margin:.5rem 0 .2rem;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;padding:0 .4rem}
+  nav a{display:flex;gap:.5rem;align-items:baseline;padding:.45rem .6rem;border-radius:9px;color:var(--ink);text-decoration:none;font-size:.92rem;border:1px solid transparent}
+  nav a:hover{background:#10142a;border-color:#34407a}
+  nav a.active{background:rgba(110,168,254,.14);border-color:#3a4a82}
+  nav a .id{color:var(--accent);font-weight:800;font-size:.8rem;min-width:2.4em}
+  nav a.meta .id{color:var(--gold)} nav a.landkarte .id{color:var(--violet)}
+  nav .tools{margin-top:.8rem;border-top:1px solid #2a3157;padding-top:.6rem}
+  nav .tools a{color:var(--good)}
+  .framewrap{flex:1;min-width:0;position:relative;background:#0f1220}
+  iframe{width:100%;height:100%;border:0;background:#0f1220}
+  .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:2rem}
+  @media(max-width:720px){
+    nav{position:absolute;z-index:5;height:calc(100% - 0px);left:0;top:0;transform:translateX(-100%);transition:.2s;box-shadow:0 0 30px rgba(0,0,0,.5)}
+    nav.open{transform:none}
+    .menu-btn{display:inline-block}
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" id="menuBtn">☰</button>
+  <div>
+    <div class="kick">Lern-Shell</div>
+    <div class="brand">{{MODUL_NAME}}</div>
+  </div>
+  <div class="grow"></div>
+  <a class="ext" id="openExt" href="#" target="_blank" rel="noopener">↗ in neuem Tab</a>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <div class="framewrap">
+    <iframe id="frame" title="Lektion" src="about:blank"></iframe>
+    <div class="ph" id="ph">← Wähle links eine Lektion. Tipp: Beginne mit der <b style="color:var(--gold)">&nbsp;Modul-Meta&nbsp;</b> (Ebene 0).</div>
+  </div>
+</div>
+
+<script>
+/* ════ INHALTSVERZEICHNIS — pflegen, wenn neue Lektionen entstehen ════ */
+const TITLE = "Statistik";
+const MANIFEST = [
+  { type:"meta", block:"0", id:"L0", title:"Modul-Meta — das große Bild", file:"../lessons/modul-meta.html" },
+  { type:"landkarte", block:"A", id:"A", title:"Übersicht Block A — Univariate Beschreibung", file:"../lessons/landkarte-a.html" },
+  { type:"lektion", block:"A", id:"A1", title:"Haeufigkeiten & Verteilungsfunktion", file:"../lessons/0001-a1-haeufigkeiten.html" },
+  { type:"lektion", block:"A", id:"A2", title:"Klassierung, Histogramm & Modalklasse", file:"../lessons/0002-a2-klassierung-histogramm.html" },
+  { type:"lektion", block:"A", id:"A3", title:"Lagemasse: Mittel, Median, Modus", file:"../lessons/0003-a3-lagemasse.html" },
+  { type:"lektion", block:"A", id:"A4", title:"Quantile & Spannweite", file:"../lessons/0004-a4-quantile-spannweite.html" },
+  { type:"lektion", block:"A", id:"A5", title:"Streuungsmasse (Varianz, Std, VarKoeff)", file:"../lessons/0005-a5-streuungsmasse.html" },
+  { type:"lektion", block:"A", id:"A6", title:"Streuungszerlegung (klassiert)", file:"../lessons/0006-a6-streuungszerlegung.html" },
+  { type:"lektion", block:"A", id:"A7", title:"Schiefe & lineare Transformation", file:"../lessons/0007-a7-schiefe-transformation.html" },
+  { type:"landkarte", block:"B", id:"B", title:"Übersicht Block B — Bivariater Zusammenhang", file:"../lessons/landkarte-b.html" },
+  { type:"lektion", block:"B", id:"B1", title:"Kontingenztabellen", file:"../lessons/0008-b1-kontingenztabelle.html" },
+  { type:"lektion", block:"B", id:"B2", title:"Chi-Quadrat & Kontingenzkoeffizienten", file:"../lessons/0009-b2-chi-quadrat-kontingenz.html" },
+  { type:"lektion", block:"B", id:"B3", title:"Kovarianz", file:"../lessons/0010-b3-kovarianz.html" },
+  { type:"lektion", block:"B", id:"B4", title:"Bravais-Pearson-Korrelation", file:"../lessons/0011-b4-korrelation-bravais-pearson.html" },
+  { type:"landkarte", block:"C", id:"C", title:"Übersicht Block C — Lineare Regression", file:"../lessons/landkarte-c.html" },
+  { type:"lektion", block:"C", id:"C1", title:"KQ-Methode & Regressionsgerade", file:"../lessons/0012-c1-kq-methode.html" },
+  { type:"lektion", block:"C", id:"C2", title:"Interpretation & Prognose", file:"../lessons/0013-c2-interpretation-prognose.html" },
+  { type:"lektion", block:"C", id:"C3", title:"Bestimmtheitsmass R^2", file:"../lessons/0014-c3-bestimmtheitsmass.html" },
+  { type:"landkarte", block:"D", id:"D", title:"Übersicht Block D — Indizes & Zeitreihen", file:"../lessons/landkarte-d.html" },
+  { type:"lektion", block:"D", id:"D1", title:"Preisindex nach Laspeyres", file:"../lessons/0015-d1-laspeyres.html" },
+  { type:"lektion", block:"D", id:"D2", title:"Preisindex nach Paasche", file:"../lessons/0016-d2-paasche.html" },
+  { type:"lektion", block:"D", id:"D3", title:"Gleitende Durchschnitte", file:"../lessons/0017-d3-gleitende-durchschnitte.html" },
+  { type:"lektion", block:"D", id:"D4", title:"Exponentielle Glaettung", file:"../lessons/0018-d4-exponentielle-glaettung.html" },
+  { type:"landkarte", block:"E", id:"E", title:"Übersicht Block E — Zufall & Verteilungen", file:"../lessons/landkarte-e.html" },
+  { type:"lektion", block:"E", id:"E1", title:"Diskrete vs. stetige Zufallsvariablen", file:"../lessons/0019-e1-zufallsvariablen.html" },
+  { type:"lektion", block:"E", id:"E2", title:"Erwartungswert & Varianz", file:"../lessons/0020-e2-erwartungswert-varianz.html" },
+  { type:"lektion", block:"E", id:"E3", title:"Binomialverteilung", file:"../lessons/0021-e3-binomialverteilung.html" },
+  { type:"lektion", block:"E", id:"E4", title:"Normalverteilung & z-Standardisierung", file:"../lessons/0022-e4-normalverteilung.html" },
+  { type:"lektion", block:"E", id:"E5", title:"Quantile & Verteilungstabelle", file:"../lessons/0023-e5-quantile-tabelle.html" },
+  { type:"landkarte", block:"F", id:"F", title:"Übersicht Block F — Parameterschaetzung", file:"../lessons/landkarte-f.html" },
+  { type:"lektion", block:"F", id:"F1", title:"Punktschaetzung & Eigenschaften", file:"../lessons/0024-f1-punktschaetzung.html" },
+  { type:"lektion", block:"F", id:"F2", title:"Konfidenzintervall fuer mu", file:"../lessons/0025-f2-ki-mittelwert.html" },
+  { type:"lektion", block:"F", id:"F3", title:"Konfidenzintervall fuer sigma^2", file:"../lessons/0026-f3-ki-varianz.html" },
+  { type:"landkarte", block:"G", id:"G", title:"Übersicht Block G — Hypothesentests", file:"../lessons/landkarte-g.html" },
+  { type:"lektion", block:"G", id:"G1", title:"Testlogik (H0/H1, Fehler, p-Wert)", file:"../lessons/0027-g1-testlogik.html" },
+  { type:"lektion", block:"G", id:"G2", title:"Binomialtest", file:"../lessons/0028-g2-binomialtest.html" },
+  { type:"lektion", block:"G", id:"G3", title:"Gauss-Test (sigma bekannt)", file:"../lessons/0029-g3-gauss-test.html" },
+  { type:"lektion", block:"G", id:"G4", title:"t-Test (sigma unbekannt)", file:"../lessons/0030-g4-t-test.html" },
+  { type:"lektion", block:"G", id:"G5", title:"Vergleich unabhaengiger Stichproben", file:"../lessons/0031-g5-stichprobenvergleich.html" },
+  { type:"lektion", block:"G", id:"G6", title:"Chi-Quadrat-Unabhaengigkeitstest", file:"../lessons/0032-g6-chi-quadrat-test.html" },
+  { type:"landkarte", block:"H", id:"H", title:"Übersicht Block H — Regression induktiv", file:"../lessons/landkarte-h.html" },
+  { type:"lektion", block:"H", id:"H1", title:"Parameterschaetzung & Standardfehler", file:"../lessons/0033-h1-parameterschaetzung.html" },
+  { type:"lektion", block:"H", id:"H2", title:"KI & Signifikanztest der Koeffizienten", file:"../lessons/0034-h2-ki-signifikanz-koeffizienten.html" },
+  { type:"lektion", block:"H", id:"H3", title:"Prognose", file:"../lessons/0035-h3-prognose.html" },
+];
+/* ════════════════════════════════════════════════════════════════════ */
+
+const frame=document.getElementById("frame"), ph=document.getElementById("ph"),
+      nav=document.getElementById("nav"), openExt=document.getElementById("openExt");
+const LS="lpv2_shell_last_"+TITLE;
+const labels={meta:"Ebene 0",landkarte:"Landkarten & Blöcke",lektion:null};
+
+function buildNav(){
+  let lastBlock=null;
+  // Meta-Gruppe
+  const meta=MANIFEST.filter(m=>m.type==="meta");
+  if(meta.length){ addGroup("Überblick"); meta.forEach(addLink); }
+  // Blöcke
+  [...new Set(MANIFEST.filter(m=>m.type!=="meta").map(m=>m.block))].forEach(b=>{
+    addGroup("Block "+b);
+    MANIFEST.filter(m=>m.type!=="meta"&&m.block===b).forEach(addLink);
+  });
+  // Tools
+  const t=document.createElement("div"); t.className="tools";
+  t.innerHTML=`<a href="karteikarten.html" target="_blank" rel="noopener">🃏 Karteikarten (Leitner)</a>`;
+  nav.appendChild(t);
+}
+function addGroup(txt){ const d=document.createElement("div"); d.className="grp"; d.textContent=txt; nav.appendChild(d); }
+function addLink(m){
+  const a=document.createElement("a"); a.className=m.type; a.href="#"+m.id; a.dataset.file=m.file;
+  a.innerHTML=`<span class="id">${m.id}</span><span>${m.title}</span>`;
+  a.onclick=e=>{e.preventDefault();open(m);};
+  nav.appendChild(a);
+}
+function open(m){
+  ph.style.display="none";
+  frame.src=m.file; openExt.href=m.file;
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("active",a.dataset.file===m.file));
+  localStorage.setItem(LS,m.file);
+  if(window.innerWidth<=720) nav.classList.remove("open");
+}
+document.getElementById("menuBtn").onclick=()=>nav.classList.toggle("open");
+
+buildNav();
+// letzte Lektion wiederherstellen
+const last=localStorage.getItem(LS);
+const lm=MANIFEST.find(m=>m.file===last);
+if(lm) open(lm);
+</script>
+</body>
+</html>

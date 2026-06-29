@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer-Drill &middot; Block C &mdash; Lineare Regression</title>
+<style>
+  :root{--ink:#1a1f2e;--muted:#5b6478;--accent:#2563eb;--gold:#b45309;--line:#d7dce8;--pred:#7c3aed;--dig:#ea580c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6fb;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;padding:1.5rem}
+  main{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.9rem;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+  h1{font-size:1.55rem;margin:0 0 .2rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.1rem}.sub b{color:var(--gold)}
+  .how{background:#fffbeb;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;margin:.6rem 0 1.4rem;font-size:.9rem}
+  h2{font-size:1.1rem;margin:1.8rem 0 .3rem;color:var(--accent);border-bottom:2px solid #eef2fb;padding-bottom:.2rem}
+  .item{border:1px solid var(--line);border-radius:11px;padding:.85rem 1rem;margin:.8rem 0;background:#fff}
+  .domain{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--accent);padding:.1rem .55rem;border-radius:999px;margin-bottom:.4rem}
+  .scn{font-size:.93rem;margin:.2rem 0}
+  .q{font-weight:700;margin:.45rem 0;color:var(--ink)}.q::before{content:"Aufgabe: "}
+  details{margin:.4rem 0;border-radius:9px;overflow:hidden}
+  details.ans{border:1px solid #e0d4f7}
+  details.ans>summary{background:#f3eefe;color:var(--pred);font-weight:700;padding:.5rem .8rem;cursor:pointer;list-style:none}
+  details.ans[open]>summary{border-bottom:1px solid #e0d4f7}
+  .body{padding:.6rem .85rem;font-size:.92rem;background:#faf8ff}
+  .dig{margin-top:.7rem}.dig>.lead{font-weight:700;color:var(--dig);font-size:.85rem;margin:.3rem 0}
+  details.f{border:1px solid #f6d8c2;margin:.3rem 0}
+  details.f>summary{background:#fff4ec;color:var(--dig);font-weight:600;padding:.4rem .7rem;cursor:pointer;font-size:.88rem;list-style:none}
+  details.f .body{background:#fffaf6;font-size:.9rem}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"Musterantwort anzeigen "}
+  details[open]>summary::before{content:"Musterantwort verbergen "}
+  details.f>summary::before{content:"Prufer bohrt: "}
+  details.f[open]>summary::before{content:"Prufer bohrt: "}
+  b.key{color:var(--accent)}
+  ol{margin:.4rem 0;padding-left:1.3rem}li{margin:.3rem 0}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.3rem 0 .4rem}
+  .copyai{font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{background:#eef3ff}
+  .dnav{display:flex;gap:1rem;flex-wrap:wrap;margin:.4rem 0 0}
+  .dnav a{color:var(--accent);text-decoration:none;font-weight:700}
+  table{border-collapse:collapse;margin:.5rem 0;font-size:.91rem}
+  th,td{border:1px solid var(--line);padding:.35rem .6rem;text-align:right}
+  th{background:#f0f4ff;font-weight:700}
+  @media print{body{background:#fff;padding:0}main{border:none;box-shadow:none}.item{break-inside:avoid}.aibar,.dnav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Transfer-Drill &mdash; Block C: Lineare Regression</h1>
+  <div class="sub">Klausurnahe Rechenaufgaben: Regression aus Summen berechnen, prognostizieren, R² beurteilen. Immer zuerst selbst rechnen!</div>
+  <div class="how"><b>So drillst du:</b> Aufgabe lesen &rarr; <b>Stift nehmen und selbst rechnen</b> (nicht nur lesen!) &rarr; erst dann Musterantwort aufklappen und Schritt für Schritt vergleichen. Wo du stockst &mdash; das ist dein Lernpunkt.</div>
+
+  <h2>Block C &mdash; Lineare Regression (deskriptiv)</h2>
+
+  <!-- Aufgabe 1 -->
+  <div class="item">
+    <span class="domain">Aufgabe 1 &mdash; Regression aus Summen</span>
+    <div class="scn">Für n = 6 Messstationen wurden Niederschlag X (mm) und Bodenfeuchtigkeit Y (%) gemessen. Aus den Daten wurden folgende Summen berechnet:<br>
+    &sum;x&#x1D62; = 42 &nbsp; &sum;x&#x1D62;² = 322 &nbsp; &sum;x&#x1D62;y&#x1D62; = 546 &nbsp; &sum;y&#x1D62; = 75 &nbsp; &sum;y&#x1D62;² = 985</div>
+    <div class="q">Berechnen Sie die Regressionsgerade &ycirc; = &acirc; + b&#770; &middot; x (Y auf X) mithilfe der KQ-Methode. Interpretieren Sie b&#770;.</div>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li><b>Mittelwerte:</b> &xmacr; = 42/6 = 7 &nbsp;&nbsp; &#x0233; = 75/6 = 12,5</li>
+        <li><b>Varianz X:</b> s&#x2093;² = 322/6 &minus; 7² = 53,667 &minus; 49 = 4,667</li>
+        <li><b>Kovarianz:</b> s&#x2093;&#x1D67F; = 546/6 &minus; 7 &middot; 12,5 = 91 &minus; 87,5 = 3,5</li>
+        <li><b>Steigung:</b> b&#770; = 3,5 / 4,667 &approx; 0,75</li>
+        <li><b>Achsenabschnitt:</b> &acirc; = 12,5 &minus; 0,75 &middot; 7 = 12,5 &minus; 5,25 = 7,25</li>
+        <li><b>Gerade:</b> &ycirc; = 7,25 + 0,75 &middot; x</li>
+      </ol>
+      <p><b>Interpretation b&#770; = 0,75:</b> Steigt der Niederschlag um 1 mm, so erhöht sich die prognostizierte Bodenfeuchtigkeit um 0,75 Prozentpunkte.</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum berechnen wir b als s_xy / s_x^2 und nicht umgekehrt?</summary><div class="body">Weil wir Y durch X erklären (Y = abhängige Variable). b = s&#x2093;&#x1D67F; / s&#x2093;² minimiert die quadrierten Abstände in Y-Richtung. Die Regression X auf Y hätte einen anderen b-Wert.</div></details>
+        <details class="f"><summary>Die Gerade geht durch den Schwerpunkt &mdash; was bedeutet das?</summary><div class="body">Setzt man &xmacr; = 7 in &ycirc; = 7,25 + 0,75 &middot; 7 = 7,25 + 5,25 = 12,5 = &#x0233;. Stimmt: die Regressionsgerade verläuft immer durch den Schwerpunkt (&xmacr;, &#x0233;) &mdash; das folgt direkt aus a = &#x0233; &minus; b&xmacr;.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 2 -->
+  <div class="item">
+    <span class="domain">Aufgabe 2 &mdash; Prognose und R²</span>
+    <div class="scn">Gegeben sei die Regressionsgerade aus Aufgabe 1: &ycirc; = 7,25 + 0,75 &middot; x.<br>
+    Zudem: s&#x1D67F;² = 22/6 &approx; 3,667 (Varianz von Y, unkorrigiert, selbst zu rechnen aus &sum;y² = 985, &#x0233; = 12,5).</div>
+    <div class="q">a) Prognostizieren Sie die Bodenfeuchtigkeit für eine Station mit Niederschlag x&#x2080; = 10 mm. b) Berechnen Sie R² und interpretieren Sie das Ergebnis. c) Wäre eine Prognose für x&#x2080; = 100 mm sinnvoll?</div>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>a) Prognose x&#x2080; = 10:</b> &ycirc;&#x2080; = 7,25 + 0,75 &middot; 10 = 7,25 + 7,5 = <b>14,75 %</b></p>
+      <p><b>b) R²:</b></p>
+      <ol>
+        <li>s&#x1D67F;² = 985/6 &minus; 12,5² = 164,167 &minus; 156,25 = 7,917 (Varianz Y)</li>
+        <li>r = s&#x2093;&#x1D67F; / (s&#x2093; &middot; s&#x1D67F;) = 3,5 / (&radic;4,667 &middot; &radic;7,917) = 3,5 / (2,160 &middot; 2,814) &approx; 3,5 / 6,079 &approx; 0,576</li>
+        <li>R² = r² &approx; 0,332</li>
+        <li>Interpretation: Rund 33,2 % der Gesamtstreuung in der Bodenfeuchtigkeit werden durch den Niederschlag erklärt. Das Modell erklärt nur einen mäßigen Anteil.</li>
+      </ol>
+      <p><b>c) x&#x2080; = 100:</b> Nein! Der Datenbereich liegt zwischen &xmacr; &approx; 7 mm und dem Maximum der Beobachtungen. 100 mm wäre extreme Extrapolation &mdash; der lineare Zusammenhang gilt dort möglicherweise nicht mehr.</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Was bedeutet es, wenn R^2 = 0,33 ist?</summary><div class="body">67 % der Streuung in Y werden durch SSR (Residualstreuung) erklärt &mdash; also durch Faktoren, die im Modell nicht enthalten sind. Ein R² von 0,33 ist in der Klimaforschung nicht ungewöhnlich, da viele Einflüsse auf Bodenfeuchtigkeit wirken.</div></details>
+        <details class="f"><summary>Warum ist R^2 immer zwischen 0 und 1?</summary><div class="body">Aus SST = SSE + SSR folgt SSE &le; SST (da SSR &ge; 0). Also R² = SSE/SST &isin; [0,1]. R² = 1 nur wenn SSR = 0 (alle Punkte auf der Geraden), R² = 0 wenn SSE = 0 (horizontale Gerade).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 3 -->
+  <div class="item">
+    <span class="domain">Aufgabe 3 &mdash; Sonderfall horizontale Gerade</span>
+    <div class="scn">Für n = 5 Messwerte (X = Wochentag 1&ndash;5, Y = täglicher Kaffeekonsum in Tassen) ergibt sich: &xmacr; = 3, &#x0233; = 4, s&#x2093;² = 2, s&#x2093;&#x1D67F; = 0.</div>
+    <div class="q">Berechnen Sie b und a. Was ergibt sich für R²? Begründen Sie das Ergebnis inhaltlich.</div>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li><b>Steigung:</b> b = s&#x2093;&#x1D67F; / s&#x2093;² = 0 / 2 = <b>0</b></li>
+        <li><b>Achsenabschnitt:</b> a = &#x0233; &minus; b &middot; &xmacr; = 4 &minus; 0 &middot; 3 = <b>4</b></li>
+        <li><b>Gerade:</b> &ycirc; = 4 (konstant &mdash; horizontale Gerade)</li>
+        <li><b>R²:</b> b = 0 &Rightarrow; &ycirc;&#x1D62; = 4 = &#x0233; für alle i &Rightarrow; SSE = &sum;(&ycirc;&#x1D62; &minus; &#x0233;)² = 0 &Rightarrow; R² = 0</li>
+      </ol>
+      <p><b>Inhaltliche Begründung:</b> Kein linearer Zusammenhang zwischen Wochentag und Kaffeekonsum &mdash; die Gerade prognostiziert immer 4 Tassen, unabhängig vom Wochentag. X erklärt 0 % der Streuung in Y.</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Bedeutet R^2 = 0, dass zwischen X und Y kein Zusammenhang besteht?</summary><div class="body">Es bedeutet: kein <em>linearer</em> Zusammenhang. Es könnte trotzdem einen nichtlinearen Zusammenhang geben (z.B. quadratisch). R² misst nur die Güte des linearen Modells.</div></details>
+        <details class="f"><summary>Ist die Regressionsgerade yhat = 4 sinnlos?</summary><div class="body">Als Modell ja, weil sie X nicht nutzt. Sie ist aber äquivalent zur simpelsten Prognose: immer den Mittelwert &#x0233; = 4 vorhersagen. Das ist die Baseline; ein gutes Regressionsmodell muss diese Baseline schlagen (R² > 0).</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <!-- Aufgabe 4 -->
+  <div class="item">
+    <span class="domain">Aufgabe 4 &mdash; Klausurnah (Probeklausur-Stil)</span>
+    <div class="scn">Für n = 200 Mietwohnungen wurden X = Wohnfläche (qm) und Y = Kaltmiete (&euro;) erhoben. Gegeben:
+    <table>
+      <tr><th>&sum;x&#x1D62;</th><th>&sum;x&#x1D62;²</th><th>&sum;x&#x1D62;y&#x1D62;</th><th>&sum;y&#x1D62;</th><th>&sum;y&#x1D62;²</th></tr>
+      <tr><td>12.000</td><td>737.400</td><td>6.160.400</td><td>99.600</td><td>54.420.000</td></tr>
+    </table></div>
+    <div class="q">a) Berechnen Sie &xmacr;, &#x0233;, s&#x2093;², s&#x1D67F;², b, a. b) Berechnen Sie r und R². c) Prognostizieren Sie die Kaltmiete für 80 qm. d) Begründen Sie, welchen Wert R² annähme, wenn die Regressionsgerade horizontal wäre.</div>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>a):</b></p>
+      <ol>
+        <li>&xmacr; = 12.000/200 = 60 qm &nbsp; &#x0233; = 99.600/200 = 498 &euro;</li>
+        <li>s&#x2093;² = 737.400/200 &minus; 60² = 3.687 &minus; 3.600 = <b>87</b></li>
+        <li>s&#x1D67F;² = 54.420.000/200 &minus; 498² = 272.100 &minus; 248.004 = <b>24.096</b></li>
+        <li>s&#x2093;&#x1D67F; = 6.160.400/200 &minus; 60 &middot; 498 = 30.802 &minus; 29.880 = <b>922</b></li>
+        <li>b = 922/87 &approx; <b>10,598 &euro;/qm</b></li>
+        <li>a = 498 &minus; 10,598 &middot; 60 &approx; <b>&minus;137,86 &euro;</b></li>
+      </ol>
+      <p><b>b):</b> r = 922/(&radic;87 &middot; &radic;24.096) = 922/(9,327 &middot; 155,23) &approx; 922/1447,6 &approx; <b>0,637</b>. R² &approx; 0,637² &approx; <b>0,406</b> (ca. 40,6 % der Streuung erklärt).</p>
+      <p><b>c):</b> &ycirc;&#x2080; = &minus;137,86 + 10,598 &middot; 80 = &minus;137,86 + 847,84 &approx; <b>709,98 &euro;</b> &approx; 710 &euro;.</p>
+      <p><b>d):</b> Horizontale Gerade: b = 0 &Rightarrow; &ycirc;&#x1D62; = &#x0233; = 498 für alle i &Rightarrow; SSE = 0 &Rightarrow; R² = 0. Die Gerade erklärt gar nichts.</p>
+      <div class="dig"><div class="lead">Und dann bohrt der Prüfer:</div>
+        <details class="f"><summary>Warum ist r negativ oder positiv? Was sagt das Vorzeichen?</summary><div class="body">Das Vorzeichen von r ist identisch mit dem Vorzeichen von b und s&#x2093;&#x1D67F;. Positiv: größere X gehen mit größerem Y einher. Negativ: umgekehrt. Hier r &approx; 0,637 &gt; 0: größere Wohnfläche &rarr; höhere Miete.</div></details>
+        <details class="f"><summary>Warum ist R^2 = 0,406 und nicht 0,637?</summary><div class="body">R² = r² (quadrieren). r misst die Richtung und Stärke des linearen Zusammenhangs, R² misst nur die Stärke (als Anteil erklärter Streuung). R² ist immer &ge; 0.</div></details>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="how" style="margin-top:1.6rem"><b>Nach dem Drill:</b> Notiere die 2&ndash;3 Stellen, an denen deine Rechnung gestockt hat &mdash; die kommen in die Wiederholung (Leitner Box 1).</div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Für KI kopieren</button>
+    <span style="color:var(--muted);font-size:.85rem">Optional: Prüfer-Prompt + diese Drills für ChatGPT/Gemini.</span>
+  </div>
+  <div class="dnav">
+    <a href="dashboard.html">&#8617; Werk</a>
+    <a href="../lessons/landkarte-c.html">&#8593; Landkarte Block C</a>
+  </div>
+</main>
+<script src="_game.js"></script>
+<script>
+  var MODULE_NAME = "Statistik";
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+</script>
+</body>
+</html>

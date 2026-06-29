@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E3 &middot; Binomialverteilung</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul,ol{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"Tiefer graben: "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"Losung aufdecken (erst selbst rechnen!) "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"Fehlerquelle: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block E &middot; Atom E3</div>
+  <h1>Binomialverteilung</h1>
+  <div class="src">Quelle: <b>Kapitel 6, Folien 263&ndash;271</b> &middot; Def. 6.16, Satz 6.19, Bsp. 6.15, 6.20.</div>
+  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 5 &middot; &bdquo;Den Zufall verstehen&ldquo;</b> &rsaquo; Block E &rsaquo; <b style="color:#e8ebf5">E3 &middot; Binomialverteilung</b></div>
+
+  <div class="card scene">
+    <h2>Szene &mdash; Wie viele Datenpakete kommen an?</h2>
+    <p>Die Detektei testet ein Netzwerk: Jedes der 8 gesendeten Datenpakete kommt mit Wahrscheinlichkeit 0,9 unbeschadigt an. <b>Wie wahrscheinlich ist es, dass genau 7 Pakete ankommen?</b> Das ist eine klassische Aufgabe fur die Binomialverteilung.</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Wann darf man uberhaupt die Binomialverteilung verwenden?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Gezinkte Munze (p=0,6 fur Kopf) wird 4x geworfen. Ist P(genau 3 Kopf) grosser oder kleiner als P(genau 3 Kopf bei fairer Munze, p=0,5)?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Grosser, weil p=0,6 naher an 3/4=0,75 liegt</button>
+      <button class="pbtn" onclick="rev('r1')">Muss ich mit der Formel ausrechnen &mdash; Intuition reicht nicht</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> Rechnen: $\binom{4}{3}0{,}6^3\cdot0{,}4^1 = 4\cdot0{,}216\cdot0{,}4 = 0{,}3456$. Faire Munze: $\binom{4}{3}0{,}5^3\cdot0{,}5^1=4\cdot0{,}125\cdot0{,}5=0{,}25$. Ja, bei p=0,6 grosser (0,3456 &gt; 0,25). Das Beispiel zeigt: <b>immer einsetzen statt intuitiv raten!</b></p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Binomialverteilung X~B(n,p) (Def. 6.16)</h2>
+    <p>X heisst <b>binomialverteilt</b> mit Parametern $n \in \mathbb{N}$ (Anzahl Versuche) und $p \in (0,1)$ (Erfolgswahrscheinlichkeit), wenn:</p>
+    <div class="formula">$$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k = 0, 1, 2, \ldots, n$$</div>
+    <p>Schreibweise: $X \sim B(n,p)$.</p>
+    <details class="term"><summary>Binomialkoeffizient C(n,k)</summary>
+      <div class="body">$\binom{n}{k} = \frac{n!}{k!(n-k)!}$ gibt die Anzahl der Moglichkeiten an, k Erfolge in n Versuchen anzuordnen.<span class="warum">Warum wichtig: Ohne ihn wurde man nur eine spezielle Reihenfolge zahlen, nicht alle moglichen.</span></div>
+    </details>
+    <details class="term"><summary>Voraussetzungen fur B(n,p)</summary>
+      <div class="body">1. Feste Anzahl n unabhangiger Versuche. 2. Jeder Versuch hat genau zwei mogliche Ausgange (Erfolg/Misserfolg). 3. Gleiche Erfolgswahrscheinlichkeit p in jedem Versuch (Ziehen mit Zurucklegen).<span class="warum">Wenn diese Bedingungen nicht erfullt sind, ist die Binomialverteilung falsch.</span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Kennzahlen</span> Erwartungswert &amp; Varianz (Satz 6.19)</h2>
+    <p>Fur $X \sim B(n,p)$ gilt:</p>
+    <div class="formula">$$E(X) = n \cdot p, \qquad \text{Var}(X) = n \cdot p \cdot (1-p)$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Standardabweichung: $\text{SD}(X) = \sqrt{n\cdot p\cdot(1-p)}$.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Datenpakete (klausurnah, vollstandig gerechnet)</h2>
+    <p><b>Gegeben:</b> 8 Pakete werden gesendet. Jedes kommt mit p=0,9 an. X = Anzahl ankommender Pakete, $X \sim B(8; 0{,}9)$.</p>
+    <p><b>Gesucht:</b> (a) P(X=7), (b) E(X), (c) Var(X).</p>
+    <ol>
+      <li><b>Formel hinschreiben:</b> $P(X=7) = \binom{8}{7}\cdot(0{,}9)^7\cdot(0{,}1)^1$</li>
+      <li><b>Binomialkoeffizient:</b> $\binom{8}{7} = \frac{8!}{7!\cdot1!} = 8$</li>
+      <li><b>Potenzen:</b> $0{,}9^7 = 0{,}4782969$; $0{,}1^1 = 0{,}1$</li>
+      <li><b>Zusammensetzen:</b> $P(X=7) = 8 \cdot 0{,}4782969 \cdot 0{,}1 = 8 \cdot 0{,}04782969 \approx 0{,}3827$</li>
+      <li><b>E(X)</b> = $8 \cdot 0{,}9 = 7{,}2$; <b>Var(X)</b> = $8 \cdot 0{,}9 \cdot 0{,}1 = 0{,}72$</li>
+    </ol>
+    <p><b>Ergebnis:</b> P(X=7) &asymp; 0,3827 (38,27%); E(X)=7,2; Var(X)=0,72.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> $\binom{n}{k}$ ausrechnen: fur $\binom{8}{7}$ gilt $\binom{n}{n-1}=n$ (schnelle Regel!). Allgemein: $\binom{n}{k}=\binom{n}{n-k}$, also immer den kleineren Wert unten wahlen.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln fur die Klausur</h2>
+    <div class="formula">$$P(X=k) = \binom{n}{k} p^k (1-p)^{n-k}$$</div>
+    <div class="formula">$$E(X) = np, \qquad \text{Var}(X) = np(1-p)$$</div>
+    <div class="formula">$$\binom{n}{k} = \frac{n!}{k!\,(n-k)!}$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Kumulative Wahrscheinlichkeit: $P(X \le k) = \sum_{j=0}^{k} \binom{n}{j}p^j(1-p)^{n-j}$ (addieren!).</p>
+  </div>
+
+  <div class="xlink">&#x1F517; <b>Zusammenhang:</b> Baut auf <b>E1</b> (diskrete ZV) und <b>E2</b> (Erwartungswert/Varianz). Grundlage fur <b>G2 (Binomialtest)</b> in Block G. Abgrenzung: Binomial = Anzahl Erfolge in n Versuchen (diskret, gezahlt) vs. <b>E4 Normalverteilung</b> = stetige Grosse wie Lange, Zeit, Gewicht.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#x1F9EE; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Ein Qualitatstest pruf 10 Bauteile. Jedes ist mit Wahrscheinlichkeit 0,15 defekt. X = Anzahl defekter Bauteile, $X \sim B(10; 0{,}15)$. Berechnen Sie: (a) P(X=2), (b) E(X) und Var(X).</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann Losung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li>$\binom{10}{2} = \frac{10!}{2!\cdot8!} = \frac{10\cdot9}{2} = 45$</li>
+        <li>$0{,}15^2 = 0{,}0225$; $\quad 0{,}85^8 = ?$ Berechnung: $0{,}85^2=0{,}7225$; $0{,}85^4=0{,}7225^2=0{,}5220$; $0{,}85^8=0{,}5220^2\approx0{,}2725$</li>
+        <li>$P(X=2) = 45 \cdot 0{,}0225 \cdot 0{,}2725 \approx 45 \cdot 0{,}006131 \approx 0{,}2759$</li>
+        <li>$E(X) = 10 \cdot 0{,}15 = 1{,}5$; $\quad \text{Var}(X) = 10 \cdot 0{,}15 \cdot 0{,}85 = 1{,}275$</li>
+      </ol>
+      <p><b>Ergebnis:</b> P(X=2) &asymp; 0,2759 (27,59%); E(X)=1,5; Var(X)=1,275.</p>
+      <div class="diglead">Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>0,85^8 falsch berechnet?</summary><div class="body">Schrittweise potenzieren: 0,85^2=0,7225; 0,85^4=(0,85^2)^2=0,7225^2=0,52200625; 0,85^8=(0,85^4)^2=0,52200625^2&asymp;0,27249.</div></details>
+      <details class="f"><summary>Binomialkoeffizient falsch: C(10,2)=?</summary><div class="body">$\binom{10}{2} = \frac{10\cdot9}{2\cdot1} = 45$. Nicht 10&middot;9=90 (ohne Division!).</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#x1F4CB; Fur KI kopieren</button>
+    <span style="color:var(--muted);font-size:.82rem">Optional: Coach-Prompt + Lektion kopieren.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0020-e2-erwartungswert-varianz.html">&#x2190; E2 Erwartungswert</a>
+    <a class="nav up" href="landkarte-e.html">&#x2191; Ubersicht Block E</a>
+    <a class="nav drill" href="../reference/transfer-drill-e.html">&#x2694; Transfer-Drill</a>
+    <a class="nav next" href="0022-e4-normalverteilung.html">E4 Normalverteilung &#x2192;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  var KEY="statistik";
+  var BLOCK="E", ATOM="E3";
+  var M=window.LP_MANIFEST;
+  var prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

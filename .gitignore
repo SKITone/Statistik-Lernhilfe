@@ -1,0 +1,26 @@
+# statistik-lernhilfe — nur das ausliefern, was die interaktive Seite zur Laufzeit braucht.
+# Alles hier Aufgeführte bleibt lokal erhalten, wird aber NICHT ins Repo geladen.
+
+# Original-Vorlesungsmaterial (Urheberrecht des Profs) — NICHT veröffentlichen
+Material/
+
+# Pipeline-Steuer-/Quelldateien (nicht von den HTML-Seiten geladen)
+CLAUDE.md
+MISSION.md
+About_me.md
+LERNPLAN.md
+aufbereitung.md
+skelett.md
+Karteikarten.md
+
+# Bau-Vorlagen / Quell-Schnipsel (nicht zur Laufzeit nötig)
+_template_lektion_rechen.html
+reference/_katex_include.html
+reference/cards-*.md
+
+# leerer Arbeitsordner
+output/
+
+# OS-Kram
+Thumbs.db
+.DS_Store

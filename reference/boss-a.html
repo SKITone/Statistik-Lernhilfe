@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block-Boss A &middot; Statistik</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2rem 1rem 4rem;}
+  main{max-width:760px;margin:0 auto}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .kicker{color:#ff9d9d;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:1.8rem;margin:.2rem 0 .25rem}
+  .sub{color:var(--muted);font-size:.88rem;margin-bottom:1rem}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem;margin-bottom:.5rem}
+  .pill{font-size:.72rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#3a2330;color:#ffb3c8}
+  .q{font-size:1.18rem;font-weight:600;margin:.3rem 0 .9rem;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;margin:.45rem 0;padding:.75rem .95rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);cursor:pointer;font:inherit;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:rgba(55,211,153,.18);border-color:var(--good)}
+  .opt.wrong{background:rgba(255,107,107,.15);border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:.8rem;font-size:.96rem;min-height:1.2em}
+  .fb .why{color:var(--muted);display:block;margin-top:.3rem;font-size:.9rem}
+  .btn{font:inherit;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);padding:.55rem .95rem;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--accent)}
+  .next{margin-top:1rem;display:none}
+  .progress{height:7px;border-radius:6px;background:#10142a;border:1px solid #34407a;overflow:hidden;margin:.2rem 0 1rem}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd166);width:0;transition:width .3s}
+  .result{text-align:center}
+  .bigpct{font-size:3rem;font-weight:800;line-height:1;margin:.3rem 0}
+  .bigpct.on{color:var(--good)} .bigpct.off{color:var(--gold)}
+  .gradeline{font-size:1.05rem;margin:.3rem 0}
+  .bestline{color:var(--muted);font-size:.9rem;margin:.2rem 0 .4rem}
+  .online{background:rgba(55,211,153,.12);border:1px solid var(--good);border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#bdf3da}
+  .online b{color:var(--good)} .online span{color:var(--muted);font-size:.9rem}
+  .notonline{background:rgba(255,209,102,.1);border:1px solid #6b5330;border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#ffe09f;font-size:.95rem}
+  .actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0 .4rem}
+  .actions .btn.go{background:rgba(110,168,254,.16);border-color:#34407a;color:var(--accent)}
+  .drillnote{color:var(--muted);font-size:.86rem;margin-top:.6rem}.drillnote a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="dashboard.html">&#8617; Werk</a><span>Block A &middot; Boss</span></div>
+  <div class="kicker">&#9876; Block-Boss</div>
+  <h1>Boss A: Univariate Beschreibung</h1>
+  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Subsystem A online.</b> Bester Versuch zaehlt &mdash; du darfst beliebig oft antreten.</div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="card" id="stage"></div>
+</main>
+
+<script src="_game.js"></script>
+<script>
+  var KEY = "statistik", BLOCK = "A";
+  var DRILL = "transfer-drill-a.html";
+
+  var QUESTIONS = [
+    {
+      q: 'Ein Datensatz mit $n = 5$ Werten lautet (ungeordnet): 3, 7, 7, 9, 4. Was ist der Median?',
+      options: ['7', '6', '5'],
+      correct: 0,
+      why: 'Geordnet: 3, 4, 7, 7, 9. Da n = 5 ungerade, ist der Median der mittlere (3.) Wert: $\\tilde{x} = x_{[3]} = 7$.'
+    },
+    {
+      q: 'Ein Histogramm zeigt 5 Klassen. Klasse 3 hat die groesste Hoeche (Dichte $f_k/b_k$), Klasse 2 die groesste absolute Haeufigkeit. Was ist die Modalklasse?',
+      options: ['Klasse 3 (groesste Dichte)', 'Klasse 2 (groesste absolute Haeufigkeit)', 'Die Klasse mit der groessten Klassenbreite'],
+      correct: 0,
+      why: 'Die Modalklasse ist die Klasse mit der groessten Dichte $f_k / b_k$, nicht mit der groessten absoluten Haeufigkeit. Bei unterschiedlichen Klassenbreiten ist Dichte entscheidend, weil das Histogramm flaechentreu sein muss.'
+    },
+    {
+      q: 'Fur $n = 5$ Beobachtungen gilt $\\sum x_i = 25$ und $\\sum x_i^2 = 145$. Wie gross ist die unkorrigierte Varianz $s^2$?',
+      options: ['$s^2 = 4$', '$s^2 = 5$', '$s^2 = 29$'],
+      correct: 0,
+      why: '$\\bar{x} = 25/5 = 5$. Verschiebesatz: $s^2 = \\frac{1}{n}\\sum x_i^2 - \\bar{x}^2 = 145/5 - 5^2 = 29 - 25 = 4$. Der Verschiebesatz ist schneller als das einzelne Quadrieren aller Abweichungen.'
+    },
+    {
+      q: 'Fur $n = 6$ Werte gilt $\\sum x_i = 90$ und $\\sum x_i^2 = 1440$. Wie gross ist die unkorrigierte Varianz $s^2$?',
+      options: ['$s^2 = 15$', '$s^2 = 18$', '$s^2 = 240$'],
+      correct: 0,
+      why: '$\\bar{x} = 90/6 = 15$. $s^2 = \\frac{1}{6} \\cdot 1440 - 15^2 = 240 - 225 = 15$. Der Verschiebesatz liefert direkt das Ergebnis ohne jeden einzelnen Term zu subtrahieren.'
+    },
+    {
+      q: 'Eine Verteilung hat $\\bar{x} = 52$, Median $= 50$, Modus $= 47$. Welche Aussage ist korrekt?',
+      options: ['Die Verteilung ist rechtsschief (linkssteig): $\\bar{x} > \\tilde{x} > \\hat{x}$', 'Die Verteilung ist linksschief (rechtssteig): $\\bar{x} < \\tilde{x} < \\hat{x}$', 'Die Verteilung ist symmetrisch'],
+      correct: 0,
+      why: '$\\bar{x} = 52 > \\tilde{x} = 50 > \\hat{x} = 47$. Das Mittel wird durch grosse Ausreisser nach rechts gezogen. Modus (47) zeigt den Gipfel, der links liegt &mdash; linkssteige (= rechtsschiefe) Verteilung.'
+    },
+    {
+      q: 'Klassierte Daten, $n = 60$ Guter. $n_k = (15, 20, 15, 5, 5)$, Klassenmitten $x_k = (10; 12{,}5; 16; 19{,}5; 22{,}5)$. Wie gross ist das arithmetische Mittel (approximativ)?',
+      options: ['$\\bar{x} \\approx 14{,}17$', '$\\bar{x} \\approx 16{,}10$', '$\\bar{x} \\approx 12{,}50$'],
+      correct: 0,
+      why: '$\\bar{x} = \\frac{1}{60}(15 \\cdot 10 + 20 \\cdot 12{,}5 + 15 \\cdot 16 + 5 \\cdot 19{,}5 + 5 \\cdot 22{,}5) = \\frac{1}{60}(150 + 250 + 240 + 97{,}5 + 112{,}5) = \\frac{850}{60} \\approx 14{,}17$.'
+    },
+    {
+      q: 'Bekannt: $\\bar{x} = 14{,}17$ und $s_x = 3{,}87$ (Euro). Umrechnung: $y_i = 1{,}1 \\cdot x_i$ (Wechselkurs). Wie gross ist $s_y$?',
+      options: ['$s_y = 4{,}257$ (USD)', '$s_y = 16{,}54$ (USD)', '$s_y = 14{,}17$ (USD)'],
+      correct: 0,
+      why: 'Lineare Transformation mit $a=0$, $b=1{,}1$: $s_y = |b| \\cdot s_x = 1{,}1 \\cdot 3{,}87 = 4{,}257$ USD. Die Standardabweichung wird linear skaliert (nicht quadratisch!). Die Varianz waere $s_y^2 = 1{,}1^2 \\cdot s_x^2$.'
+    },
+    {
+      q: 'Streuungszerlegung (klassiert): Gesamtvarianz $s^2 = 14{,}96$, interne Streuung $= 0{,}70$. Wie gross ist die externe Streuung?',
+      options: ['$14{,}26$', '$15{,}66$', '$0{,}70$'],
+      correct: 0,
+      why: 'Gesamtvarianz = interne + externe Streuung. Externe Streuung $= 14{,}96 - 0{,}70 = 14{,}26$. Die externe Streuung misst, wie weit die Klassenmitten vom Gesamtmittel entfernt sind.'
+    },
+    {
+      q: 'Interquartilsabstand: $n = 10$ Werte geordnet. 25%-Quantil $= 41000$, 75%-Quantil $= 46000$. Wie gross ist $IQR$?',
+      options: ['$IQR = 5000$', '$IQR = 87000$', '$IQR = 2500$'],
+      correct: 0,
+      why: '$IQR = d_Q = z_{0{,}75} - z_{0{,}25} = 46000 - 41000 = 5000$. Der Interquartilsabstand gibt die Spanne der mittleren 50 % der Daten an (robuст gegen Ausreisser).'
+    },
+    {
+      q: 'Welches Lagemas ist robust gegen Ausreisser und eignet sich auch fur ordinalskalierte Merkmale?',
+      options: ['Median', 'Arithmetisches Mittel', 'Variationskoeffizient'],
+      correct: 0,
+      why: 'Der Median teilt den geordneten Datensatz in zwei gleich grosse Haelften. Ein extremer Ausreisser andert den Median kaum, wohl aber das arithmetische Mittel stark. Fuer Nominalskala ist weder Mittelwert noch Median sinnvoll &mdash; da eignet sich nur der Modus.'
+    }
+  ];
+
+  var stage = document.getElementById("stage"), prog = document.getElementById("prog");
+  var comma = function(x){ return x.toFixed(1).replace(".", ","); };
+  var idx = 0, correctCount = 0, shownCorrect = 0;
+
+  function setProg(){ prog.style.width = Math.round(idx / QUESTIONS.length * 100) + "%"; }
+
+  function renderQ(){
+    setProg();
+    var c = QUESTIONS[idx];
+    stage.innerHTML =
+      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Exam-Modus</span></div>' +
+      '<div class="q">' + c.q + '</div><div id="opts"></div><div class="fb" id="fb"></div>' +
+      '<button class="btn next" id="next">Weiter &rarr;</button>';
+    var opts = document.getElementById("opts");
+    var order = Game.shuffle(c.options.map(function(_, i){ return i; }));
+    shownCorrect = order.indexOf(c.correct);
+    order.forEach(function(origI, pos){
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = c.options[origI];
+      b.onclick = function(){ answer(pos); };
+      opts.appendChild(b);
+    });
+    document.getElementById("next").onclick = advance;
+    renderMathInElement(stage, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  }
+
+  function answer(i){
+    var c = QUESTIONS[idx];
+    var opts = [].slice.call(document.querySelectorAll(".opt"));
+    opts.forEach(function(o){ o.disabled = true; });
+    var right = (i === shownCorrect);
+    opts[shownCorrect].classList.add("correct");
+    if (!right) opts[i].classList.add("wrong");
+    if (right) correctCount++;
+    var fb = document.getElementById("fb");
+    fb.style.color = right ? "var(--good)" : "var(--bad)";
+    fb.innerHTML = (right ? "Richtig! " : "Nein. ") + '<span class="why">' + c.why + '</span>';
+    renderMathInElement(fb, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    document.getElementById("next").style.display = "inline-block";
+  }
+
+  function advance(){ idx++; (idx < QUESTIONS.length) ? renderQ() : renderResult(); }
+
+  function renderResult(){
+    prog.style.width = "100%";
+    var pct = Math.round(correctCount / QUESTIONS.length * 100);
+    var thisGrade = Game.gradeFromPct(pct);
+    var r = Game.recordBoss(KEY, BLOCK, pct);
+    var html = '<div class="result">';
+    html += '<div class="bigpct ' + (r.online ? "on" : "off") + '">' + pct + '%</div>';
+    html += '<div class="gradeline">Dieser Versuch: <b>Note ' + comma(thisGrade) + '</b> &middot; ' + correctCount + '/' + QUESTIONS.length + ' richtig</div>';
+    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zaehlt fuers Werk</div>';
+    if (r.online) {
+      html += '<div class="online">Subsystem A geht <b>ONLINE</b><br><span>Die Kachel im Werk leuchtet jetzt &mdash; Note ' + comma(r.grade) + '.</span></div>';
+    } else {
+      html += '<div class="notonline">Noch nicht online &mdash; noetig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen.</div>';
+    }
+    html += '<div class="actions"><button class="btn" id="retry">&#8635; Nochmal antreten</button>' +
+            '<a class="btn go" href="dashboard.html">Zum Werk</a></div>';
+    if (DRILL) html += '<div class="drillnote">Jetzt laut ueben: <a href="' + DRILL + '">Transfer-Drill Block A</a> (offen, nicht gewertet).</div>';
+    html += '</div>';
+    stage.innerHTML = html;
+    document.getElementById("retry").onclick = function(){ idx = 0; correctCount = 0; renderQ(); };
+  }
+
+  renderQ();
+</script>
+<!-- KaTeX fuer Formeln in Fragen -->
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.getElementById('stage'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

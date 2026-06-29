@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Block-Boss G &middot; Statistik</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2rem 1rem 4rem;}
+  main{max-width:760px;margin:0 auto}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .kicker{color:#ff9d9d;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:1.8rem;margin:.2rem 0 .25rem}
+  .sub{color:var(--muted);font-size:.88rem;margin-bottom:1rem}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem;margin-bottom:.5rem}
+  .pill{font-size:.72rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#3a2330;color:#ffb3c8}
+  .q{font-size:1.18rem;font-weight:600;margin:.3rem 0 .9rem;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;margin:.45rem 0;padding:.75rem .95rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);cursor:pointer;font:inherit;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:rgba(55,211,153,.18);border-color:var(--good)}
+  .opt.wrong{background:rgba(255,107,107,.15);border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:.8rem;font-size:.96rem;min-height:1.2em}
+  .fb .why{color:var(--muted);display:block;margin-top:.3rem;font-size:.9rem}
+  .btn{font:inherit;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);padding:.55rem .95rem;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--accent)}
+  .next{margin-top:1rem;display:none}
+  .progress{height:7px;border-radius:6px;background:#10142a;border:1px solid #34407a;overflow:hidden;margin:.2rem 0 1rem}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd166);width:0;transition:width .3s}
+  .result{text-align:center}
+  .bigpct{font-size:3rem;font-weight:800;line-height:1;margin:.3rem 0}
+  .bigpct.on{color:var(--good)} .bigpct.off{color:var(--gold)}
+  .gradeline{font-size:1.05rem;margin:.3rem 0}
+  .bestline{color:var(--muted);font-size:.9rem;margin:.2rem 0 .4rem}
+  .online{background:rgba(55,211,153,.12);border:1px solid var(--good);border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#bdf3da}
+  .online b{color:var(--good)} .online span{color:var(--muted);font-size:.9rem}
+  .notonline{background:rgba(255,209,102,.1);border:1px solid #6b5330;border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#ffe09f;font-size:.95rem}
+  .actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0 .4rem}
+  .actions .btn.go{background:rgba(110,168,254,.16);border-color:#34407a;color:var(--accent)}
+  .drillnote{color:var(--muted);font-size:.86rem;margin-top:.6rem}.drillnote a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="dashboard.html">&#8617; Werk</a><span>Block G &middot; Boss</span></div>
+  <div class="kicker">&#9876; Block-Boss</div>
+  <h1>Boss G: Hypothesentests</h1>
+  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Subsystem G online.</b> Bester Versuch zählt &mdash; du darfst beliebig oft antreten.</div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="card" id="stage"></div>
+</main>
+
+<script src="_game.js"></script>
+<script>
+  const KEY = "statistik", BLOCK = "G";
+  const DRILL = "transfer-drill-g.html";
+
+  const QUESTIONS = [
+    {
+      q: "Was gilt fuer den Fehler 1. Art (alpha-Fehler) beim Hypothesentest?",
+      options: [
+        "H0 wird abgelehnt, obwohl H0 wahr ist -- Wahrscheinlichkeit = alpha",
+        "H0 wird nicht abgelehnt, obwohl H1 wahr ist -- Wahrscheinlichkeit = beta",
+        "Der p-Wert ist groesser als alpha",
+        "Die Teststatistik liegt ausserhalb des Ablehnbereichs"
+      ],
+      correct: 0,
+      why: "Fehler 1. Art: H0 wahr, aber trotzdem abgelehnt. Wahrscheinlichkeit = alpha (Signifikanzniveau). Fehler 2. Art (beta) ist das Gegenteil: H1 wahr, aber H0 nicht abgelehnt."
+    },
+    {
+      q: "Beim approximativen Binomialtest gilt unter H0: p = p0. Welche Teststatistik folgt asymptotisch einer N(0,1)-Verteilung?",
+      options: [
+        "G = (X_quer - p0) / sqrt(p0 * (1 - p0) / n)",
+        "G = (X_quer - p0) / (s* / sqrt(n))",
+        "G = n * X_quer / p0",
+        "G = (X_quer - p0) * sqrt(n)"
+      ],
+      correct: 0,
+      why: "Standardisierter Stichprobenanteil: (beobachteter Anteil - Sollanteil) / Standardabweichung des Anteils. Nenner ist sqrt(p0*(1-p0)/n) -- die theoretische Standardabweichung unter H0."
+    },
+    {
+      q: "Beim Gauss-Test (sigma bekannt, zweiseitig, alpha = 0,05) berechnet man g = -1,83. Was gilt?",
+      options: [
+        "H0 ablehnen, denn |g| = 1,83 &gt; 1,96",
+        "H0 nicht ablehnen, denn |g| = 1,83 &lt; 1,96",
+        "H0 ablehnen, denn g &lt; 0",
+        "H0 nicht ablehnen, denn g &gt; -2,576"
+      ],
+      correct: 1,
+      why: "Zweiseitiger Gauss-Test auf alpha=0,05: Ablehnbereich ist |g| &gt; z_{0,975} = 1,96. Da |g| = 1,83 &lt; 1,96, liegt g NICHT im Ablehnbereich. H0 wird nicht abgelehnt."
+    },
+    {
+      q: "Beim t-Test (sigma unbekannt): Welcher Ausdruck ist die korrekte korrigierte Stichprobenvarianz s*^2?",
+      options: [
+        "(1/n) * Summe (xi - x_quer)^2",
+        "(1/(n-1)) * Summe (xi - x_quer)^2",
+        "(1/(n+1)) * Summe (xi - x_quer)^2",
+        "Summe (xi - x_quer)^2 / n^2"
+      ],
+      correct: 1,
+      why: "Die korrigierte (unverzerrte) Stichprobenvarianz teilt durch (n-1), nicht durch n. Division durch n waere die Maximum-Likelihood-Schaetzung, die den wahren Wert systematisch unterschaetzt."
+    },
+    {
+      q: "Probeklausur 8a: n=5, x_quer=7,54, s*=0,4506, mu0=7, alpha=0,025, einseitig rechts. Wie lautet die Teststatistik g?",
+      options: [
+        "g = (7,54 - 7,00) / (0,4506 / sqrt(5)) = 0,54 / 0,2015 approx 2,679",
+        "g = (7,54 - 7,00) / 0,4506 = 1,198",
+        "g = (7,00 - 7,54) / (0,4506 / sqrt(5)) = -2,679",
+        "g = 0,54 * sqrt(5) / 0,4506 = 2,679 -- und H0 ablehnen, denn g &gt; t_{4;0,975}=2,776"
+      ],
+      correct: 0,
+      why: "T = (x_quer - mu0) / (s*/sqrt(n)) = 0,54 / (0,4506/2,236) = 0,54/0,2015 = 2,679. Einseitig rechts: t_{4;0,975} = 2,776. Da 2,679 &lt; 2,776: H0 nicht abgelehnt."
+    },
+    {
+      q: "Was bedeutet 'p-Wert' beim Hypothesentest?",
+      options: [
+        "Die Wahrscheinlichkeit, dass H0 wahr ist",
+        "Das kleinste Signifikanzniveau, bei dem H0 gerade noch abgelehnt wuerde",
+        "Die Wahrscheinlichkeit des Fehlers 2. Art",
+        "Das Konfidenzintervall-Quantil"
+      ],
+      correct: 1,
+      why: "p-Wert = kleinstes alpha, bei dem man H0 ablehnen wuerde = P(G &gt;= g | H0). Gilt p &lt;= alpha: H0 ablehnen. Der p-Wert ist eine Wahrscheinlichkeit unter H0, KEINE Aussage ueber die Wahrheit von H0."
+    },
+    {
+      q: "Beim Zwei-Stichproben-t-Test mit gepoolter Varianz (Varianzgleichheit): Wie viele Freiheitsgrade hat die Teststatistik?",
+      options: [
+        "n - 1",
+        "m - 1",
+        "n + m - 2",
+        "min(n,m) - 1"
+      ],
+      correct: 2,
+      why: "Bei gepoolter Varianz fliessen beide Stichproben in die Schaetzung von sigma^2 ein: df = n + m - 2. Jede Stichprobe verliert einen Freiheitsgrad durch die Schaetzung des eigenen Mittelwerts."
+    },
+    {
+      q: "Beim chi^2-Unabhaengigkeitstest mit K=3 Zeilen und L=4 Spalten: Wie viele Freiheitsgrade hat die Pruefverteilung?",
+      options: [
+        "K * L = 12",
+        "(K-1) * (L-1) = 6",
+        "K + L - 2 = 3",
+        "K * L - 1 = 11"
+      ],
+      correct: 1,
+      why: "Freiheitsgrade = (Anzahl Zeilen - 1) * (Anzahl Spalten - 1) = (3-1)(4-1) = 2*3 = 6. Grund: Es genuegen (K-1)(L-1) Zellen zur Bestimmung der ganzen Tabelle (Randsummen sind bekannt)."
+    },
+    {
+      q: "Beim chi^2-Unabhaengigkeitstest gilt H0: Unabhaengigkeit. Was ist die erwartete Haeufigkeit in Zelle (k,l)?",
+      options: [
+        "n_{kl} (beobachtete Haeufigkeit)",
+        "N_{k.} * N_{.l} / n (Produkt der Randmassen geteilt durch Gesamtzahl)",
+        "(N_{k.} + N_{.l}) / 2",
+        "n / (K * L) (Gleichverteilung)"
+      ],
+      correct: 1,
+      why: "Unter Unabhaengigkeit: P(Zeile k, Spalte l) = P(Zeile k) * P(Spalte l). Als Haeufigkeit: N_{k.}/n * N_{.l}/n * n = N_{k.} * N_{.l} / n. Das ist die Grundformel des chi^2-Tests."
+    }
+  ];
+
+  const stage = document.getElementById("stage"), prog = document.getElementById("prog");
+  const comma = x => x.toFixed(1).replace(".", ",");
+  let idx = 0, correctCount = 0, shownCorrect = 0;
+
+  function setProg(){ prog.style.width = Math.round(idx / QUESTIONS.length * 100) + "%"; }
+
+  function renderQ(){
+    setProg();
+    const c = QUESTIONS[idx];
+    stage.innerHTML =
+      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Exam-Modus</span></div>' +
+      '<div class="q">' + c.q + '</div><div id="opts"></div><div class="fb" id="fb"></div>' +
+      '<button class="btn next" id="next">Weiter &rarr;</button>';
+    const opts = document.getElementById("opts");
+    const order = Game.shuffle(c.options.map(function(_, i){ return i; }));
+    shownCorrect = order.indexOf(c.correct);
+    order.forEach(function(origI, pos){
+      const b = document.createElement("button");
+      b.className = "opt"; b.innerHTML = c.options[origI]; b.onclick = function(){ answer(pos); };
+      opts.appendChild(b);
+    });
+    document.getElementById("next").onclick = advance;
+    if (window.renderMathInElement) {
+      renderMathInElement(stage, {delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});
+    }
+  }
+
+  function answer(i){
+    const c = QUESTIONS[idx], opts = [...document.querySelectorAll(".opt")];
+    opts.forEach(function(o){ o.disabled = true; });
+    const right = i === shownCorrect;
+    opts[shownCorrect].classList.add("correct");
+    if (!right) opts[i].classList.add("wrong");
+    if (right) correctCount++;
+    const fb = document.getElementById("fb");
+    fb.style.color = right ? "var(--good)" : "var(--bad)";
+    fb.innerHTML = (right ? "&#x2705; Richtig! " : "&#x274C; Nein. ") + '<span class="why">' + c.why + '</span>';
+    document.getElementById("next").style.display = "inline-block";
+  }
+
+  function advance(){ idx++; (idx < QUESTIONS.length) ? renderQ() : renderResult(); }
+
+  function renderResult(){
+    prog.style.width = "100%";
+    const pct = Math.round(correctCount / QUESTIONS.length * 100);
+    const thisGrade = Game.gradeFromPct(pct);
+    const r = Game.recordBoss(KEY, BLOCK, pct);
+    let html = '<div class="result">';
+    html += '<div class="bigpct ' + (r.online ? "on" : "off") + '">' + pct + '%</div>';
+    html += '<div class="gradeline">Dieser Versuch: <b>Note ' + comma(thisGrade) + '</b> &middot; ' + correctCount + '/' + QUESTIONS.length + ' richtig</div>';
+    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zaehlt fuers Werk</div>';
+    if (r.online) {
+      html += '<div class="online">&#x1F7E2; Subsystem ' + BLOCK + ' geht <b>ONLINE</b> &#9733;<br><span>Die Kachel im Werk leuchtet jetzt &mdash; Note ' + comma(r.grade) + '.</span></div>';
+    } else {
+      html += '<div class="notonline">&#x1F512; Noch nicht online &mdash; noetig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen.</div>';
+    }
+    html += '<div class="actions"><button class="btn" id="retry">&#x21BB; Nochmal antreten</button>' +
+            '<a class="btn go" href="dashboard.html">&#x1F3ED; Zum Werk</a></div>';
+    if (DRILL) html += '<div class="drillnote">&#x1F4A1; Jetzt laut ueben: <a href="' + DRILL + '">Transfer-Drill Block ' + BLOCK + '</a> (offen, nicht gewertet).</div>';
+    html += '</div>';
+    stage.innerHTML = html;
+    document.getElementById("retry").onclick = function(){ idx = 0; correctCount = 0; renderQ(); };
+  }
+
+  renderQ();
+</script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

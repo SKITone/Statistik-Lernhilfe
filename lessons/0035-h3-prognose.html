@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H3 &middot; Prognose &amp; Prognoseintervall</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}.chip a:hover{text-decoration:underline}
+  .chip .chip-loc{color:var(--muted)}.chip .chip-xp{color:var(--gold);font-weight:700}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .done .done-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(55,211,153,.35)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  ol{margin:.4rem 0 .2rem;padding-left:1.3rem}
+  code{background:#0c0f1d;padding:.1rem .4rem;border-radius:6px;color:#cfe0ff;font-size:.92em}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"📖 Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"⛏️ tiefer graben — "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}
+  .twocol .hbox{border-radius:12px;padding:.8rem 1rem;font-size:.9rem;background:rgba(110,168,254,.07);border:1px solid #34407a}
+  .twocol .hbox h3{color:var(--accent);margin:.1rem 0 .35rem;font-size:1rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"💡 Musterantwort — erst LAUT antworten, dann öffnen "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"↯ Typischer Fehler: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  svg{max-width:100%;height:auto;display:block;margin:.6rem auto}
+  @media(max-width:620px){.twocol{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block H &middot; Atom H3</div>
+  <h1>Prognose &amp; Prognoseintervall</h1>
+  <div class="src">Quelle: <b>Kapitel 10.5, Folien 450&ndash;454</b> &middot; Statistik-Foliensatz Teil II.</div>
+  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 8 &middot; &#x201E;Den Modell-Beweis absichern&#x201C;</b> &rsaquo; Block H &rsaquo; <b style="color:#e8ebf5">H3 &middot; Prognose &amp; Prognoseintervall</b></div>
+
+  <div class="card scene">
+    <h2>🎬 Die Detektei sagt die Zukunft vorher</h2>
+    <p>Das Modell ist geprüft: Werbeausgaben haben signifikanten Einfluss auf den Umsatz. Nun fragt ein Kunde: &bdquo;Wenn wir 5000 EUR für Werbung ausgeben &mdash; welchen Umsatz können wir erwarten?&ldquo; Eine Punktprognose ist schnell gemacht. Aber wie sicher ist diese Zahl? Ein <b>Prognoseintervall</b> gibt die Bandbreite für den <em>tatsächlichen Einzelwert</em> an &mdash; und es ist deutlich breiter als das Konfidenzintervall für den Mittelwert.</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Warum ist das Prognoseintervall breiter als das Konfidenzintervall des Mittelwerts?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Das 95%-Konfidenzintervall für $E(Y|x_0)$ (den Mittelwert bei $x_0$) und das 95%-Prognoseintervall für einen Einzelwert $Y_0$ haben denselben Mittelpunkt $\hat{y}_0$. Welches ist breiter?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Das KI des Mittelwerts (es enthält alle Unsicherheiten)</button>
+      <button class="pbtn" onclick="rev('r1')">Das Prognoseintervall (es muss zusätzlich die Einzelwert-Streuung decken)</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Das Prognoseintervall ist breiter.</b> Das KI des Mittelwerts deckt nur die Unsicherheit in der Schätzung von $E(Y|x_0) = \beta_0 + \beta_1 x_0$. Das Prognoseintervall muss zusätzlich die Streuung des <em>einzelnen Fehlerterms</em> $\varepsilon_0 \sim N(0,\sigma^2)$ berücksichtigen. Im Nenner der Formel taucht deshalb ein &bdquo;$+1$&ldquo; auf.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Punktprognose und Prognoseintervall (Satz 10.24)</h2>
+    <p>Für einen neuen $x$-Wert $x_0$ gilt:</p>
+    <p><b>Punktprognose</b> (erwartungstreuer Schätzer für $Y_0$):</p>
+    $$\hat{y}_0 = \hat{\beta}_0 + \hat{\beta}_1 x_0$$
+    <p><b>$(1-\alpha)$-Prognoseintervall</b> für den Einzelwert $Y_0$ (Satz 10.24, Folie 451):</p>
+    $$\hat{y}_0 \;\pm\; t_{n-2;\,1-\alpha/2} \cdot \hat{\sigma} \cdot \sqrt{1 + \frac{1}{n} + \frac{(x_0 - \bar{x})^2}{\sum_{i=1}^n x_i^2 - n\bar{x}^2}}$$
+    <details class="term"><summary>Prognoseintervall vs. Konfidenzintervall des Mittelwerts</summary>
+      <div class="body">
+        <ul>
+          <li><b>KI des Mittelwerts</b> bei $x_0$: $\hat{y}_0 \pm t_{n-2;\,1-\alpha/2} \cdot \hat{\sigma} \cdot \sqrt{\dfrac{1}{n} + \dfrac{(x_0-\bar{x})^2}{\sum x_i^2 - n\bar{x}^2}}$ &mdash; Bandbreite für $E(Y|x_0)$</li>
+          <li><b>Prognoseintervall</b>: wie KI, aber mit &bdquo;$+1$&ldquo; unter der Wurzel &mdash; Bandbreite für einen <em>konkreten</em> Einzelwert $Y_0$</li>
+        </ul>
+        <span class="warum">Warum PI breiter: Ein Einzelwert schwankt um den Erwartungswert mit Varianz $\sigma^2$. Diese Extrastreuung ($+1$ unter der Wurzel) kommt zum Schätzfehler hinzu.</span>
+      </div>
+    </details>
+    <details class="dig"><summary>warum das "+1" unter der Wurzel steht</summary>
+      <div class="body">Der Prognosefehler $Y_0 - \hat{Y}_0$ setzt sich zusammen aus: (a) Schätzfehler von $\hat{\beta}_0 + \hat{\beta}_1 x_0$ (das steckt im Term ohne $+1$) und (b) dem Fehlerterm $\varepsilon_0 \sim N(0,\sigma^2)$ des neuen Beobachtungspunkts selbst. Die Varianz beider Terme addiert sich, daher $\mathrm{Var}(Y_0 - \hat{Y}_0) = \sigma^2\!\left(1 + \frac{1}{n} + \frac{(x_0-\bar{x})^2}{n s_x^2}\right)$. Das &bdquo;$+1$&ldquo; kommt aus $\varepsilon_0$.</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Visual</span> KI des Mittelwerts vs. Prognoseintervall</h2>
+    <svg viewBox="0 0 640 230" role="img" aria-label="Schematische Darstellung: schmales KI des Mittelwerts (inneres Band) und breiteres Prognoseintervall (äußeres Band) um die Regressionsgerade">
+      <rect width="640" height="230" fill="#0c0f1d" rx="10"/>
+      <!-- axes -->
+      <line x1="60" y1="20" x2="60" y2="200" stroke="#3a4a82" stroke-width="1.5"/>
+      <line x1="60" y1="200" x2="600" y2="200" stroke="#3a4a82" stroke-width="1.5"/>
+      <!-- regression line -->
+      <line x1="80" y1="170" x2="580" y2="50" stroke="#6ea8fe" stroke-width="2"/>
+      <!-- PI band (outer) -->
+      <path d="M80,195 Q330,120 580,20" stroke="#ffd166" stroke-width="1.5" fill="none" stroke-dasharray="5,4"/>
+      <path d="M80,145 Q330,100 580,80" stroke="#ffd166" stroke-width="1.5" fill="none" stroke-dasharray="5,4"/>
+      <!-- KI band (inner) -->
+      <path d="M80,180 Q330,113 580,38" stroke="#37d399" stroke-width="1.5" fill="none" stroke-dasharray="3,3"/>
+      <path d="M80,160 Q330,107 580,62" stroke="#37d399" stroke-width="1.5" fill="none" stroke-dasharray="3,3"/>
+      <!-- x0 marker -->
+      <line x1="330" y1="60" x2="330" y2="200" stroke="#c4a3ff" stroke-width="1" stroke-dasharray="4,3"/>
+      <circle cx="330" cy="110" r="4" fill="#6ea8fe"/>
+      <!-- labels -->
+      <text x="590" y="55" fill="#6ea8fe" font-size="12" font-family="Segoe UI,sans-serif">Regressionsgerade</text>
+      <text x="590" y="30" fill="#ffd166" font-size="12" font-family="Segoe UI,sans-serif">Prognoseintervall (PI)</text>
+      <text x="590" y="75" fill="#37d399" font-size="12" font-family="Segoe UI,sans-serif">KI des Mittelwerts</text>
+      <text x="322" y="215" fill="#c4a3ff" font-size="12" font-family="Segoe UI,sans-serif">x&#x2080;</text>
+      <text x="65" y="18" fill="#9aa3c0" font-size="11" font-family="Segoe UI,sans-serif">y</text>
+      <text x="595" y="205" fill="#9aa3c0" font-size="11" font-family="Segoe UI,sans-serif">x</text>
+    </svg>
+    <p style="color:var(--muted);font-size:.88rem;text-align:center">Das PI (gelb) ist an jeder Stelle breiter als das KI des Mittelwerts (grün). Beide werden weiter von $\bar{x}$ entfernt breiter.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Prognose &amp; Prognoseintervall</h2>
+    <p><b>Gegeben</b> (aus Beispiel 10.6 / H1): $n = 10$, $\hat{\beta}_0 = 1{,}757$, $\hat{\beta}_1 = 0{,}761$, $\hat{\sigma}^2 = 0{,}871$ ($\hat{\sigma} = \sqrt{0{,}871} \approx 0{,}933$), $\bar{x} = 4$, $\sum x_i^2 - n\bar{x}^2 = 46$.</p>
+    <p><b>Gesucht:</b> (a) Punktprognose für $x_0 = 5$; (b) 95%-Prognoseintervall ($\alpha = 0{,}05$).</p>
+    <ol>
+      <li><b>Punktprognose:</b>
+        $$\hat{y}_0 = 1{,}757 + 0{,}761 \cdot 5 = 1{,}757 + 3{,}805 = \mathbf{5{,}562}$$
+      </li>
+      <li><b>t-Quantil:</b> $t_{8;\,0{,}975} = 2{,}306$ (Freiheitsgrade $n-2 = 8$)</li>
+      <li><b>Wurzel-Term:</b>
+        $$\sqrt{1 + \frac{1}{10} + \frac{(5-4)^2}{46}} = \sqrt{1 + 0{,}1 + 0{,}0217} = \sqrt{1{,}1217} \approx 1{,}0591$$
+      </li>
+      <li><b>Halbbreite des PI:</b>
+        $$2{,}306 \cdot 0{,}933 \cdot 1{,}0591 \approx 2{,}306 \cdot 0{,}988 \approx \mathbf{2{,}279}$$
+      </li>
+      <li><b>Prognoseintervall:</b>
+        $$[5{,}562 - 2{,}279;\; 5{,}562 + 2{,}279] = [\mathbf{3{,}28};\; \mathbf{7{,}84}]$$
+      </li>
+    </ol>
+    <p><b>Ergebnis:</b> Punktprognose $\hat{y}_0 = 5{,}56$; 95%-PI: $[3{,}28;\; 7{,}84]$.</p>
+    <p style="font-size:.9rem;color:var(--muted)"><b>Zum Vergleich:</b> Das 95%-KI des Mittelwerts bei $x_0=5$ (ohne den &bdquo;$+1$&ldquo;-Term) wäre $[4{,}81;\; 6{,}31]$ &mdash; deutlich schmaler als das PI $[3{,}28;\; 7{,}84]$.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Nicht das &bdquo;$+1$&ldquo; unter der Wurzel vergessen! KI des Mittelwerts ohne $+1$, PI mit $+1$. Außerdem: $\hat{\sigma}$ (nicht $\hat{\sigma}^2$) in die Formel einsetzen.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln für die Klausur</h2>
+    <div class="formula">$$\hat{y}_0 = \hat{\beta}_0 + \hat{\beta}_1 x_0 \qquad \text{(Punktprognose)}$$</div>
+    <div class="formula">$$\text{PI: } \hat{y}_0 \pm t_{n-2;\,1-\alpha/2} \cdot \hat{\sigma} \cdot \sqrt{\mathbf{1} + \frac{1}{n} + \frac{(x_0 - \bar{x})^2}{\sum x_i^2 - n\bar{x}^2}}$$</div>
+    <div class="formula">$$\text{KI Mittelwert: } \hat{y}_0 \pm t_{n-2;\,1-\alpha/2} \cdot \hat{\sigma} \cdot \sqrt{\frac{1}{n} + \frac{(x_0 - \bar{x})^2}{\sum x_i^2 - n\bar{x}^2}}$$</div>
+    <p style="color:var(--muted);font-size:.9rem">Fettgedrucktes <b>1</b> im PI-Term: Das ist der Unterschied zum KI des Mittelwerts. Einheit von $\hat{\sigma}$: Wurzel aus $\hat{\sigma}^2$. Freiheitsgrade: $n-2$.</p>
+  </div>
+
+  <div class="myth">
+    <b>Denkfehler:</b> &bdquo;Das Prognoseintervall und das Konfidenzintervall des Mittelwerts sind gleich.&ldquo; &mdash; Nein! Das PI enthält zusätzlich das &bdquo;$+1$&ldquo; unter der Wurzel (Einzelwertstreuung). Das PI ist immer mindestens so breit wie das KI des Mittelwerts, und praktisch <em>breiter</em>.
+  </div>
+
+  <div class="xlink">🔗 <b>Zusammenhang:</b> <b>Baut auf H1</b> ($\hat{\beta}_0, \hat{\beta}_1, \hat{\sigma}^2$ werden gebraucht) und <b>H2</b> (t-Quantil mit $n-2$ Freiheitsgraden). <b>Bezug C2</b> (Block C): In C2 haben wir deskriptiv prognostiziert: $\hat{y}_0 = a + bx_0$. Das ist der Punktschätzer &mdash; Block H gibt ihm jetzt ein Konfidenzband. <b>Dual zu F2</b> (Block F): KI für $\mu$ hat denselben Aufbau $\bar{x} \pm t \cdot s^*/\sqrt{n}$; das PI-Konzept ist eine Erweiterung auf Einzelwerte.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">🧮 Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Für $n=6$ Datenpunkte (Regen in mm $x_i$ und Pflanzenhöhe in cm $y_i$) wurde berechnet: $\hat{\beta}_0 = 0{,}867$, $\hat{\beta}_1 = 1{,}943$, $\hat{\sigma}^2 = 0{,}319$ ($\hat{\sigma} \approx 0{,}565$), $\bar{x} = 3{,}5$, $\sum x_i^2 - n\bar{x}^2 = 17{,}5$.</p>
+    <p>Berechne: (a) Punktprognose für $x_0 = 4$; (b) 95%-Prognoseintervall; (c) 95%-KI des Mittelwerts bei $x_0 = 4$. Erkläre, warum (b) breiter als (c) ist.</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann Lösung aufdecken und vergleichen.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li><b>Punktprognose:</b> $\hat{y}_0 = 0{,}867 + 1{,}943 \cdot 4 = 0{,}867 + 7{,}772 = \mathbf{8{,}639}$ cm</li>
+        <li><b>t-Quantil:</b> $\nu = 6-2 = 4$; $t_{4;\,0{,}975} = 2{,}776$ (aus t-Tabelle)</li>
+        <li><b>Wurzel-Term PI:</b> $\sqrt{1 + \frac{1}{6} + \frac{(4-3{,}5)^2}{17{,}5}} = \sqrt{1 + 0{,}1667 + 0{,}0143} = \sqrt{1{,}181} \approx 1{,}087$</li>
+        <li><b>PI-Halbbreite:</b> $2{,}776 \cdot 0{,}565 \cdot 1{,}087 \approx 2{,}776 \cdot 0{,}614 \approx \mathbf{1{,}704}$</li>
+        <li><b>95%-PI:</b> $[8{,}639 - 1{,}704;\; 8{,}639 + 1{,}704] = [\mathbf{6{,}935};\; \mathbf{10{,}343}]$</li>
+        <li><b>Wurzel-Term KI:</b> $\sqrt{\frac{1}{6} + \frac{(4-3{,}5)^2}{17{,}5}} = \sqrt{0{,}1667 + 0{,}0143} = \sqrt{0{,}181} \approx 0{,}425$</li>
+        <li><b>KI-Halbbreite:</b> $2{,}776 \cdot 0{,}565 \cdot 0{,}425 \approx \mathbf{0{,}667}$</li>
+        <li><b>95%-KI des Mittelwerts:</b> $[8{,}639 - 0{,}667;\; 8{,}639 + 0{,}667] = [\mathbf{7{,}972};\; \mathbf{9{,}306}]$</li>
+      </ol>
+      <p><b>Ergebnis:</b> PI: $[6{,}93;\; 10{,}34]$ (Breite 3,41); KI des Mittelwerts: $[7{,}97;\; 9{,}31]$ (Breite 1,33). Das PI ist etwa 2,5-mal so breit, weil es zusätzlich die Streuung des Einzelwerts ($+1$ unter der Wurzel) abdeckt.</p>
+      <div class="diglead">&#x21AF; Wenn dein Ergebnis abweicht, prüfe:</div>
+      <details class="f"><summary>"+1" vergessen (PI statt KI berechnet)</summary><div class="body">Das "+1" unter der Wurzel ist der Unterschied zwischen PI und KI. Ohne es rechnet man das KI des Mittelwerts, nicht das Prognoseintervall.</div></details>
+      <details class="f"><summary>sigma statt sigma^2 eingesetzt</summary><div class="body">In die Formel kommt $\hat{\sigma} = \sqrt{\hat{\sigma}^2} = \sqrt{0{,}319} \approx 0{,}565$, nicht $\hat{\sigma}^2 = 0{,}319$.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">📋 Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0034-h2-ki-signifikanz-koeffizienten.html">&larr; H2 KI &amp; Signifikanztest</a>
+    <a class="nav up" href="landkarte-h.html">&uarr; Übersicht Block H</a>
+    <a class="nav drill" href="../reference/transfer-drill-h.html">&#x2694; Prüfer-Drill</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="H", ATOM="H3";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

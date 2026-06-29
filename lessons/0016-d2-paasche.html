@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D2 &middot; Preisindex Paasche</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}.chip a:hover{text-decoration:underline}
+  .prog{margin:0 0 1rem}
+  .prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}
+  .prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}
+  .prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}
+  .done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .done .done-btn:hover{transform:translateY(-1px)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}
+  .lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lessonnav .nav:hover{border-color:var(--accent)}
+  .lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+  .lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"📖 Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}
+  details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"⛏️ tiefer graben — "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}
+  .twocol .hbox{border-radius:12px;padding:.8rem 1rem;font-size:.9rem;background:rgba(110,168,254,.07);border:1px solid #34407a}
+  .twocol .hbox h3{color:var(--accent);margin:.1rem 0 .35rem}
+  table{width:100%;border-collapse:collapse;margin:.7rem 0;font-size:.93rem}
+  th{background:#10142a;color:var(--accent);padding:.4rem .7rem;text-align:right;font-weight:700}
+  th:first-child{text-align:left}
+  td{padding:.4rem .7rem;border-bottom:1px solid #1e2645;text-align:right}
+  td:first-child{text-align:left;color:var(--gold)}
+  tr:last-child td{border-bottom:none;font-weight:700;color:var(--good)}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}
+  .transfer .scn{font-size:.97rem;margin:.3rem 0}
+  .transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"💡 Lösung aufdecken — erst selbst rechnen, dann öffnen "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"↯ Typischer Fehler: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  @media(max-width:620px){.twocol{grid-template-columns:1fr}table{font-size:.82rem}}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block D &middot; Atom D2</div>
+  <h1>Preisindex von Paasche</h1>
+  <div class="src">Quelle: <b>Kapitel 5.2, Folien 209&ndash;221</b> &middot; Definition&nbsp;5.1, Beispiel&nbsp;5.6, Bemerkung&nbsp;5.5.</div>
+  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 4 &middot; &bdquo;Über die Zeit ermitteln&ldquo;</b> &rsaquo; Block D &rsaquo; <b style="color:#e8ebf5">D2 &middot; Preisindex Paasche</b></div>
+
+  <div id="chip2" class="chip"></div>
+  <div id="prog2" class="prog"></div>
+
+  <div class="card scene">
+    <h2>&#x1F3AC; Aktueller Warenkorb statt eingefrorener?</h2>
+    <p>Die Daten-Detektei hat mit dem Laspeyres-Index (D1) einen ersten Wert ermittelt. Nun kommt die Frage: War der Warenkorb von damals wirklich repräsentativ? Verbraucher haben sich ja angepasst &mdash; manche teuren Güter werden heute weniger gekauft. Ein Index, der das berücksichtigt, würde andere Gewichte verwenden.</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Was ändert sich, wenn man statt Basisjahr-Mengen die aktuellen Berichtsjahr-Mengen als Gewichte nimmt?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Güter, die im Preis stark gestiegen sind, werden weniger nachgefragt (Substitution). Wenn man die <em>aktuellen</em> Kaufmengen q&#x209C; als Gewichte nimmt: Wird der Paasche-Index dann höher oder niedriger als Laspeyres?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Niedriger &mdash; teuer gewordene Güter werden mit kleineren Mengen gewichtet</button>
+      <button class="pbtn" onclick="rev('r1')">Höher &mdash; aktuelle Mengen sind insgesamt größer</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Niedriger</b> (tendenziell). Güter, die stark teurer wurden, werden aktuell weniger gekauft &mdash; daher gehen sie mit kleineren q&#x209C; in den Zähler ein. Das dämpft den Index gegenüber Laspeyres. Makroökonomisch gilt deshalb meist: P&#x1D47A; &#x2264; P&#x1D46C; (Bemerkung&nbsp;5.5, Kapitel&nbsp;5.2). Paasche <em>untergewichtet</em> die teurer gewordenen Güter.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Paasche-Preisindex (Kap. 5.2, Def. 5.1)</h2>
+    <p style="font-size:1.05rem">Der <b>Paasche-Preisindex</b> bewertet, wie viel der <em>aktuelle</em> Warenkorb (Berichtsjahr-Mengen) zu Berichtsjahr-Preisen kostet, verglichen mit demselben Warenkorb zu Basisjahr-Preisen.</p>
+    <details class="term"><summary>Berichtsjahr-Mengen q&#x209C;</summary>
+      <div class="body">Die aktuellen Kaufmengen aus dem Berichtsjahr t. Im Paasche-Index tauchen sie im <em>Zähler und Nenner</em> auf (nur die Preise wechseln).<span class="warum">Warum wichtig: q&#x209C; muss in jeder Periode neu erhoben werden &mdash; teurer als bei Laspeyres, aber repräsentativer für das aktuelle Kaufverhalten.</span></div>
+    </details>
+    <details class="dig"><summary>Vergleich Laspeyres vs. Paasche</summary>
+      <div class="body">
+        <div class="twocol">
+          <div class="hbox"><h3>Laspeyres P&#x1D46C;</h3>Gewichte: <b>q&#x2080;</b> (Basisjahr)<br>Erhebung: einmalig<br>Verzerrung: <b>nach oben</b> (übergewichtet teure Güter)<br>Praxis: VPI, z.&nbsp;B. Statistisches Bundesamt</div>
+          <div class="hbox"><h3>Paasche P&#x1D47A;</h3>Gewichte: <b>q&#x209C;</b> (Berichtsjahr)<br>Erhebung: jede Periode<br>Verzerrung: <b>nach unten</b> (untergewichtet teure Güter)<br>Praxis: BIP-Deflator</div>
+        </div>
+        Makroökonomisch gilt meist: $P^P_{0t} \le P^L_{0t}$.
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Wie / Konzept</span> So berechnet man den Paasche-Index</h2>
+    <ol>
+      <li><b>Aktuellen Warenkorb zu Berichtsjahr-Preisen bewerten:</b> &sum; p&#x209C;&#x1D62; &middot; q&#x209C;&#x1D62; &rarr; Zähler.</li>
+      <li><b>Aktuellen Warenkorb zu Basisjahr-Preisen bewerten:</b> &sum; p&#x2080;&#x1D62; &middot; q&#x209C;&#x1D62; &rarr; Nenner.</li>
+      <li><b>Verhältnis bilden:</b> P&#x1D47A; = Zähler / Nenner. Interpretation analog zu Laspeyres.</li>
+    </ol>
+    <div class="myth"><b>Denkfehler:</b> &bdquo;Im Paasche-Zähler stehen die Berichtsjahr-Preise, also muss im Nenner der Basisjahr-Korb stehen.&ldquo; &mdash; <b>Nein.</b> Im Paasche-Nenner stehen dieselben Berichtsjahr-Mengen q&#x209C; wie im Zähler, nur zu Basisjahr-Preisen. Das ist der entscheidende Unterschied zu Laspeyres (dort stehen überall q&#x2080;).</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Probeklausur Aufgabe 5 &mdash; Paasche vollständig</h2>
+    <p><b>Gleiche Daten wie D1</b> (Basisjahr 2018, Berichtsjahr 2019, Güter A&ndash;C). Jetzt mit Berichtsjahr-Mengen q&#x209C; (2019):</p>
+    <table>
+      <tr><th>Gut</th><th>p&#x2080; (2018)</th><th>p&#x209C; (2019)</th><th>q&#x209C; (2019)</th><th>p&#x209C;&middot;q&#x209C;</th><th>p&#x2080;&middot;q&#x209C;</th></tr>
+      <tr><td>A</td><td>3,30</td><td>4,00</td><td>1.410</td><td>5.640</td><td>4.653</td></tr>
+      <tr><td>B</td><td>3,70</td><td>4,30</td><td>770</td><td>3.311</td><td>2.849</td></tr>
+      <tr><td>C</td><td>2,90</td><td>3,50</td><td>1.020</td><td>3.570</td><td>2.958</td></tr>
+      <tr><td>&#x2211;</td><td></td><td></td><td></td><td><b>12.521</b></td><td><b>10.460</b></td></tr>
+    </table>
+    <p><b>Gesucht:</b> Paasche-Preisindex P&#x1D47A;.</p>
+    <ol>
+      <li><b>Zähler:</b> &sum; p&#x209C;&middot;q&#x209C; = 4,00&middot;1.410 + 4,30&middot;770 + 3,50&middot;1.020 = 5.640 + 3.311 + 3.570 = <b>12.521</b></li>
+      <li><b>Nenner:</b> &sum; p&#x2080;&middot;q&#x209C; = 3,30&middot;1.410 + 3,70&middot;770 + 2,90&middot;1.020 = 4.653 + 2.849 + 2.958 = <b>10.460</b></li>
+      <li>$P_P = \dfrac{12{.}521}{10{.}460} \approx 1{,}197$</li>
+    </ol>
+    <p><b>Ergebnis:</b> Paasche-Index &#x2248; 1,197 (Preissteigerung ca. 19,7 %). In diesem Beispiel liegen Laspeyres (1,196) und Paasche (1,197) sehr nah beieinander. <b>Interpretation:</b> Der aktuelle Warenkorb ist ca. 19,7 % teurer als zu Basisjahr-Preisen. Da P&#x1D47A; &#x2248; P&#x1D46C;, ist die Substitutionsverzerrung hier gering.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Schreibe immer beide Indizes in eine kombinierte Tabelle (p&#x2080;&middot;q&#x2080;, p&#x209C;&middot;q&#x2080;, p&#x2080;&middot;q&#x209C;, p&#x209C;&middot;q&#x209C;), dann lassen sich beide Indizes und der Umsatzindex direkt ablesen. Vergiss nie die <b>Interpretation</b> (x&nbsp;% Preissteigerung).</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln für die Klausur</h2>
+    <div class="formula">$$P_{0t}^{P} = \frac{\displaystyle\sum_{i=1}^{n} p_{t,i}\cdot q_{t,i}}{\displaystyle\sum_{i=1}^{n} p_{0,i}\cdot q_{t,i}}$$</div>
+    <p style="color:var(--muted);font-size:.9rem"><b>Merkhilfe Paasche:</b> Im Zähler <em>und</em> Nenner stehen die <b>Berichtsjahr-Mengen q&#x209C;</b> &mdash; nur die Preise unterscheiden sich (p&#x209C; oben, p&#x2080; unten). Merke: <b>L</b>aspeyres = <b>L</b>etzte (Basis-)Mengen; <b>P</b>aasche = <b>P</b>resent (aktuelle) Mengen.</p>
+  </div>
+
+  <div class="xlink">&#x1F517; <b>Zusammenhang:</b> <b>D1 Laspeyres</b> ist die Vorstufe: gleiche Formelstruktur, aber q&#x2080; statt q&#x209C;. &mdash; Der <b>Fisher-Index</b> (Def.&nbsp;5.7 des Skripts) mittelt geometrisch zwischen beiden: $P^{Fi} = \sqrt{P^L \cdot P^P}$. &mdash; Zusammen decken D1 und D2 die gesamte Klausuraufgabe&nbsp;5 ab.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#x1F9EE; Selbst rechnen</span> Beide Indizes für denselben Datensatz</h2>
+    <p class="scn"><b>Aufgabe:</b> Berechne für die drei Produkte aus D1 sowohl Laspeyres als auch Paasche:</p>
+    <table>
+      <tr><th>Produkt</th><th>p&#x2080;</th><th>p&#x209C;</th><th>q&#x2080;</th><th>q&#x209C;</th></tr>
+      <tr><td>P1</td><td>2,00</td><td>2,40</td><td>100</td><td>120</td></tr>
+      <tr><td>P2</td><td>5,00</td><td>5,50</td><td>50</td><td>45</td></tr>
+      <tr><td>P3</td><td>3,00</td><td>3,60</td><td>80</td><td>90</td></tr>
+    </table>
+    <p class="scn">Welcher Index ist höher? Warum? Interpretiere beide Ergebnisse.</p>
+    <p style="color:var(--muted);font-size:.86rem">Erst selbst rechnen &mdash; dann die Lösung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <p><b>Laspeyres (aus D1):</b> Zähler = 803, Nenner = 690 &rarr; P&#x1D46C; &#x2248; 1,164 (&#x2248; 16,4 % Preissteigerung)</p>
+      <ol>
+        <li><b>Paasche Zähler</b> &sum; p&#x209C;&middot;q&#x209C;: 2,40&middot;120 + 5,50&middot;45 + 3,60&middot;90 = 288 + 247,5 + 324 = <b>859,5</b></li>
+        <li><b>Paasche Nenner</b> &sum; p&#x2080;&middot;q&#x209C;: 2,00&middot;120 + 5,00&middot;45 + 3,00&middot;90 = 240 + 225 + 270 = <b>735</b></li>
+        <li>$P_P = \dfrac{859{,}5}{735} \approx 1{,}169$ (&#x2248; 16,9 % Preissteigerung)</li>
+      </ol>
+      <p><b>Vergleich:</b> P&#x1D47A; (1,169) &gt; P&#x1D46C; (1,164) &mdash; hier ist Paasche minimal höher. Das zeigt, dass die makroökonomische Tendenz P&#x1D47A; &#x2264; P&#x1D46C; kein Naturgesetz ist; bei konkreten Daten kann es auch umgekehrt liegen. Beide Werte liegen sehr nahe beieinander.</p>
+      <div class="diglead">&#x21AF; Wenn dein Ergebnis abweicht, prüfe:</div>
+      <details class="f"><summary>Paasche-Nenner: Hast du p&#x2080;&middot;q&#x209C; gerechnet (nicht p&#x2080;&middot;q&#x2080;)?</summary><div class="body">Im Paasche-Nenner stehen die <em>aktuellen</em> Mengen q&#x209C;, aber die <em>alten</em> Preise p&#x2080;. Dieser Schritt ist der häufigste Fehler beim Wechsel von Laspeyres auf Paasche.</div></details>
+      <details class="f"><summary>Hast du q&#x2080; und q&#x209C; vertauscht?</summary><div class="body">Laspeyres: Zähler + Nenner enthalten q&#x2080;. Paasche: Zähler + Nenner enthalten q&#x209C;. Merke: L-aspe(q&#x2080;) und P-aasche(q&#x209C;).</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#x1F4CB; Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+
+  <nav class="lessonnav">
+    <a class="nav prev" href="0015-d1-laspeyres.html">&larr; D1 Laspeyres</a>
+    <a class="nav up" href="landkarte-d.html">&#x2191; Übersicht D</a>
+    <a class="nav drill" href="../reference/transfer-drill-d.html">&#x2694; Prüfer-Drill</a>
+    <a class="nav next" href="0017-d3-gleitende-durchschnitte.html">D3 Gleitende Ø &rarr;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  var KEY="statistik";
+  var BLOCK="D", ATOM="D2";
+  var M=window.LP_MANIFEST;
+  var prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B3 &middot; Kovarianz</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .ex{background:rgba(255,209,102,.08);border-left:4px solid var(--gold);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.ex b{color:#ffe6a3}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}
+  details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}
+  details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}
+  details.term>summary::before{content:"Begriff: "}
+  details.term[open]>summary{border-bottom:1px solid #2a3157}
+  details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}
+  details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}
+  details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}
+  details.dig>summary::before{content:"tiefer graben -- "}
+  details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}.twocol .hbox{border-radius:12px;padding:.8rem 1rem;font-size:.9rem;background:rgba(110,168,254,.07);border:1px solid #34407a}.twocol .hbox h3{color:var(--accent);margin:.1rem 0 .35rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}.transfer .scn{font-size:.97rem;margin:.3rem 0}.transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}
+  details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}
+  details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}
+  details.ans>summary::before{content:"Losung aufdecken -- erst selbst rechnen! "}
+  details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}
+  details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}
+  details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}
+  details.f>summary::before{content:"Fehlerquelle: "}
+  details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+  table{width:100%;border-collapse:collapse;margin:.7rem 0;font-size:.92rem}
+  th{background:#1a1f35;color:var(--accent);padding:.4rem .7rem;border:1px solid #2a3157;text-align:center}
+  td{padding:.4rem .7rem;border:1px solid #2a3157;text-align:center}
+  @media(max-width:620px){.twocol{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik &middot; Block B &middot; Atom B3</div>
+  <h1>Kovarianz</h1>
+  <div class="src">Quelle: <b>Kapitel 3, Folien 143&ndash;151</b> &middot; Def. 3.15, Lemma 3.17 (Verschiebungssatz), Beispiel 3.19.</div>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 2 &middot; &bdquo;Spuren verknupfen&ldquo;</b> &rsaquo; Block B &rsaquo; <b style="color:#e8ebf5">B3 &middot; Kovarianz</b></div>
+
+  <div class="card scene">
+    <h2>&#127916; Werbeausgaben und Umsatz &mdash; wie bewegen sie sich zusammen?</h2>
+    <p>Die Detektei hat fur 5 Monate die Werbeausgaben $x$ (in 1.000 &euro;) und den Umsatz $y$ (in 10.000 &euro;) erhoben: $(2,4), (3,5), (5,8), (7,9), (8,10)$. Wenn x steigt, steigt y tendenziell auch. Wie misst man diesen gleichgerichteten Trend in <em>einer</em> Zahl?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Welches Ma&szlig; erfasst, ob zwei metrische Merkmale zusammen steigen oder fallen &mdash; und warum reicht die Varianz nicht?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Wenn Werbeausgaben von 2.000 auf 8.000 &euro; steigen und gleichzeitig der Umsatz von 40.000 auf 100.000 &euro; klettert: Ist das Produkt $(x_i - \bar x)(y_i - \bar y)$ fur diese Endpunkte positiv oder negativ?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Negativ &mdash; Werbeausgaben und Umsatz sind sehr verschieden</button>
+      <button class="pbtn" onclick="rev('r1')">Positiv &mdash; beide liegen oberhalb ihres Mittels</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Positiv.</b> Wenn $x_i > \bar x$ (hoch) und $y_i > \bar y$ (auch hoch), ist $(x_i - \bar x) > 0$ und $(y_i - \bar y) > 0$ &mdash; Produkt ist positiv (1. Quadrant). Das Mittel dieser Produkte ist genau die <b>Kovarianz</b> $s_{xy}$ (Def. 3.15). Positives Vorzeichen = gleichgerichteter Zusammenhang.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Kovarianz (Kap. 3, Def. 3.15 und Lemma 3.17)</h2>
+    <p style="font-size:1.05rem">Die <b>Kovarianz</b> zweier Merkmale X und Y ist das durchschnittliche Produkt der Abweichungen vom jeweiligen Mittelwert:</p>
+    <div class="formula">$$s_{xy} = \frac{1}{n} \sum_{i=1}^n (x_i - \bar x)(y_i - \bar y)$$</div>
+    <p>Gleichwertige Rechenformel (Verschiebungssatz, schneller bei vielen Daten):</p>
+    <div class="formula">$$s_{xy} = \frac{1}{n} \sum_{i=1}^n x_i y_i - \bar x \cdot \bar y$$</div>
+    <details class="term"><summary>Kovarianz $s_{xy}$</summary>
+      <div class="body">Misst die gemeinsame lineare Tendenz zweier metrischer Merkmale. Positiv = gleichgerichtet, negativ = gegengerichtet, null = kein linearer Zusammenhang.<span class="warum">Warum wichtig: Baustein fur Korrelation (B4) und Regressionssteigung (C1).</span></div>
+    </details>
+    <div class="myth"><b>Denkfehler:</b> Eine gro&szlig;e Kovarianz bedeutet NICHT einen starken Zusammenhang. Sie hangt von den Einheiten ab. Umrechnung von km in m multipliziert die Kovarianz mit 1000. Deshalb normiert man zum Korrelationskoeffizienten r (B4).</div>
+    <details class="dig"><summary>warum der Verschiebungssatz schneller ist</summary>
+      <div class="body">Direktformel: fur jedes $i$ erst $x_i - \bar x$ und $y_i - \bar y$ berechnen, dann multiplizieren &mdash; viele Zwischenschritte. Verschiebungssatz: erst $\sum x_i y_i$ (eine Spalte), dann $\bar x \cdot \bar y$ abziehen &mdash; nur eine zusatzliche Rechenoperation. Beweis per Ausmultiplizieren (Lemma 3.17 im Skript).
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Wie / Konzept</span> So berechnet man die Kovarianz</h2>
+    <ol>
+      <li><b>Mittelwerte berechnen:</b> $\bar x = \frac{1}{n}\sum x_i$, $\bar y = \frac{1}{n}\sum y_i$.</li>
+      <li><b>Verschiebungssatz:</b> $s_{xy} = \frac{1}{n}\sum x_i y_i - \bar x \cdot \bar y$. Dazu $\sum x_i y_i$ als Spaltensumme des Produkts berechnen.</li>
+      <li><b>Vorzeichen interpretieren:</b> $s_{xy} > 0$ &rarr; gleichgerichtet; $s_{xy} < 0$ &rarr; gegengerichtet; $s_{xy} = 0$ &rarr; kein linearer Zusammenhang (aber nichtlinearer moglicherweise doch!).</li>
+    </ol>
+    <div class="twocol">
+      <div class="hbox"><h3>Varianz als Sonderfall</h3>Setzt man $y_i = x_i$, ergibt sich $s_{xx} = s_x^2$ (Varianz von X). Kovarianz verallgemeinert die Varianz auf zwei Merkmale (A5).</div>
+      <div class="hbox"><h3>Lineare Transformation</h3>$s_{\tilde x, \tilde y} = b_1 \cdot b_2 \cdot s_{xy}$ bei $\tilde x = a_1 + b_1 x$, $\tilde y = a_2 + b_2 y$ (Lemma 3.18). Vorzeichen hangt von $b_1 \cdot b_2$ ab.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Schritt fur Schritt: Kovarianz berechnen</h2>
+    <p><b>Gegeben:</b> $n=5$ Monate; Werbeausgaben $x$ (in Tausend Euro): $2, 3, 5, 7, 8$; Umsatz $y$ (in Zehntausend Euro): $4, 5, 8, 9, 10$.</p>
+    <p><b>Gesucht:</b> Kovarianz $s_{xy}$.</p>
+    <ol>
+      <li><b>Mittelwerte:</b>
+        $$\bar x = \frac{2+3+5+7+8}{5} = \frac{25}{5} = 5{,}0 \qquad \bar y = \frac{4+5+8+9+10}{5} = \frac{36}{5} = 7{,}2$$
+      </li>
+      <li><b>Hilfstabelle</b> fur den Verschiebungssatz ($x_i \cdot y_i$):
+        <table>
+          <tr><th>$i$</th><th>$x_i$</th><th>$y_i$</th><th>$x_i \cdot y_i$</th></tr>
+          <tr><td>1</td><td>2</td><td>4</td><td>8</td></tr>
+          <tr><td>2</td><td>3</td><td>5</td><td>15</td></tr>
+          <tr><td>3</td><td>5</td><td>8</td><td>40</td></tr>
+          <tr><td>4</td><td>7</td><td>9</td><td>63</td></tr>
+          <tr><td>5</td><td>8</td><td>10</td><td>80</td></tr>
+          <tr><td><b>Summe</b></td><td>25</td><td>36</td><td>206</td></tr>
+        </table>
+      </li>
+      <li><b>Kovarianz per Verschiebungssatz:</b>
+        $$s_{xy} = \frac{1}{n}\sum x_i y_i - \bar x \cdot \bar y = \frac{206}{5} - 5{,}0 \cdot 7{,}2 = 41{,}2 - 36{,}0 = 5{,}2$$
+      </li>
+    </ol>
+    <p><b>Ergebnis:</b> $s_{xy} = 5{,}2 > 0$ &rarr; positiver (gleichgerichteter) Zusammenhang: hoh e Werbeausgaben gehen mit hohem Umsatz einher.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> In der Klausur werden oft nur die Summen $\sum x_i$, $\sum y_i$, $\sum x_i y_i$, $\sum x_i^2$, $\sum y_i^2$ angegeben (wie Probeklausur Aufg. 4). Dann direkt Verschiebungssatz anwenden &mdash; nicht einzelne Abweichungen $(x_i - \bar x)$ berechnen.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Formel-Anker</span> Die Formeln fur die Klausur</h2>
+    <div class="formula">
+      $$s_{xy} = \frac{1}{n}\sum_{i=1}^n (x_i - \bar x)(y_i - \bar y) = \frac{1}{n}\sum_{i=1}^n x_i y_i - \bar x \cdot \bar y$$
+    </div>
+    <p style="color:var(--muted);font-size:.9rem">Deskriptive Statistik: <b>1/n</b> (nicht 1/(n-1)). Vorzeichen zeigt Richtung. Grosse hangt von Einheiten ab &rarr; nicht direkt vergleichbar. $s_{xy} = s_{yx}$ (symmetrisch).</p>
+  </div>
+
+  <div class="xlink">&#128279; <b>Zusammenhang:</b> B3 baut auf &rarr; <b>A5</b> (Varianz als Sonderfall $s_{xx} = s_x^2$). B3 liefert den Zahler fur &rarr; <b>B4</b> (Korrelation $r = s_{xy}/(s_x \cdot s_y)$) und die Regressionssteigung &rarr; <b>C1</b> ($b = s_{xy}/s_x^2$). Ohne B3 geht weder B4 noch C1.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">&#129518; Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Fur $n=5$ Personen liegen Lerndauer $x$ (in Stunden) und Klausurergebnis $y$ (in Punkten) vor: $(1,3)$, $(2,4)$, $(3,2)$, $(4,5)$, $(5,6)$. Berechne die Kovarianz $s_{xy}$ mit dem Verschiebungssatz.</p>
+    <p class="hint">Erst selbst rechnen &mdash; dann aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li><b>Mittelwerte:</b> $\bar x = (1+2+3+4+5)/5 = 3{,}0$, $\bar y = (3+4+2+5+6)/5 = 4{,}0$.</li>
+        <li><b>$\sum x_i y_i$:</b> $1\cdot3 + 2\cdot4 + 3\cdot2 + 4\cdot5 + 5\cdot6 = 3+8+6+20+30 = 67$.</li>
+        <li><b>Kovarianz:</b> $s_{xy} = 67/5 - 3{,}0 \cdot 4{,}0 = 13{,}4 - 12{,}0 = 1{,}4$.</li>
+      </ol>
+      <p><b>Ergebnis:</b> $s_{xy} = 1{,}4 > 0$ &mdash; positiver Zusammenhang: mehr Lernen &rarr; mehr Punkte.</p>
+      <div class="diglead">Wenn dein Ergebnis abweicht, prufe:</div>
+      <details class="f"><summary>Produkte $x_i \cdot y_i$ falsch</summary><div class="body">Jedes Paar einzeln multiplizieren und aufaddieren. Kontrolle: $n \cdot \bar x \cdot \bar y = 5 \cdot 3 \cdot 4 = 60 \ne \sum x_i y_i$ (naturlich verschieden, das ist der Punkt).</div></details>
+      <details class="f"><summary>1/(n-1) statt 1/n verwendet</summary><div class="body">In der deskriptiven Statistik immer $\frac{1}{n}$. Der korrigierte Schatz $\frac{1}{n-1}$ kommt erst in Block F (Parameterschatzung).</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Fur KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0009-b2-chi-quadrat-kontingenz.html">&larr; B2 Chi-Quadrat</a>
+    <a class="nav up" href="landkarte-b.html">&#8593; Ubersicht Block B</a>
+    <a class="nav drill" href="../reference/transfer-drill-b.html">&#9876; Pruf-Drill</a>
+    <a class="nav next" href="0011-b4-korrelation-bravais-pearson.html">B4 Korrelation &rarr;</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="B", ATOM="B3";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

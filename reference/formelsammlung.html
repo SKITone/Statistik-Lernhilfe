@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formelsammlung · Statistik · Daten-Detektei</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,sans-serif;padding:2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .85rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .subtitle{color:var(--muted);margin:0 0 1.6rem;font-size:.95rem}
+  /* Karten */
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.2rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .9rem;font-size:1.15rem;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;border-bottom:1px solid #2a3157;padding-bottom:.6rem}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  /* Formel-Zeilen */
+  .fblock{margin:.55rem 0;padding:.7rem 1rem;background:#10142a;border:1px solid #2a3157;border-radius:10px}
+  .fblock.hi{border-left:3px solid var(--gold)}
+  .fblock.warn{border-left:3px solid var(--bad)}
+  .fname{font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
+  .fnote{font-size:.83rem;color:var(--muted);margin-top:.3rem}
+  /* Zweispaltig */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  @media(max-width:560px){.two{grid-template-columns:1fr}}
+  /* Abgrenzungsbox */
+  .abgr{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82;border-radius:10px;padding:.65rem 1rem;margin:.6rem 0;font-size:.9rem}
+  .abgr b{color:var(--gold)}
+  /* Tabelle */
+  .ftab{width:100%;border-collapse:collapse;font-size:.88rem;margin:.4rem 0}
+  .ftab th{background:#10142a;color:var(--accent);text-align:left;padding:.4rem .6rem;border-bottom:1px solid #2a3157;font-weight:700}
+  .ftab td{padding:.38rem .6rem;border-bottom:1px solid #1a2040;vertical-align:top}
+  .ftab tr:last-child td{border-bottom:none}
+  /* Druck */
+  @media print{
+    body{background:white;color:#111;padding:.5rem}
+    .chip{display:none}
+    .card{break-inside:avoid;border:1px solid #ccc;box-shadow:none}
+    .fblock{background:#f8f8f8;border-color:#ddd}
+    .abgr{background:#f0f4ff;border-color:#aab}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="chip">
+    <a href="dashboard.html">&#8617; Werk</a>
+    <span>Formelsammlung · Statistik</span>
+    <a href="karteikarten.html">&#x1F0CF; Karteikarten</a>
+  </div>
+  <div class="kicker">Daten-Detektei &middot; Spickzettel</div>
+  <h1>Formelsammlung Statistik</h1>
+  <p class="subtitle">Alle Klausur-relevanten Formeln &mdash; thematisch geordnet, mit KaTeX gesetzt. Deskriptive Varianz: $\tfrac{1}{n}$ &middot; Induktive (korrigierte) Varianz: $\tfrac{1}{n-1}$.</p>
+
+  <!-- ═══════════════════════════════════ BLOCK A: LAGE ═══════════════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block A</span> Lagema&szlig;e</h2>
+
+    <div class="fblock hi">
+      <div class="fname">Arithmetisches Mittel</div>
+      $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Median (Zentralwert)</div>
+      $$\tilde{x} = \begin{cases} x_{[(n+1)/2]} & \text{n ungerade} \\ \tfrac{1}{2}\!\left(x_{[n/2]}+x_{[n/2+1]}\right) & \text{n gerade}\end{cases}$$
+      <div class="fnote">Robust gegen Ausrei&szlig;er. $x_{[i]}$ = $i$-te geordnete Beobachtung.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Geometrisches Mittel</div>
+      $$\bar{x}_\text{Geo} = \sqrt[n]{\prod_{i=1}^{n} x_i} = \left(\prod_{i=1}^{n} x_i\right)^{1/n}$$
+      <div class="fnote">Geeignet f&uuml;r Wachstumsraten; nur f&uuml;r positive Werte.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">$p$-Quantil $\tilde{x}_p$</div>
+      $$\tilde{x}_p = x_{[\lceil n\cdot p \rceil]}$$
+      <div class="fnote">Median = $\tilde{x}_{0{,}5}$; Quartile: $Q_1=\tilde{x}_{0{,}25}$, $Q_3=\tilde{x}_{0{,}75}$.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Spannweite &amp; Quartilsabstand</div>
+      $$R = x_{(n)} - x_{(1)}, \qquad IQR = Q_3 - Q_1$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Mittel f&uuml;r gruppierte Daten (Klassen)</div>
+      $$\bar{x} = \frac{1}{n}\sum_{k=1}^{K} n_k \bar{x}_k$$
+      <div class="fnote">$n_k$ = Klassenbesetzung, $\bar{x}_k$ = Klassenmitte.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ STREUUNG ═══════════════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block A</span> Streuungsma&szlig;e</h2>
+
+    <div class="abgr">
+      <b>Wichtige Unterscheidung:</b> Die <b>deskriptive</b> Varianz teilt durch $n$ (beschreibt nur die vorliegenden Daten). Die <b>induktive / korrigierte</b> Stichprobenvarianz teilt durch $n-1$ (sch&auml;tzt die Populationsvarianz erwartungstreu).
+    </div>
+
+    <div class="two">
+      <div class="fblock hi">
+        <div class="fname">Varianz &mdash; deskriptiv (unkorrigiert, $\tfrac{1}{n}$)</div>
+        $$s^2 = \frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})^2 = \frac{1}{n}\sum_{i=1}^{n}x_i^2 - \bar{x}^2$$
+        <div class="fnote">Verschiebungssatz (rechte Seite) = Rechentrick.</div>
+      </div>
+      <div class="fblock warn">
+        <div class="fname">Varianz &mdash; induktiv / korrigiert ($\tfrac{1}{n-1}$)</div>
+        $$\check{s}^2 = s^{*2} = \frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2$$
+        <div class="fnote">Erwartungstreu f&uuml;r $\sigma^2$; benutzen in Block F &amp; G.</div>
+      </div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Standardabweichung &amp; Variationskoeffizient</div>
+      $$s = \sqrt{s^2}, \qquad v = \frac{s}{\bar{x}}$$
+      <div class="fnote">$v$ ist einheitenlos &rarr; Vergleich verschiedener Einheiten m&ouml;glich.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Streuungszerlegung (klassierte Daten)</div>
+      $$s^2 = \underbrace{\frac{1}{n}\sum_{k=1}^{K} n_k s_k^2}_{\text{interne Streuung}} + \underbrace{\frac{1}{n}\sum_{k=1}^{K} n_k(\bar{x}_k - \bar{x})^2}_{\text{externe Streuung}}$$
+      <div class="fnote">Gesamtstreuung = within + between. Probeklausur Aufg. 2.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Lineare Transformation $y_i = a + b\,x_i$</div>
+      $$\bar{y} = a + b\,\bar{x}, \qquad s_y^2 = b^2\,s_x^2$$
+    </div>
+  </div>
+
+  <!-- ═════════════════════════════ SCHIEFE &amp; MOMENTE ═════════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block A</span> Momente, Schiefe &amp; W&ouml;lbung</h2>
+
+    <div class="fblock">
+      <div class="fname">Nicht-zentrierte / zentrierte Momente (deskriptiv)</div>
+      $$\hat{m}_k = \frac{1}{n}\sum_{i=1}^{n} x_i^k, \qquad \hat{M}_k = \frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^k$$
+      <div class="fnote">$\hat{m}_1 = \bar{x}$; $\hat{M}_2 = s^2$ (unkorrigiert).</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Schiefe (Moment-basiert)</div>
+      $$\gamma_1 = \frac{\hat{M}_3}{\hat{M}_2^{3/2}}, \qquad \text{Faustregeln: } \bar{x}>\tilde{x} \Rightarrow \text{rechtsschief}$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Quantilskoeffizient der Schiefe</div>
+      $$\gamma_{1,Q}(p) = \frac{(z_{1-p}-\tilde{x}_\text{Med}) - (\tilde{x}_\text{Med}-z_p)}{z_{1-p}-z_p}$$
+      <div class="fnote">$z_p$ = $p$-Quantil; h&auml;ufig $p=0{,}25$.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">W&ouml;lbung (Kurtosis)</div>
+      $$\gamma_2 = \frac{\hat{M}_4}{\hat{M}_2^2}$$
+      <div class="fnote">Normalverteilung: $\gamma_2 = 3$.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ BIVARIATE DATEN / KORRELATION ═══════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block B</span> Bivariate Daten &amp; Korrelation</h2>
+
+    <div class="fblock">
+      <div class="fname">Erwartete H&auml;ufigkeiten (bei Unabh&auml;ngigkeit)</div>
+      $$\tilde{h}_{ij} = \frac{h_{i\cdot}\cdot h_{\cdot j}}{n}$$
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Chi-Quadrat-Koeffizient</div>
+      $$\chi^2 = \sum_{k=1}^{K}\sum_{l=1}^{L}\frac{(h_{kl}-\tilde{h}_{kl})^2}{\tilde{h}_{kl}}$$
+    </div>
+
+    <div class="two">
+      <div class="fblock">
+        <div class="fname">Phi-Koeffizient</div>
+        $$\Phi = \sqrt{\frac{\chi^2}{n}}$$
+      </div>
+      <div class="fblock">
+        <div class="fname">Cram&eacute;r-V</div>
+        $$V = \sqrt{\frac{\chi^2}{n\cdot(\min\{K,L\}-1)}}$$
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="fblock">
+        <div class="fname">Pearson-Kontingenzkoeffizient</div>
+        $$C = \sqrt{\frac{\chi^2}{\chi^2+n}}$$
+      </div>
+      <div class="fblock">
+        <div class="fname">Korrigierter Kontingenzkoeffizient</div>
+        $$C^* = \frac{C}{\sqrt{\dfrac{\min\{K,L\}-1}{\min\{K,L\}}}}$$
+      </div>
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Kovarianz</div>
+      $$s_{xy} = \frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y}) = \frac{1}{n}\sum_{i=1}^{n}x_i y_i - \bar{x}\,\bar{y}$$
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Bravais-Pearson-Korrelationskoeffizient</div>
+      $$r_{xy} = \frac{s_{xy}}{s_x \cdot s_y} \in [-1,\,1]$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Spearman-Rangkorrelation</div>
+      $$r_\text{Sp} = \frac{s_{\mathrm{rg}(x),\,\mathrm{rg}(y)}}{s_{\mathrm{rg}(x)}\cdot s_{\mathrm{rg}(y)}} = 1 - \frac{6\displaystyle\sum_{i=1}^{n}(\mathrm{rg}(x_i)-\mathrm{rg}(y_i))^2}{n(n^2-1)}$$
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ REGRESSION ═══════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block C</span> Lineare Regression (deskriptiv)</h2>
+
+    <div class="fblock hi">
+      <div class="fname">KQ-Regressionsgerade</div>
+      $$\hat{y} = \hat{a} + \hat{b}\,x, \qquad \hat{b} = \frac{s_{xy}}{s_x^2}, \qquad \hat{a} = \bar{y} - \hat{b}\,\bar{x}$$
+      <div class="fnote">Die Gerade geht immer durch $(\bar{x},\bar{y})$.</div>
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Bestimmtheitsma&szlig; $R^2$</div>
+      $$R^2 = \hat{b}^2 \cdot \frac{s_x^2}{s_y^2} = r_{xy}^2 \in [0,\,1]$$
+      <div class="fnote">$R^2=0$ wenn $\hat{b}=0$ (horizontale Gerade); $R^2=1$ perfekter linearer Fit.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ INDIZES ═══════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block D</span> Preisindizes</h2>
+
+    <div class="fblock hi">
+      <div class="fname">Laspeyres-Preisindex (Basisjahr-Mengen)</div>
+      $$P_{0t}^L = \frac{\displaystyle\sum_{i=1}^{n} p_{t,i}\,q_{0,i}}{\displaystyle\sum_{i=1}^{n} p_{0,i}\,q_{0,i}}$$
+      <div class="fnote">Warenkorb aus dem Basisjahr $0$ wird festgehalten.</div>
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Paasche-Preisindex (Berichtsjahr-Mengen)</div>
+      $$P_{0t}^P = \frac{\displaystyle\sum_{i=1}^{n} p_{t,i}\,q_{t,i}}{\displaystyle\sum_{i=1}^{n} p_{0,i}\,q_{t,i}}$$
+      <div class="fnote">Warenkorb wird j&auml;hrlich aktualisiert. I. d. R. $P^L \ge P^P$.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Fisher-Index (geometrisches Mittel)</div>
+      $$P_{0t}^F = \sqrt{P_{0t}^L \cdot P_{0t}^P}$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Umsatzindex</div>
+      $$U_{0t} = \frac{\displaystyle\sum_{i=1}^{n} p_{t,i}\,q_{t,i}}{\displaystyle\sum_{i=1}^{n} p_{0,i}\,q_{0,i}}$$
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ ZEITREIHEN ═══════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block D</span> Zeitreihenanalyse</h2>
+
+    <div class="fblock hi">
+      <div class="fname">Gleitende Durchschnitte (Ordnung $k = 2m+1$, ungerade)</div>
+      $$g_t = \frac{1}{2m+1}\sum_{i=-m}^{m} y_{t+i}$$
+      <div class="fnote">Randwerte gehen verloren. Ord. 3: $g_t=\tfrac{1}{3}(y_{t-1}+y_t+y_{t+1})$.</div>
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Exponentielles Gl&auml;tten</div>
+      $$g_t = \alpha\,y_t + (1-\alpha)\,g_{t-1}, \qquad g_1 = y_1, \quad \alpha\in[0,1]$$
+      <div class="fnote">Gro&szlig;es $\alpha$ = reaktiv/nah an Daten; kleines $\alpha$ = tr&auml;ge/gegl&auml;ttet.</div>
+    </div>
+  </div>
+
+  <!-- ═════════════════════ WAHRSCHEINLICHKEIT / VERTEILUNGEN ═════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block E</span> Wahrscheinlichkeit &amp; Verteilungen</h2>
+
+    <div class="fblock">
+      <div class="fname">Erwartungswert &amp; Varianz (diskrete ZV)</div>
+      $$E(X) = \sum_{i} x_i\,P(X=x_i), \qquad \mathrm{Var}(X) = E(X^2) - [E(X)]^2$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Erwartungswert &amp; Varianz (stetige ZV)</div>
+      $$E(X) = \int_{-\infty}^{\infty} x\,f_X(x)\,dx, \qquad \mathrm{Var}(X) = \int_{-\infty}^{\infty} x^2 f_X(x)\,dx - [E(X)]^2$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Rechenregeln (lineare Transformation)</div>
+      $$E(aX+b) = a\,E(X)+b, \qquad \mathrm{Var}(aX+b) = a^2\,\mathrm{Var}(X)$$
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Binomialverteilung $X\sim B(n,p)$</div>
+      $$P(X=k) = \binom{n}{k}\,p^k\,(1-p)^{n-k}$$
+      $$E(X) = np, \qquad \mathrm{Var}(X) = np(1-p)$$
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Normalverteilung &amp; $z$-Standardisierung</div>
+      $$X\sim N(\mu,\sigma^2), \quad Z = \frac{X-\mu}{\sigma}\sim N(0,1)$$
+      $$F_X(x) = P(X\le x) = \Phi\!\left(\frac{x-\mu}{\sigma}\right)$$
+      $$\Phi(-z) = 1 - \Phi(z), \qquad x_p = \mu + z_p\,\sigma$$
+      <div class="fnote">$z_{0{,}975}=1{,}96$; $z_{0{,}95}=1{,}645$; $z_{0{,}9}=1{,}282$ (aus Tabelle).</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Nicht-zentrale Momente / zentrierte Momente (ZV)</div>
+      $$E(X^k) = \sum_i x_i^k\,P(X=x_i), \qquad E\!\left[(X-EX)^k\right] = \sum_i (x_i-EX)^k\,P(X=x_i)$$
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ SCHA&#776;TZEN ═══════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block F</span> Parameterscha&#776;tzung</h2>
+
+    <div class="abgr">
+      <b>Korrigierte Stichprobenvarianz</b> $\check{s}^2 = \frac{1}{n-1}\sum(x_i-\bar{x})^2$ sch&auml;tzt $\sigma^2$ <b>erwartungstreu</b>. Deshalb $n-1$ im Nenner &mdash; nicht $n$.
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Konfidenzintervall f&uuml;r $\mu$ &mdash; $\sigma^2$ bekannt (GG normalverteilt oder $n\ge 30$)</div>
+      $$\bar{x} \pm z_{1-\alpha/2}\,\frac{\sigma}{\sqrt{n}}$$
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Konfidenzintervall f&uuml;r $\mu$ &mdash; $\sigma^2$ unbekannt (GG normalverteilt)</div>
+      $$\bar{x} \pm t_{n-1;\,1-\alpha/2}\,\frac{\check{s}}{\sqrt{n}}$$
+      <div class="fnote">$t$-Quantile aus der $t$-Verteilungstabelle, $n-1$ Freiheitsgrade.</div>
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Konfidenzintervall f&uuml;r $\sigma^2$ (GG normalverteilt)</div>
+      $$\left[\frac{(n-1)\,\check{s}^2}{\chi^2_{n-1;\,1-\alpha/2}},\quad \frac{(n-1)\,\check{s}^2}{\chi^2_{n-1;\,\alpha/2}}\right]$$
+      <div class="fnote">Asymmetrisch! $\chi^2$-Quantile aus der $\chi^2$-Tabelle, $n-1$ Freiheitsgrade.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ TESTEN ═══════════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block G</span> Hypothesentests (Lagealternativen)</h2>
+
+    <div class="abgr">
+      Entscheidungsregel: $p$-Wert $\le\alpha$ &Rightarrow; $H_0$ verwerfen. Fehler 1. Art $\alpha$ = Signifikanzniveau; Fehler 2. Art $\beta$ = Wahrscheinlichkeit, $H_0$ nicht zu verwerfen, obwohl falsch.
+    </div>
+
+    <table class="ftab">
+      <tr>
+        <th>Voraussetzungen</th>
+        <th>Pr&uuml;fgr&ouml;&szlig;e $G$</th>
+        <th>Verteilung</th>
+      </tr>
+      <tr>
+        <td>Normalverteilung, $\sigma^2$ bekannt</td>
+        <td>$G = \dfrac{\bar{X}-\mu_0}{\sigma_X/\sqrt{n}}$</td>
+        <td>$N(0,1)$ (Gau&szlig;-Test)</td>
+      </tr>
+      <tr>
+        <td>Normalverteilung, $\sigma^2$ unbekannt</td>
+        <td>$G = \dfrac{\bar{X}-\mu_0}{\check{S}_X/\sqrt{n}}$</td>
+        <td>$t(n-1)$ ($t$-Test)</td>
+      </tr>
+      <tr>
+        <td>Kein Verteil.-voraus., $\sigma^2$ bekannt, $n\ge30$</td>
+        <td>$G = \dfrac{\bar{X}-\mu_0}{\sigma_X/\sqrt{n}}$</td>
+        <td>$N(0,1)$ (approx.)</td>
+      </tr>
+      <tr>
+        <td>Kein Verteil.-voraus., $\sigma^2$ unbekannt, $n\ge30$</td>
+        <td>$G = \dfrac{\bar{X}-\mu_0}{\check{S}_X/\sqrt{n}}$</td>
+        <td>$N(0,1)$ (approx.)</td>
+      </tr>
+    </table>
+
+    <div class="fblock">
+      <div class="fname">Approximativer Binomialtest</div>
+      $$G = \frac{\bar{X}-\pi_0}{\sqrt{\pi_0(1-\pi_0)/n}} \sim N(0,1)$$
+      <div class="fnote">Voraussetzung: $n\pi_0\ge5$ und $n(1-\pi_0)\ge5$.</div>
+    </div>
+
+    <div class="fblock">
+      <div class="fname">$\chi^2$-Unabh&auml;ngigkeitstest</div>
+      $$G = \sum_{k=1}^{K}\sum_{l=1}^{L}\frac{(N_{kl}-\tilde{N}_{kl})^2}{\tilde{N}_{kl}} \sim \chi^2\!\big((K-1)(L-1)\big)$$
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ VERGLEICH ZWEIER STICHPROBEN ═══════════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block G</span> Vergleich zweier Erwartungswerte ($H_0:\mu_X=\mu_Y$)</h2>
+
+    <table class="ftab">
+      <tr>
+        <th>Voraussetzungen</th>
+        <th>Pr&uuml;fgr&ouml;&szlig;e $G$</th>
+        <th>Verteilung</th>
+      </tr>
+      <tr>
+        <td>Normalvert., $\sigma_X^2$, $\sigma_Y^2$ bekannt</td>
+        <td>$\dfrac{\bar{X}-\bar{Y}-\delta_0}{\sqrt{\sigma_X^2/n+\sigma_Y^2/m}}$</td>
+        <td>$N(0,1)$</td>
+      </tr>
+      <tr>
+        <td>Kein Voraus., $\sigma_X^2$, $\sigma_Y^2$ bekannt, $n,m\ge30$</td>
+        <td>$\dfrac{\bar{X}-\bar{Y}-\delta_0}{\sqrt{\sigma_X^2/n+\sigma_Y^2/m}}$</td>
+        <td>$N(0,1)$ (approx.)</td>
+      </tr>
+      <tr>
+        <td>Kein Voraus., $\sigma_X^2$, $\sigma_Y^2$ unbekannt, $n,m\ge30$</td>
+        <td>$\dfrac{\bar{X}-\bar{Y}-\delta_0}{\sqrt{\check{S}_X^2/n+\check{S}_Y^2/m}}$</td>
+        <td>$N(0,1)$ (approx.)</td>
+      </tr>
+      <tr>
+        <td>Normalvert., $\sigma_X^2=\sigma_Y^2$ unbekannt (gleich)</td>
+        <td>$\dfrac{\bar{X}-\bar{Y}-\delta_0}{\breve{S}\sqrt{1/n+1/m}}$</td>
+        <td>$t(n+m-2)$</td>
+      </tr>
+    </table>
+    <div class="fblock">
+      <div class="fname">Gepoolte Varianz</div>
+      $$\breve{S}^2 = \frac{(n-1)\check{S}_X^2 + (m-1)\check{S}_Y^2}{n+m-2}$$
+    </div>
+  </div>
+
+  <!-- ═════════════════ INDUKTIVE REGRESSION (Block H) ═════════════════ -->
+  <div class="card">
+    <h2><span class="tag">Block H</span> Induktive lineare Regression</h2>
+
+    <div class="fblock">
+      <div class="fname">Residualvarianz (Sch&auml;tzer f&uuml;r $\sigma^2$)</div>
+      $$\hat{\sigma}^2 = \frac{1}{n-2}\sum_{i=1}^{n}\hat{\varepsilon}_i^2 = \frac{n}{n-2}\!\left(s_y^2 - \hat{\beta}\,s_{xy}\right)$$
+      <div class="fnote">$\hat{\varepsilon}_i = y_i - \hat{\alpha} - \hat{\beta}\,x_i$ (Residuen).</div>
+    </div>
+
+    <div class="two">
+      <div class="fblock">
+        <div class="fname">Varianz von $\hat{\alpha}$</div>
+        $$\hat{\sigma}^2_{\hat{\alpha}} = \hat{\sigma}^2\cdot\frac{\sum_{i=1}^{n}x_i^2}{n\displaystyle\sum_{i=1}^{n}x_i^2 - n^2\bar{x}^2}$$
+      </div>
+      <div class="fblock">
+        <div class="fname">Varianz von $\hat{\beta}$</div>
+        $$\hat{\sigma}^2_{\hat{\beta}} = \frac{\hat{\sigma}^2}{\displaystyle\sum_{i=1}^{n}x_i^2 - n\bar{x}^2}$$
+      </div>
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Hypothesentests (Koeffizienten)</div>
+      $$G_\alpha = \frac{\hat{\alpha}-\alpha_0}{\hat{\sigma}_{\hat{\alpha}}} \sim t(n-2), \qquad G_\beta = \frac{\hat{\beta}-\beta_0}{\hat{\sigma}_{\hat{\beta}}} \sim t(n-2)$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Test auf Varianz</div>
+      $$G_{\sigma^2} = (n-2)\cdot\frac{\hat{\sigma}^2}{\sigma_0^2} \sim \chi^2(n-2)$$
+    </div>
+
+    <div class="fblock hi">
+      <div class="fname">Konfidenzintervalle der Koeffizienten</div>
+      $$\hat{\alpha} \pm \hat{\sigma}_{\hat{\alpha}}\,t_{1-\alpha_0/2}(n-2), \qquad \hat{\beta} \pm \hat{\sigma}_{\hat{\beta}}\,t_{1-\alpha_0/2}(n-2)$$
+    </div>
+
+    <div class="fblock">
+      <div class="fname">Hilfsgr&ouml;&szlig;e f&uuml;r Berechnungen</div>
+      $$\bar{x}=\frac{1}{n}\sum x_i, \quad s_x^2 = \frac{1}{n}\sum x_i^2 - \bar{x}^2, \quad s_{xy}=\frac{1}{n}\sum x_i y_i - \bar{x}\bar{y}$$
+    </div>
+  </div>
+
+  <p style="color:var(--muted);font-size:.8rem;text-align:center;margin-top:2rem">
+    Statistik &middot; Daten-Detektei &middot; Lernpaket v2.3 &mdash; Stand 2026-06-28
+  </p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Übersicht · Block B — Bivariate Daten / Zusammenhang</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .why{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.why b{color:var(--gold)}
+  .atoms{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+  .atom{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:baseline;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.55rem .85rem}
+  .atom .id{color:var(--accent);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .atom .d{font-size:.93rem}.atom .d .s{color:var(--muted);font-size:.84rem}
+  .star{color:var(--gold)}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.up{border-left:4px solid var(--accent)}.lk.fwd{border-left:4px solid var(--good)}.lk.warn{border-left:4px solid var(--bad)}
+  .lk b{color:var(--ink)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  a.atom{text-decoration:none;color:inherit;cursor:pointer}a.atom:hover{border-color:var(--accent)}
+  .atom .go{color:var(--good);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .lknav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0 0}
+  .lknav a{text-decoration:none;font-weight:600;padding:.55rem .9rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lknav a:hover{border-color:var(--accent)}
+  .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block B &middot; Ubersicht</span></div>
+  <div class="kicker">Modul Statistik &middot; Block B &middot; Ubersicht (Ebene 1)</div>
+  <h1>Bivariate Daten &mdash; Spuren verknupfen <span class="star">&#x1F534;</span></h1>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 2 &middot; &bdquo;Spuren verknupfen&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block B &mdash; Uberblick</b></div>
+
+  <div class="card">
+    <h2><span class="tag">Worum geht's</span> Der Block in 2 Satzen</h2>
+    <p>Block B fragt: <b>Hangen zwei Merkmale zusammen?</b> Fur nominale Merkmale (z. B. Wohnort und Beruf) messen wir den Zusammenhang uber Kontingenztabellen und den <b>&chi;&sup2;-Koeffizienten</b>; fur metrische Merkmale (z. B. Werbung und Umsatz) nutzen wir <b>Kovarianz und Bravais-Pearson-Korrelation</b>. Beide Zugange enden in einer normierten Kennzahl zwischen 0 und 1 (bzw. &minus;1 und +1), die Starke und Richtung des Zusammenhangs beschreibt.</p>
+  </div>
+
+  <div class="card why">
+    <h2><span class="tag" style="background:#3a2a57;color:#ffe6a3">Warum</span> Wann und wozu braucht man das?</h2>
+    <p>In der Detektei reicht es nicht, einzelne Spuren zu beschreiben (Block A) &mdash; die <b>entscheidende Frage ist, ob zwei Spuren zusammenhangen</b>. Ob Wohnort die Religionszugehorigkeit vorhersagt (nominal &rarr; B2), ob Werbeausgaben den Umsatz treiben (metrisch &rarr; B3/B4), ob Skalenniveau und Maßzahl zusammenpassen (nominal &ne; metrisch) &mdash; das ist Klausur-Stoff mit <b>18 Punkten in Aufgabe 3</b>. Ohne Block B kann man auch Regression (Block C) nicht verstehen, denn der Korrelationskoeffizient r ist die Wurzel des Bestimmthei tsmaßes R&sup2;.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Der Weg</span> Die 4 Atome dieses Blocks</h2>
+    <p style="color:var(--muted);font-size:.92rem">Fur nominale Merkmale: B1 &rarr; B2. Fur metrische Merkmale: B3 &rarr; B4. Dann laufen beide Strange in Block C zusammen.</p>
+    <div class="atoms">
+      <a class="atom" href="0008-b1-kontingenztabelle.html"><span class="id">B1 <span class="star">&#9733;</span></span><div class="d">Kontingenztabelle <span class="s">&mdash; gemeinsame h<sub>ij</sub>, Randhaufigkeiten, bedingte Haufigkeiten; erwartete Haufigkeit bei Unabhangigkeit</span> <span class="go">&middot; offnen &rarr;</span></div></a>
+      <a class="atom" href="0009-b2-chi-quadrat-kontingenz.html"><span class="id">B2 <span class="star">&#9733;</span></span><div class="d">Chi-Quadrat und Kontingenzkoeffizienten <span class="s">&mdash; &chi;&sup2;, Phi, Cramer V, Pearson C (korrigiert); Vergleichbarkeitsproblem</span> <span class="go">&middot; offnen &rarr;</span></div></a>
+      <a class="atom" href="0010-b3-kovarianz.html"><span class="id">B3 <span class="star">&#9733;</span></span><div class="d">Kovarianz <span class="s">&mdash; s<sub>xy</sub> = (1/n)&Sigma;x<sub>i</sub>y<sub>i</sub> &minus; x&#772;y&#772;; Vorzeichen zeigt Richtung, nicht normiert</span> <span class="go">&middot; offnen &rarr;</span></div></a>
+      <a class="atom" href="0011-b4-korrelation-bravais-pearson.html"><span class="id">B4 <span class="star">&#9733;</span></span><div class="d">Bravais-Pearson-Korrelation <span class="s">&mdash; r = s<sub>xy</sub>/(s<sub>x</sub>&middot;s<sub>y</sub>) &isin; [&minus;1, 1]; nur lineare Zusammenhange; r&sup2; = R&sup2;</span> <span class="go">&middot; offnen &rarr;</span></div></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk up">&#11014;&#65039; <b>Baut auf:</b> <b>Block A</b> &mdash; speziell <b>A5</b> (Varianz s<sub>x</sub>&sup2; und Standardabweichung s<sub>x</sub>), die fur Kovarianz (B3) und Korrelation (B4) als Bausteine eingehen. Ohne Streuungsmaße kein r.</div>
+      <div class="lk fwd">&#10145;&#65039; <b>Wird gebraucht fur:</b> <b>Block C</b> (Regression): Steigung b = s<sub>xy</sub>/s<sub>x</sub>&sup2; (baut direkt auf B3); Bestimmtheitsmaß R&sup2; = r&sup2; (direkt aus B4). <b>Block G (G6)</b>: induktiver &chi;&sup2;-Unabhangigkeitstest nutzt dieselben erwarteten Haufigkeiten wie B1/B2.</div>
+      <div class="lk warn">&#9888;&#65039; <b>Nicht verwechseln:</b> <b>B2</b> (deskriptiv, kein Signifikanzniveau) &ne; <b>G6</b> (induktiver &chi;&sup2;-Test, Hypothese H&#8320;: unabhangig). <b>Kovarianz</b> (nicht normiert, einheitenbehaftet) &ne; <b>Korrelation</b> (normiert, dimensionslos, in [&minus;1,1]). <b>Nominale Merkmale</b> (B1/B2) &ne; <b>metrische Merkmale</b> (B3/B4) &mdash; das Skalenniveau entscheidet, welche Formel.</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Die Kovarianz zwischen Werbung (in Euro) und Umsatz (in Euro) betragt 4,4. Die Kovarianz zwischen Werbeausgaben (in Cent) und Umsatz (in Euro) ware dann 440. Bedeutet das, dass der Zusammenhang starker ist?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Ja, 440 &gt; 4,4 &mdash; groessere Kovarianz, starkerer Zusammenhang</button>
+      <button class="pbtn" onclick="rev('r1')">Nein, die Skaleneinheit andert sich mit &mdash; der Zusammenhang ist derselbe</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Nein.</b> Die Kovarianz hangt von den Einheiten ab. Rechnet man in Cent statt Euro, wird s<sub>xy</sub> mit 100 multipliziert &mdash; der <em>Zusammenhang</em> andert sich nicht. Deshalb normiert man die Kovarianz zum <b>Korrelationskoeffizienten r</b> (B4), der dimensionslos ist und bei linearer Transformation unverandert bleibt.</p></div>
+  </div>
+
+  <nav class="lknav">
+    <a class="boss" href="../reference/boss-b.html">&#9876; Block-Boss B</a>
+    <a href="../reference/dashboard.html">&#8617; Werk</a>
+  </nav>
+</main>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+</script>
+<!-- KaTeX (lokal, offline + GitHub Pages) -->
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

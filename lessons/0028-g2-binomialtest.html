@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G2 · Binomialtest</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .src{color:var(--muted);font-size:.85rem;margin-bottom:1rem}.src b{color:var(--gold)}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}.chip .chip-loc{color:var(--muted)}.chip .chip-xp{color:var(--gold);font-weight:700}
+  .prog{margin:0 0 1rem}.prog .lp-bar{height:8px;border-radius:999px;background:#0c0f1d;border:1px solid #2a3157;overflow:hidden}.prog .lp-fill{height:100%;width:0;background:linear-gradient(90deg,#37d399,#6ea8fe);transition:width .5s ease}.prog .lp-lbl{color:var(--muted);font-size:.78rem;margin-top:.3rem;text-align:right}
+  .done{text-align:center;margin:1.4rem 0 .2rem;color:var(--good);font-weight:700;font-size:.98rem}.done .done-btn{font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#37d399,#2bb583);color:#08231a;border:none;border-radius:12px;padding:.7rem 1.4rem;box-shadow:0 6px 18px rgba(55,211,153,.25);transition:.15s}.done .done-btn:hover{transform:translateY(-1px)}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}.copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}.copyai:hover{border-color:var(--accent)}.aihint{color:var(--muted);font-size:.82rem}
+  .lessonnav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin:1.2rem 0 0}.lessonnav .nav{flex:1;min-width:130px;text-align:center;text-decoration:none;font-weight:600;padding:.6rem .8rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}.lessonnav .nav:hover{border-color:var(--accent)}.lessonnav .drill{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}.lessonnav .next{color:var(--accent)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}.card h2{margin:.1rem 0 .7rem;font-size:1.18rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  b.key{color:var(--accent)}
+  .scene{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}.pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .ex{background:rgba(255,209,102,.08);border-left:4px solid var(--gold);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.ex b{color:#ffe6a3}
+  details.term{background:#10142a;border:1px solid #3a4a82;border-left:4px solid var(--accent);border-radius:8px;margin:.6rem 0;padding:0}details.term>summary{cursor:pointer;padding:.55rem .9rem;font-size:.93rem;color:var(--accent);font-weight:600;list-style:none}details.term>summary::marker,details.term>summary::-webkit-details-marker{display:none}details.term>summary::before{content:"📖 Begriff: "}details.term[open]>summary{border-bottom:1px solid #2a3157}details.term .body{padding:.6rem .9rem .8rem;font-size:.92rem}details.term .body .warum{display:block;margin-top:.35rem;color:var(--muted)}
+  details.dig{background:rgba(196,163,255,.06);border:1px solid #4a3f86;border-radius:8px;margin:.6rem 0;padding:0}details.dig>summary{cursor:pointer;padding:.55rem .9rem;font-size:.9rem;color:var(--violet);font-weight:600;list-style:none}details.dig>summary::marker,details.dig>summary::-webkit-details-marker{display:none}details.dig>summary::before{content:"⛏️ tiefer graben — "}details.dig .body{padding:.4rem .9rem .8rem;font-size:.92rem}
+  .beyond{background:rgba(55,211,153,.08);border-left:4px solid var(--good);border-radius:8px;padding:.55rem .95rem;margin:.6rem 0;font-size:.9rem}.beyond b{color:var(--good)}
+  .xlink{background:rgba(110,168,254,.08);border-left:4px solid var(--accent);border-radius:8px;padding:.6rem .95rem;margin:.7rem 0;font-size:.9rem}.xlink b{color:var(--accent)}
+  .myth{background:rgba(255,107,107,.07);border-left:4px solid var(--bad);padding:.8rem 1rem;border-radius:8px;margin:.7rem 0;font-size:.95rem}.myth b{color:#ff9d9d}
+  .formula{background:#0c0f1d;border:1px solid #4a3f86;border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0;text-align:center;font-size:1.05rem}
+  .transfer{background:linear-gradient(135deg,#241f3f,#1e2a4a);border:1px solid #4a3f86}.transfer .scn{font-size:.97rem;margin:.3rem 0}.transfer .tq{font-weight:700;color:var(--violet);margin:.55rem 0}.transfer .hint{color:var(--muted);font-size:.86rem;margin:.2rem 0 .6rem}
+  details.ans{border:1px solid #4a3f86;border-radius:9px;margin:.5rem 0;background:#161b30}details.ans>summary{cursor:pointer;padding:.5rem .85rem;color:var(--violet);font-weight:700;list-style:none}details.ans>summary::marker,details.ans>summary::-webkit-details-marker{display:none}details.ans>summary::before{content:"💡 Musterantwort — erst LAUT antworten, dann öffnen "}details.ans .body{padding:.55rem .85rem .75rem;font-size:.93rem;border-top:1px solid #2a3157}
+  .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
+  details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}details.f>summary::before{content:"↯ Prüfer bohrt: "}details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <div id="chip" class="chip"></div>
+  <div id="prog" class="prog"></div>
+  <div class="kicker">Modul Statistik · Block G · Atom G2</div>
+  <h1>Binomialtest</h1>
+  <div class="src">Quelle: <b>Kapitel 8.1, Folien 330–338</b> · Approximativer Binomialtest für Anteilswerte.</div>
+  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei › <b>Station 7 · "Das Urteil fällen"</b> › Block G › <b style="color:#e8ebf5">G2 · Binomialtest</b></div>
+
+  <div class="card scene">
+    <h2>🎬 Ist die Münze fair?</h2>
+    <p>Die Detektei soll klären: Wurde bei 1000 Würfen einer Münze 471 mal "Kopf" geworfen. Kann die Münze als fair gelten — oder deutet das Ergebnis auf eine gezinkte Münze hin?</p>
+    <p style="text-align:center;color:var(--gold);margin:.8rem 0"><b>Wie testen wir, ob ein beobachteter Anteil mit einem Sollwert vereinbar ist?</b></p>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">x̄ = 471/1000 = 0,471 und Sollwert p₀ = 0,5. Warum benutzen wir die Standardnormalverteilung und nicht direkt die Binomialverteilung?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Weil n groß genug ist (ZGS), um B(n,p₀) durch N(0,1) anzunahern</button>
+      <button class="pbtn" onclick="rev('r1')">Weil der Anteil immer normalverteilt ist</button>
+    </div>
+    <div class="reveal" id="r1"><p><span class="aha">Aha:</span> Der <b>zentrale Grenzwertsatz</b> (ZGS) — für n*p₀ ≥ 5 und n*(1−p₀) ≥ 5 konvergiert die standardisierte Summe gegen N(0,1). Damit lässt sich der Ablehnbereich explizit aus der Normaltabelle ablesen, statt alle Binomialwahrscheinlichkeiten aufzusummieren.</p></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Definition</span> Approximativer Binomialtest (Satz 8.2)</h2>
+    <p>Gegeben: X ~ B(n, p₀) unter H₀. Teststatistik (standardisierter Stichprobenanteil):</p>
+    <div class="formula">$$G = \frac{\bar{X} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}} \approx N(0,1)$$</div>
+    <p>Voraussetzung: $n \cdot p_0 \geq 5$ und $n \cdot (1 - p_0) \geq 5$</p>
+    <p><b>Ablehnbereiche:</b></p>
+    <ul>
+      <li>Zweiseitig ($H_1: p \neq p_0$): $C = \{g: |g| > z_{1-\alpha/2}\}$</li>
+      <li>Einseitig rechts ($H_1: p > p_0$): $C = \{g: g > z_{1-\alpha}\}$</li>
+      <li>Einseitig links ($H_1: p < p_0$): $C = \{g: g < -z_{1-\alpha}\}$</li>
+    </ul>
+    <details class="term"><summary>Anteilswert p</summary>
+      <div class="body">Der unbekannte Anteil eines Merkmals in der Grundgesamtheit. p₀ ist der zu testende Sollwert. x̄ ist der beobachtete Anteil in der Stichprobe.<span class="warum">Warum wichtig: Binomialtest ist der richtige Test, wenn man einen Anteil testen will (z. B. Fehlerquote, Wahlanteil).</span></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Musterbeispiel</span> Münzwurf (Folie 335, Beispiel 8.4)</h2>
+    <p><b>Gegeben:</b> n = 1000 Würfe, 471 mal "Kopf" → x̄ = 0,471. H₀: p = 0,5, H₁: p ≠ 0,5. α = 0,05.</p>
+    <p><b>Gesucht:</b> Entscheidung über H₀</p>
+    <ol>
+      <li>Voraussetzung: n·p₀ = 1000·0,5 = 500 ≥ 5 ✓ und n·(1−p₀) = 500 ≥ 5 ✓</li>
+      <li>Zweiseitiger Test → z₀,₉₇₅ = 1,96 (aus N(0,1)-Tabelle: Φ(1,96) ≈ 0,975)</li>
+      <li>Ablehnbereich: $C = \{\bar{x}: \bar{x} < 0{,}5 - 1{,}96\sqrt{\frac{0{,}5 \cdot 0{,}5}{1000}}\} \cup \{\bar{x}: \bar{x} > 0{,}5 + 1{,}96\sqrt{\frac{0{,}5 \cdot 0{,}5}{1000}}\}$</li>
+      <li>Berechnung: $0{,}5 \pm 1{,}96 \cdot 0{,}0158 = 0{,}5 \pm 0{,}031$ → C = (−∞; 0,469) ∪ (0,531; +∞)</li>
+      <li>x̄ = 0,471 liegt NICHT in C → H₀ wird nicht abgelehnt.</li>
+    </ol>
+    <p><b>Ergebnis:</b> Die Münze kann auf dem 5%-Niveau als fair angesehen werden.</p>
+    <div class="beyond"><b>Klausur-Tipp:</b> Alternativ: Prüfgröße g = (0,471 − 0,5) / 0,0158 = −1,835. Da |−1,835| = 1,835 &lt; 1,96 = z₀,₉₇₅ → nicht ablehnen. Beide Wege liefern dasselbe Ergebnis.</div>
+  </div>
+
+  <div class="formula">
+    $$G = \frac{\bar{X} - p_0}{\sqrt{p_0(1-p_0)/n}} \;\sim\; N(0,1) \quad \text{(approximativ)}$$
+  </div>
+
+  <div class="xlink">🔗 <b>Zusammenhang:</b> Baut auf <b>E3</b> (Binomialverteilung) und <b>E4</b> (ZGS / N(0,1)). Gleiche 6-Schritte-Logik wie in <b>G1</b>. Abgrenzung zu <b>G3</b>: Gauß-Test testet µ (metrische Daten), Binomialtest testet p (Anteilswerte / Zähldaten). Dual zu <b>F2</b>: Konfidenzintervall für p ist das "Nichtablehnen" für alle p₀-Werte, die den Test bestehen.</div>
+
+  <div class="card transfer">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">🧮 Selbst rechnen</span> Gleiche Methode, neue Zahlen</h2>
+    <p class="scn"><b>Aufgabe:</b> Eine Partei behauptet, bei der nächsten Wahl über 10% zu kommen. In einer Umfrage (n=500) erklären 53 Personen, diese Partei zu wählen. Teste auf Niveau α = 0,05 die Hypothese H₀: p ≤ 0,10 gegen H₁: p &gt; 0,10 (einseitig). z₀,₉₅ = 1,645.</p>
+    <p class="hint">Erst selbst rechnen (Stift &amp; Papier) — dann die Lösung aufdecken.</p>
+    <details class="ans"><summary></summary><div class="body">
+      <ol>
+        <li>x̄ = 53/500 = 0,106</li>
+        <li>Voraussetzung: n·p₀ = 500·0,10 = 50 ≥ 5 ✓ und n·(1−p₀) = 450 ≥ 5 ✓</li>
+        <li>Prüfgröße: $g = \frac{0{,}106 - 0{,}10}{\sqrt{0{,}10 \cdot 0{,}90 / 500}} = \frac{0{,}006}{\sqrt{0{,}00018}} = \frac{0{,}006}{0{,}01342} \approx 0{,}447$</li>
+        <li>Kritischer Wert (einseitig): z₀,₉₅ = 1,645</li>
+        <li>g = 0,447 &lt; 1,645 → g liegt NICHT im Ablehnbereich</li>
+      </ol>
+      <p><b>Ergebnis:</b> H₀ wird auf dem 5%-Niveau nicht abgelehnt. Die Stichprobe liefert keine ausreichende Evidenz, dass die Partei die 10%-Hürde schafft.</p>
+      <div class="diglead">↯ Wenn dein Ergebnis abweicht, prüfe:</div>
+      <details class="f"><summary>Einseitig vs. zweiseitig verwechselt</summary><div class="body">Bei "H₁: p &gt; p₀" ist der Test einseitig rechts. Kritischer Wert ist z₁₋α = z₀,₉₅ = 1,645, NICHT z₀,₉₇₅ = 1,96.</div></details>
+      <details class="f"><summary>Voraussetzungen nicht gepruft</summary><div class="body">Immer zuerst prufen: n·p₀ ≥ 5 und n·(1−p₀) ≥ 5, sonst ist der approximative Test nicht gultig.</div></details>
+    </div></details>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">📋 Für KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+  <nav class="lessonnav">
+    <a class="nav prev" href="0027-g1-testlogik.html">← G1 · Testlogik</a>
+    <a class="nav up" href="landkarte-g.html">↑ Übersicht G</a>
+    <a class="nav drill" href="../reference/transfer-drill-g.html">⚔ Prüfer-Drill</a>
+    <a class="nav next" href="0029-g3-gauss-test.html">G3 · Gauß-Test →</a>
+  </nav>
+</main>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+  const KEY="statistik";
+  const BLOCK="G", ATOM="G2";
+  const M=window.LP_MANIFEST;
+  const prog=document.getElementById('prog');
+  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
+  Game.renderProgress(prog, KEY, BLOCK, M);
+  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
+  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ubersicht &middot; Block E &mdash; Zufall &amp; Verteilungen</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .why{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.why b{color:var(--gold)}
+  .atoms{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+  .atom{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:baseline;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.55rem .85rem}
+  .atom .id{color:var(--accent);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .atom .d{font-size:.93rem}.atom .d .s{color:var(--muted);font-size:.84rem}
+  .star{color:var(--gold)}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.up{border-left:4px solid var(--accent)}.lk.fwd{border-left:4px solid var(--good)}.lk.warn{border-left:4px solid var(--bad)}
+  .lk b{color:var(--ink)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  a.atom{text-decoration:none;color:inherit;cursor:pointer}a.atom:hover{border-color:var(--accent)}
+  .atom .go{color:var(--good);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .lknav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0 0}
+  .lknav a{text-decoration:none;font-weight:600;padding:.55rem .9rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lknav a:hover{border-color:var(--accent)}
+  .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="../reference/dashboard.html">&#x2B05; Werk</a><span>Block E &middot; Ubersicht</span></div>
+  <div class="kicker">Modul Statistik &middot; Block E &middot; Ubersicht (Ebene 1)</div>
+  <h1>Zufall &amp; Verteilungen <span style="color:var(--bad);font-weight:800">&#x2605; Klausur-Schwerpunkt</span></h1>
+  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 5 &middot; &bdquo;Den Zufall verstehen&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block E &mdash; Uberblick</b></div>
+
+  <div class="card">
+    <h2><span class="tag">Worum geht's</span> Der Block in 2 Satzen</h2>
+    <p>Block E bringt den <b>Zufall in die Detektei</b>: Statt einzelner Messwerte betrachtest du nun <b>Zufallsvariablen</b> &mdash; mathematische Modelle fur unsichere Ausgange. Die zwei wichtigsten Modelle der Klausur sind die <b>Binomialverteilung</b> (Anzahl Erfolge in n Versuchen) und die <b>Normalverteilung</b> (stetige Glockenkurve), fur die du Wahrscheinlichkeiten per <b>z-Standardisierung und Tabelle</b> berechnest.</p>
+  </div>
+
+  <div class="card why">
+    <h2><span class="tag" style="background:#3a2a57;color:#ffe6a3">Warum</span> Wann &amp; wozu braucht man das?</h2>
+    <p><b>Block E ist das Bindeglied:</b> Die deskriptive Statistik (Blocke A&ndash;D) beschreibt, was <i>war</i>. Block E liefert das Werkzeug, um zu berechnen, was mit welcher <b>Wahrscheinlichkeit passiert</b>. Ohne dieses Fundament kannst du weder <b>Konfidenzintervalle</b> (Block F) berechnen noch <b>Hypothesentests</b> (Block G) durchfuhren &mdash; beide greifen direkt auf die Normalverteilung und die Verteilungstabelle zuruck. In der Probeklausur ist Aufgabe 7 (Normalverteilung, 7 Punkte) direkt hieraus. <b class="star">Relevanz: &#x1F534; sehr hoch</b></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Der Weg</span> Die Atome dieses Blocks</h2>
+    <p style="color:var(--muted);font-size:.92rem">Je ein Halbsatz &mdash; der grobe Weg durch Block E.</p>
+    <div class="atoms">
+      <a class="atom" href="0019-e1-zufallsvariablen.html"><span class="id">E1</span><div class="d">Diskrete vs. stetige Zufallsvariable <span class="s">&mdash; P(X=x) bei diskreten, Dichte f(x) bei stetigen ZV; Verteilungsfunktion F(x)=P(X&le;x)</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
+      <a class="atom" href="0020-e2-erwartungswert-varianz.html"><span class="id">E2 <span class="star">&#x2605;</span></span><div class="d">Erwartungswert &amp; Varianz <span class="s">&mdash; E(X)=&Sigma;x&middot;P(x); Var(X)=E(X&sup2;)&minus;(EX)&sup2;; Rechenregeln fur lineare Transformation</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
+      <a class="atom" href="0021-e3-binomialverteilung.html"><span class="id">E3 <span class="star">&#x2605;</span></span><div class="d">Binomialverteilung <span class="s">&mdash; X~B(n,p); P(X=k)=C(n,k)p^k(1&minus;p)^(n&minus;k); E=np; Var=np(1&minus;p)</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
+      <a class="atom" href="0022-e4-normalverteilung.html"><span class="id">E4 <span class="star">&#x2605;</span></span><div class="d">Normalverteilung &amp; z-Standardisierung <span class="s">&mdash; X~N(&mu;,&sigma;&sup2;); Z=(X&minus;&mu;)/&sigma;; P(X&le;x)=&Phi;((x&minus;&mu;)/&sigma;); Probeklausur Aufg. 7</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
+      <a class="atom" href="0023-e5-quantile-tabelle.html"><span class="id">E5 <span class="star">&#x2605;</span></span><div class="d">Quantile &amp; Tabellennutzung <span class="s">&mdash; z_p=&Phi;&#x207B;&sup1;(p); z_0.975=1,96; Ruckwartssuche in der Tabelle; t und &chi;&sup2; analog</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk up">&#x2B06;&#xFE0F; <b>Baut auf:</b> <b>Block A (A5)</b> &mdash; empirische Varianz und Streuung; konzeptionell sehr ahnlich zu theoretischer Varianz E(X&sup2;)&minus;(EX)&sup2;. <b>Block A (A7)</b> &mdash; lineare Transformation Y=aX+b; dieselbe Formel gilt fur Zufallsvariablen in E2.</div>
+      <div class="lk fwd">&#x27A1;&#xFE0F; <b>Wird gebraucht fur:</b> <b>F2 (Konfidenzintervall fur &mu;)</b> und <b>G3 (Gau&szlig;-Test)</b> nutzen die Normalverteilung direkt; <b>G2 (Binomialtest)</b> baut auf E3; <b>F3 / G6</b> nutzen &chi;&sup2;-Verteilung analog zu E5.</div>
+      <div class="lk warn">&#x26A0;&#xFE0F; <b>Nicht verwechseln:</b> <b>Dichte f(x)</b> ist keine Wahrscheinlichkeit! Bei stetiger ZV ist P(X=genau x)=0 (Satz 6.4). Wahrscheinlichkeit = Flache unter der Dichte. <b>E(X)</b> (theoretischer Erwartungswert) &ne; <b>x&#x0305;</b> (empirisches Mittel aus Daten).</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Ein Reifen halt im Schnitt 38.000 km, die Streuung ist 4.500 km. Wie berechnet die Detektei P(Reifen &le; 47.000 km)?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Direkt aus der Normalverteilungs-Tabelle ablesen bei x=47.000</button>
+      <button class="pbtn" onclick="rev('r1')">Erst z-standardisieren: z=(47000&minus;38000)/4500, dann &Phi;(z) ablesen</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> <b>z-Standardisieren zuerst!</b> Die Tabelle gilt nur fur N(0,1). Rechnung: z=(47000&minus;38000)/4500=9000/4500=2,00. Dann &Phi;(2,00)=0,9772. Das ist genau Probeklausur Aufgabe 7b &mdash; du beherrschst den Kernschritt von E4.</p>
+    </div>
+  </div>
+
+  <nav class="lknav">
+    <a class="boss" href="../reference/boss-e.html">&#x2694; Block-Boss E</a>
+    <a href="../reference/transfer-drill-e.html">&#x1F3AF; Transfer-Drill E</a>
+    <a href="../reference/dashboard.html">&#x2B05; Werk</a>
+  </nav>
+</main>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+</script>
+</body>
+</html>

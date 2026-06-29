@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Übersicht · Block C — Lineare Regression (deskriptiv)</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:0 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  .why{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.why b{color:var(--gold)}
+  .atoms{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+  .atom{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:baseline;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.55rem .85rem}
+  .atom .id{color:var(--accent);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .atom .d{font-size:.93rem}.atom .d .s{color:var(--muted);font-size:.84rem}
+  .star{color:var(--gold);font-weight:800}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.up{border-left:4px solid var(--accent)}.lk.fwd{border-left:4px solid var(--good)}.lk.warn{border-left:4px solid var(--bad)}
+  .lk b{color:var(--ink)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .chip{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.4rem .8rem;margin:0 0 1rem;font-size:.82rem;flex-wrap:wrap}
+  .chip a{color:var(--accent);text-decoration:none;font-weight:600}
+  a.atom{text-decoration:none;color:inherit;cursor:pointer}a.atom:hover{border-color:var(--accent)}
+  .atom .go{color:var(--good);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .lknav{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0 0}
+  .lknav a{text-decoration:none;font-weight:600;padding:.55rem .9rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink)}
+  .lknav a:hover{border-color:var(--accent)}
+  .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
+</style>
+</head>
+<body>
+<main>
+  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block C &middot; Übersicht</span></div>
+  <div class="kicker">Modul Statistik &middot; Block C &middot; Übersicht (Ebene 1)</div>
+  <h1>Lineare Regression <span style="color:var(--bad);font-weight:800">&#9733; Prüfungs-Schwerpunkt</span></h1>
+  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 3 &middot; &bdquo;Ein Muster modellieren&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block C &mdash; Überblick</b></div>
+
+  <div class="card">
+    <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
+    <p>In Block C legst du eine <b>Gerade durch eine Punktwolke</b> &mdash; und zwar die <em>bestmögliche</em> nach der Kleinste-Quadrate-Methode (KQ). Du berechnest Steigung <b>b</b> und Achsenabschnitt <b>a</b> aus Summen, machst Prognosen für neue x-Werte und misst mit dem Bestimmtheitsmaß <b>R²</b>, wie gut die Gerade die Daten erklärt.</p>
+  </div>
+
+  <div class="card why">
+    <h2><span class="tag" style="background:#3a2a57;color:#ffe6a3">Warum</span> Wann &amp; wozu braucht man das?</h2>
+    <p><b>Problem:</b> In Block B hast du gelernt, ob zwei Merkmale zusammenhängen (r). Jetzt geht es einen Schritt weiter: <b>Wie stark ändert sich Y, wenn X um eine Einheit steigt?</b> &mdash; und kannst du einen konkreten Wert vorhersagen?<br>
+    <b>Klausur (18 Punkte / Aufgabe 4):</b> Die Aufgabe gibt dir fünf Summen (&#x2211;x, &#x2211;x², &#x2211;xy, &#x2211;y, &#x2211;y²) und fragt nach &#x0078;&#x0305;, &#x0233;, Varianz, r, b, a, R² und dem Sonderfall horizontale Gerade. Wer diesen Block sicher beherrscht, holt <b>18 von 120 Punkten fast kostenlos</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Der Weg</span> Die 3 Atome dieses Blocks</h2>
+    <div class="atoms">
+      <a class="atom" href="0012-c1-kq-methode.html"><span class="id">C1 <span class="star">&#9733;</span></span><div class="d">KQ-Methode &amp; Regressionsgerade <span class="s">&mdash; b = s&#x2093;&#x1D67F; / s&#x2093;², a = &#x0233; &minus; b&#x0078;&#x0305;; Gerade durch den Schwerpunkt</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom" href="0013-c2-interpretation-prognose.html"><span class="id">C2 <span class="star">&#9733;</span></span><div class="d">Interpretation &amp; Prognose <span class="s">&mdash; b = Änderung von Y je Einheit X; &#x0177;&#x2080; = a + b&#x00B7;x&#x2080;; Extrapolationsvorsicht</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom" href="0014-c3-bestimmtheitsmass.html"><span class="id">C3 <span class="star">&#9733;</span></span><div class="d">Bestimmtheitsmaß R² <span class="s">&mdash; R² = SSE/SST = r² &isin; [0,1]; horizontale Gerade &Rightarrow; R² = 0 (Klausur 4e)</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk up">&#11014;&#65039; <b>Baut auf:</b> <b>Block B</b> &mdash; speziell <b>B3 (Kovarianz s&#x2093;&#x1D67F;)</b> und <b>B4 (Bravais-Pearson r)</b>. b = s&#x2093;&#x1D67F; / s&#x2093;² und R² = r². Ohne B3/B4 geht C nicht.</div>
+      <div class="lk up">&#11014;&#65039; <b>Auch auf A5:</b> Die unkorrigierte Varianz s&#x2093;² = (1/n)&#x2211;x&#x1D62;² &minus; &#x0078;&#x0305;² ist der Nenner von b. Deskriptiv = immer 1/n.</div>
+      <div class="lk fwd">&#8594;&#65039; <b>Wird gebraucht für:</b> <b>Block H</b> (induktive Vertiefung) &mdash; dort werden die KQ-Schätzer auf Signifikanz getestet und Prognoseintervalle berechnet. C liefert die Punktschätzer, H die Inferenz.</div>
+      <div class="lk warn">&#9888;&#65039; <b>Nicht verwechseln:</b> <b>r (Korrelation)</b> misst Stärke des <em>linearen</em> Zusammenhangs ohne Richtung Y&#8592;X &mdash; <b>b (Steigung)</b> gibt die konkrete Änderungsrate mit Einheit an. <b>R² = r²</b>, aber R² &#8800; r.</div>
+      <div class="lk warn">&#9888;&#65039; <b>Asymmetrie:</b> Die Regression Y auf X (&ycirc; = a + bx) ist <em>nicht dieselbe</em> wie X auf Y. Die Gerade minimiert vertikale Abstände in Y-Richtung, nicht horizontale.</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Du hast eine Punktwolke mit r = 0. Was ergibt sich für R² und wie sieht die Regressionsgerade aus?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">R² = 0, die Gerade ist horizontal (b = 0)</button>
+      <button class="pbtn" onclick="rev('r1')">R² = 0, aber die Gerade kann trotzdem eine Steigung haben</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> <b>R² = r² = 0²  = 0</b> und die Gerade ist horizontal (b = s&#x2093;&#x1D67F; / s&#x2093;² = 0 / s&#x2093;² = 0). Die Regressionsgerade lautet dann &ycirc; = &#x0233; &mdash; sie prognostiziert für jedes x denselben Wert, nämlich den Mittelwert. Das ist Klausuraufgabe 4e.</p>
+    </div>
+  </div>
+
+  <nav class="lknav">
+    <a class="boss" href="../reference/boss-c.html">&#9876; Block-Boss C</a>
+    <a href="../reference/dashboard.html">&#8617; Werk</a>
+  </nav>
+</main>
+<script>
+  function rev(id){document.getElementById(id).classList.add('show');}
+</script>
+</body>
+</html>

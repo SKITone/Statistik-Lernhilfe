@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0.4 Vom Sample aufs Ganze &middot; Statistik</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:860px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2.2rem;margin:.2rem 0 .3rem;line-height:1.12}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:.4rem 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .lead{color:var(--muted);font-size:1.02rem;margin-bottom:1.2rem}.lead b{color:var(--gold)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.25rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .hero{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .pipe{display:flex;flex-direction:column;gap:.5rem;margin:1rem 0}
+  .stn{display:grid;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;background:#10142a;border:1px solid #34407a;border-radius:12px;padding:.7rem .9rem}
+  .num{width:34px;height:34px;border-radius:50%;background:#23284a;border:1px solid #4a5694;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent)}
+  .stn .body b{font-size:1rem}.stn .body .dom{color:var(--muted);font-size:.86rem}
+  .blk{font-size:.74rem;font-weight:800;padding:.2rem .6rem;border-radius:8px;white-space:nowrap;background:#23284a;color:#9fc1ff}
+  .blk.star{background:#3a2330;color:#ffb3c8}
+  .conn{text-align:center;color:#4a5694;font-size:1.1rem;margin:-.35rem 0}
+  .stn-link{text-decoration:none;color:inherit}
+  .stn-link:hover .stn{border-color:var(--accent)}
+  .map-note{color:var(--muted);font-size:.9rem;margin-top:.6rem}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.up{border-left:4px solid var(--accent)}.lk.fwd{border-left:4px solid var(--good)}.lk.warn{border-left:4px solid var(--bad)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:120px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  @media(max-width:620px){.stn{grid-template-columns:auto 1fr}}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+</style>
+<link rel="stylesheet" href="../reference/_shell.css">
+</head>
+<body>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
+  <div class="kicker">Modul Statistik &middot; Block 0 &middot; Atom 0.4</div>
+  <h1>Vom Sample aufs Ganze (F &middot; G &middot; H)</h1>
+  <div class="here">&#128205; <b>Du bist hier:</b> Block 0 &middot; Ueberblick &rsaquo; <b style="color:#e8ebf5">0.4 Vom Sample aufs Ganze</b></div>
+  <p class="lead">Der <b>induktive</b> Teil des Moduls: Aus dem, was du in der Stichprobe siehst, ein <b>belastbares Urteil ueber die Grundgesamtheit</b> ableiten. Drei Bloecke, ein gemeinsames Muster: schaetzen, testen, absichern.</p>
+
+  <div class="card hero">
+    <h2>Der rote Faden</h2>
+    <p>F, G und H wenden dasselbe Grundmuster auf drei verschiedene Fragen an &mdash; und jeder Block braucht die Verteilungsannahme aus Block E.</p>
+    <div class="pipe">
+      <a class="stn-link" href="landkarte-f.html">
+        <div class="stn"><div class="num">F</div><div class="body"><b>Schaetzen</b><div class="dom">Punktschaetzer und Konfidenzintervall fuer $\mu$ (mit $z$ oder $t$) und fuer $\sigma^2$ (mit $\chi^2$) &mdash; nutzt die korrigierte Varianz $s^{*2}$.</div></div><div class="blk">Block F</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-g.html">
+        <div class="stn"><div class="num">G</div><div class="body"><b>Testen</b><div class="dom">$H_0$ gegen $H_1$ pruefen: Binomial-, Gauss-, $t$-Test, Stichprobenvergleich, $\chi^2$-Unabhaengigkeitstest &mdash; das induktive Pendant zu Block B (Kontingenz).</div></div><div class="blk star">Block G</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-h.html">
+        <div class="stn"><div class="num">H</div><div class="body"><b>Absichern</b><div class="dom">Ist der Regressionskoeffizient $\beta_1$ aus Block C wirklich von 0 verschieden? Signifikanztest + Prognoseintervall &mdash; dieselbe Testlogik wie G, angewendet auf C.</div></div><div class="blk">Block H</div></div>
+      </a>
+    </div>
+    <p class="map-note">Das Muster ist immer gleich: <b>Schaetzer/Kennzahl &rarr; Verteilung unter $H_0$ (aus Block E) &rarr; Entscheidung/Intervall.</b> Wer dieses Muster einmal versteht, erkennt es in F, G und H wieder.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Wie F, G, H zusammenhaengen</h2>
+    <ul>
+      <li><b>F &rarr; G:</b> Der Punktschaetzer und die korrigierte Varianz $s^{*2}$ aus F stecken auch in den Testgroessen von G ($Z$, $T$).</li>
+      <li><b>G &rarr; H:</b> Der Signifikanztest von $\beta_1$ in H ist im Kern derselbe $t$-Test wie in G4 &mdash; nur auf einen Regressionskoeffizienten statt auf einen Mittelwert angewendet.</li>
+      <li><b>B/C &rarr; G/H:</b> G6 ($\chi^2$-Unabhaengigkeitstest) ist das induktive Pendant zu B2 (Kontingenzkoeffizienten); H testet, was C (Regressionsgerade) nur beschrieben hat.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk up">&#11014;&#65039; <b>Baut auf:</b> Block E (Verteilungsannahmen, $z$/$t$/$\chi^2$-Quantile) &mdash; ohne E kein F, G oder H. Block A&ndash;C liefert die Kennzahlen, die hier getestet werden.</div>
+      <div class="lk fwd">&#10145;&#65039; <b>Wird gebraucht fuer:</b> nichts mehr danach &mdash; F, G, H sind die letzte Stufe der Daten-Detektei: das belastbare Urteil.</div>
+      <div class="lk warn">&#9888;&#65039; <b>Nicht verwechseln:</b> Einen Wert <i>berechnen</i> (deskriptiv, z. B. $r$ in Block B oder $\beta_1$ in Block C) ist etwas anderes als <i>testen, ob er signifikant von 0 verschieden ist</i> (induktiv, Block G/H). Und: unkorrigierte Varianz $s^2$ (Block A) vs. korrigierte $s^{*2}=\frac{1}{n-1}\sum(x_i-\bar{x})^2$ (Block F) &mdash; hier immer genau hinsehen.</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Du berechnest $r=0{,}87$ fuer zwei metrische Merkmale. In welchem Block klaerst du das, und warum gehoert die Frage &bdquo;Ist dieser $r$ signifikant von 0 verschieden?&ldquo; in einen <em>anderen</em> Block?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">$r$ berechnen = Block B; testen = Block G</button>
+      <button class="pbtn" onclick="rev('r1')">$r$ berechnen = Block C; testen = Block F</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> <b>$r$ berechnen gehoert zu Block B</b> (bivariate Daten, deskriptiv) &mdash; es beschreibt, was in der Stichprobe sichtbar ist. Die Frage &bdquo;Ist $r$ signifikant?&ldquo; ist ein <b>Hypothesentest</b> (Block G) &mdash; sie fragt, ob der Zusammenhang auch in der Grundgesamtheit gilt oder nur Zufall ist. Genau das ist die Grenze deskriptiv vs. induktiv aus Atom 0.1.</p>
+      <p>Nebenbei: $r^2=R^2$ verbindet B mit C, und der Signifikanztest von $\beta_1=0$ in H ist im Kern derselbe Gedanke wie hier in G.</p>
+    </div>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Fuer KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+</main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "0", atom: "0.4", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
+<script>
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='0', ATOM='0.4';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

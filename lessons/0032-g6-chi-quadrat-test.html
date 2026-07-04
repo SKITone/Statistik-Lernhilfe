@@ -41,11 +41,11 @@
   table.cont td{padding:.35rem .7rem;border:1px solid #2a3157;text-align:center}
   table.cont .row-hdr{color:var(--gold);font-weight:700;text-align:left}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div id="chip" class="chip"></div>
-  <div id="prog" class="prog"></div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <div class="kicker">Modul Statistik · Block G · Atom G6 🔴</div>
   <h1>χ²-Unabhängigkeitstest</h1>
   <div class="src">Quelle: <b>Satz 9.16, Folien 421–451</b> · Induktiver Pendant zum Kontingenzkoeffizienten aus B2.</div>
@@ -158,25 +158,16 @@
     <button id="copyai" class="copyai">📋 Für KI kopieren</button>
     <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
   </div>
-  <nav class="lessonnav">
-    <a class="nav prev" href="0031-g5-stichprobenvergleich.html">← G5 · Zwei-Stichproben</a>
-    <a class="nav up" href="landkarte-g.html">↑ Übersicht G</a>
-    <a class="nav drill" href="../reference/transfer-drill-g.html">⚔ Prüfer-Drill</a>
-    <a class="nav next" href="0033-h1-parameterschaetzung.html">H1 · Parameterschatzung →</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "G", atom: "G6", base: "../" };</script>
 <script src="../reference/_manifest.js"></script>
 <script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
-  const KEY="statistik";
-  const BLOCK="G", ATOM="G6";
-  const M=window.LP_MANIFEST;
-  const prog=document.getElementById('prog');
-  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
-  Game.renderProgress(prog, KEY, BLOCK, M);
-  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
-  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='G', ATOM='G6';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
 </script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>

@@ -81,17 +81,15 @@
   details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
   @media(max-width:620px){.twocol{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div id="chip" class="chip"></div>
-  <div id="prog" class="prog"></div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <div class="kicker">Modul Statistik &middot; Block C &middot; Atom C2</div>
   <h1>Interpretation &amp; Prognose</h1>
   <div class="src">Quelle: <b>Kapitel 4, Folien 187&ndash;193</b> &middot; Bemerkung 4.4 (Schwerpunkt, Interpretation), Beispiel 4.5 (Prognose), Extrapolationshinweis.</div>
   <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 3 &middot; &bdquo;Ein Muster modellieren&ldquo;</b> &rsaquo; Block C &rsaquo; <b style="color:#e8ebf5">C2 &middot; Interpretation &amp; Prognose</b></div>
-
-  <div id="chip" class="chip" style="display:none"></div>
 
   <div class="card scene">
     <h2>&#127916; Das Modell steht &mdash; was bedeuten die Zahlen?</h2>
@@ -201,26 +199,16 @@
     <button id="copyai" class="copyai">&#128203; Für KI kopieren</button>
     <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
   </div>
-
-  <nav class="lessonnav">
-    <a class="nav prev" href="0012-c1-kq-methode.html">&larr; C1 KQ-Methode</a>
-    <a class="nav up" href="landkarte-c.html">&#8593; Übersicht</a>
-    <a class="nav drill" href="../reference/transfer-drill-c.html">&#9876; Transfer-Drill</a>
-    <a class="nav next" href="0014-c3-bestimmtheitsmass.html">C3 Bestimmtheitsmaß &rarr;</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "C", atom: "C2", base: "../" };</script>
 <script src="../reference/_manifest.js"></script>
 <script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
-  var KEY="statistik";
-  var BLOCK="C", ATOM="C2";
-  var M=window.LP_MANIFEST;
-  var prog=document.getElementById('prog');
-  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
-  Game.renderProgress(prog, KEY, BLOCK, M);
-  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
-  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='C', ATOM='C2';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
 </script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>

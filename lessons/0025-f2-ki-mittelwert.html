@@ -84,18 +84,15 @@
   .decisiontable tr:nth-child(even){background:rgba(110,168,254,.04)}
   @media(max-width:620px){.twocol{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div id="chip" class="chip"></div>
-  <div id="prog" class="prog"></div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <div class="kicker">Modul Statistik &middot; Block F &middot; Atom F2</div>
   <h1>Konfidenzintervall für den Mittelwert &mu;</h1>
   <div class="src">Quelle: <b>Kapitel 7.2, Folien 300&ndash;323</b> &middot; Foliensatz Teil II (Prof. Dr. Johannssen).</div>
   <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 6 &middot; &bdquo;Vom Sample aufs Ganze&ldquo;</b> &rsaquo; Block F &rsaquo; <b style="color:#e8ebf5">F2 &middot; KI für &mu;</b></div>
-
-  <div id="chip" class="chip" style="display:none"></div>
-  <div id="prog" class="prog" style="display:none"></div>
 
   <div class="card scene">
     <h2>&#127916; Die Detektei will wissen: &ldquo;Wo liegt der wahre Mittelwert?&rdquo;</h2>
@@ -201,25 +198,16 @@
     <button id="copyai" class="copyai">&#128203; Für KI kopieren</button>
     <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
   </div>
-  <nav class="lessonnav">
-    <a class="nav prev" href="0024-f1-punktschaetzung.html">&larr; F1 Punktschätzung</a>
-    <a class="nav up" href="landkarte-f.html">&#8593; Übersicht</a>
-    <a class="nav drill" href="../reference/transfer-drill-f.html">&#9876; Prüfer-Drill</a>
-    <a class="nav next" href="0026-f3-ki-varianz.html">F3 KI Varianz &rarr;</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "F", atom: "F2", base: "../" };</script>
 <script src="../reference/_manifest.js"></script>
 <script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
-  const KEY="statistik";
-  const BLOCK="F", ATOM="F2";
-  const M=window.LP_MANIFEST;
-  const prog=document.getElementById('prog');
-  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
-  Game.renderProgress(prog, KEY, BLOCK, M);
-  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
-  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='F', ATOM='F2';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
 </script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>

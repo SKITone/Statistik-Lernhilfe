@@ -39,11 +39,11 @@
   .diglead{font-weight:700;color:var(--gold);font-size:.85rem;margin:.6rem 0 .25rem}
   details.f{border:1px solid #6b5330;border-radius:8px;margin:.35rem 0;background:rgba(255,209,102,.05)}details.f>summary{cursor:pointer;padding:.4rem .75rem;color:var(--gold);font-weight:600;font-size:.88rem;list-style:none}details.f>summary::marker,details.f>summary::-webkit-details-marker{display:none}details.f>summary::before{content:"↯ Prüfer bohrt: "}details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div id="chip" class="chip"></div>
-  <div id="prog" class="prog"></div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <div class="kicker">Modul Statistik · Block G · Atom G4 🔴</div>
   <h1>t-Test (Einstichproben)</h1>
   <div class="src">Quelle: <b>Satz 9.5, Folien 380–391</b> · Probeklausur Aufgabe 8a + 8c.</div>
@@ -129,25 +129,16 @@
     <button id="copyai" class="copyai">📋 Für KI kopieren</button>
     <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
   </div>
-  <nav class="lessonnav">
-    <a class="nav prev" href="0029-g3-gauss-test.html">← G3 · Gauß-Test</a>
-    <a class="nav up" href="landkarte-g.html">↑ Übersicht G</a>
-    <a class="nav drill" href="../reference/transfer-drill-g.html">⚔ Prüfer-Drill</a>
-    <a class="nav next" href="0031-g5-stichprobenvergleich.html">G5 · Zwei-Stichproben →</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "G", atom: "G4", base: "../" };</script>
 <script src="../reference/_manifest.js"></script>
 <script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
-  const KEY="statistik";
-  const BLOCK="G", ATOM="G4";
-  const M=window.LP_MANIFEST;
-  const prog=document.getElementById('prog');
-  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
-  Game.renderProgress(prog, KEY, BLOCK, M);
-  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
-  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='G', ATOM='G4';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
 </script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>

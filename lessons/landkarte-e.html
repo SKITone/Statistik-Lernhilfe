@@ -40,13 +40,12 @@
   .lknav a:hover{border-color:var(--accent)}
   .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">&#x2B05; Werk</a><span>Block E &middot; Ubersicht</span></div>
-  <div class="kicker">Modul Statistik &middot; Block E &middot; Ubersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Zufall &amp; Verteilungen <span style="color:var(--bad);font-weight:800">&#x2605; Klausur-Schwerpunkt</span></h1>
-  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 5 &middot; &bdquo;Den Zufall verstehen&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block E &mdash; Uberblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Satzen</h2>
@@ -67,6 +66,8 @@
       <a class="atom" href="0021-e3-binomialverteilung.html"><span class="id">E3 <span class="star">&#x2605;</span></span><div class="d">Binomialverteilung <span class="s">&mdash; X~B(n,p); P(X=k)=C(n,k)p^k(1&minus;p)^(n&minus;k); E=np; Var=np(1&minus;p)</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
       <a class="atom" href="0022-e4-normalverteilung.html"><span class="id">E4 <span class="star">&#x2605;</span></span><div class="d">Normalverteilung &amp; z-Standardisierung <span class="s">&mdash; X~N(&mu;,&sigma;&sup2;); Z=(X&minus;&mu;)/&sigma;; P(X&le;x)=&Phi;((x&minus;&mu;)/&sigma;); Probeklausur Aufg. 7</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
       <a class="atom" href="0023-e5-quantile-tabelle.html"><span class="id">E5 <span class="star">&#x2605;</span></span><div class="d">Quantile &amp; Tabellennutzung <span class="s">&mdash; z_p=&Phi;&#x207B;&sup1;(p); z_0.975=1,96; Ruckwartssuche in der Tabelle; t und &chi;&sup2; analog</span> <span class="go">&middot; offnen &#x2192;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-e.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme E — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-e.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill E — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -90,15 +91,13 @@
       <p><span class="aha">Aha:</span> <b>z-Standardisieren zuerst!</b> Die Tabelle gilt nur fur N(0,1). Rechnung: z=(47000&minus;38000)/4500=9000/4500=2,00. Dann &Phi;(2,00)=0,9772. Das ist genau Probeklausur Aufgabe 7b &mdash; du beherrschst den Kernschritt von E4.</p>
     </div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-e.html">&#x2694; Block-Boss E</a>
-    <a href="../reference/transfer-drill-e.html">&#x1F3AF; Transfer-Drill E</a>
-    <a href="../reference/dashboard.html">&#x2B05; Werk</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "E", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
+function rev(id){document.getElementById(id).classList.add('show');}
 </script>
 </body>
 </html>

@@ -43,13 +43,12 @@
   .lknav a:hover{border-color:var(--accent)}
   .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">&#x21A9; Werk</a><span>Block D &middot; Übersicht</span></div>
-  <div class="kicker">Modul Statistik &middot; Block D &middot; Übersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Indizes &amp; Zeitreihen <span style="color:var(--gold);font-size:1.2rem">&#x1F7E1;</span></h1>
-  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 4 &middot; &bdquo;Über die Zeit ermitteln&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block D &mdash; Überblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
@@ -69,6 +68,8 @@
       <a class="atom" href="0016-d2-paasche.html"><span class="id">D2 <span class="star">&#x2605;</span></span><div class="d">Preisindex Paasche <span class="s">&mdash; Berichtsjahr-Mengen; Vergleich mit Laspeyres; im Klausurzusammenhang meist P<sub>P</sub> &#x2264; P<sub>L</sub></span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0017-d3-gleitende-durchschnitte.html"><span class="id">D3 <span class="star">&#x2605;</span></span><div class="d">Gleitende Durchschnitte <span class="s">&mdash; ungerade Ordnung k=2m+1; Randwerte gehen verloren; Probeklausur 6a</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0018-d4-exponentielle-glaettung.html"><span class="id">D4 <span class="star">&#x2605;</span></span><div class="d">Exponentielle Glättung <span class="s">&mdash; rekursiver Filter mit &#x03B1;; Start y&#x2081;=m&#x2081;; &#x03B1;-Einfluss; Probeklausur 6b</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-d.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme D — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-d.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill D — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -92,14 +93,13 @@
       <p><span class="aha">Aha:</span> <b>Laspeyres.</b> Der Index nutzt die Basisjahr-Mengen q&#x2080; &mdash; also Mengen, die von Gütern eingehen, die im Basisjahr noch viel gekauft wurden. Güter, die teurer werden, werden üblicherweise weniger nachgefragt (Substitution). Laspeyres ignoriert diese Anpassung und <b>übergewichtet die teurer werdenden Güter</b>. Paasche verwendet die aktuellen Mengen q&#x209C; (also nach der Substitution) und <b>untergewichtet</b> sie entsprechend. Daher gilt makroökonomisch meist: P&#x1D47A; &#x2264; P&#x1D46C; &mdash; Kapitel&nbsp;5.2, Bemerkung&nbsp;5.5 des Skripts.</p>
     </div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-d.html">&#x2694; Block-Boss D</a>
-    <a href="../reference/dashboard.html">&#x21A9; Werk</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "D", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
+function rev(id){document.getElementById(id).classList.add('show');}
 </script>
 </body>
 </html>

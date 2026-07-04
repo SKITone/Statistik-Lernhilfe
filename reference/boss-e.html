@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Block-Boss E &middot; Statistik</title>
+<title>Abnahme E · Zufall &amp; Verteilungen · Statistik</title>
 <style>
   :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
   *{box-sizing:border-box}
@@ -42,22 +42,32 @@
   .actions .btn.go{background:rgba(110,168,254,.16);border-color:#34407a;color:var(--accent)}
   .drillnote{color:var(--muted);font-size:.86rem;margin-top:.6rem}.drillnote a{color:var(--accent)}
 </style>
+<link rel="stylesheet" href="_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="dashboard.html">&#x2B05; Werk</a><span>Block E &middot; Boss</span></div>
-  <div class="kicker">&#x2694; Block-Boss</div>
-  <h1>Boss E: Zufall &amp; Verteilungen</h1>
-  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Subsystem E online.</b> Bester Versuch zahlt &mdash; du darfst beliebig oft antreten.</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
+  <div class="kicker">Abnahme &middot; Baugruppe E</div>
+  <h1>Abnahme E: Zufall &amp; Verteilungen</h1>
+  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Baugruppe E online.</b> Bester Versuch zählt &mdash; du darfst beliebig oft antreten.</div>
   <div class="progress"><i id="prog"></i></div>
   <div class="card" id="stage"></div>
 </main>
-
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "boss", block: "E" };</script>
+<script src="_manifest.js"></script>
 <script src="_game.js"></script>
+<script src="_shell.js"></script>
 <script>
-  var KEY = "statistik", BLOCK = "E";
-  var DRILL = "transfer-drill-e.html";
-  var QUESTIONS = [
+  const KEY = LP_MANIFEST.module.id, BLOCK = "E";
+  const DRILL = "transfer-drill-e.html";
+  // Szenario-MC Block E -- v3-Wiring (Wortlaut/Rendering migriert), Fragen unveraendert aus v2.
+  function renderMath(el){
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    }
+  }
+  const QUESTIONS = [
     {
       q: "Eine ZV X nimmt Werte 1, 2, 3 an mit P(X=1)=0,2; P(X=2)=0,5; P(X=3)=0,3. Was ist F(2) = P(X &le; 2)?",
       options: ["0,50", "0,70", "0,20", "1,00"],
@@ -114,63 +124,62 @@
     }
   ];
 
-  var stage = document.getElementById("stage"), prog = document.getElementById("prog");
-  var comma = function(x){ return x.toFixed(1).replace(".", ","); };
-  var idx = 0, correctCount = 0, shownCorrect = 0;
+  const stage = document.getElementById("stage"), prog = document.getElementById("prog");
+  const comma = x => x.toFixed(1).replace(".", ",");
+  let idx = 0, correctCount = 0, shownCorrect = 0;
 
   function setProg(){ prog.style.width = Math.round(idx / QUESTIONS.length * 100) + "%"; }
 
   function renderQ(){
     setProg();
-    var c = QUESTIONS[idx];
+    const c = QUESTIONS[idx];
     stage.innerHTML =
-      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Exam-Modus</span></div>' +
+      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Abnahme-Modus</span></div>' +
       '<div class="q">' + c.q + '</div><div id="opts"></div><div class="fb" id="fb"></div>' +
-      '<button class="btn next" id="next">Weiter &#x2192;</button>';
-    var opts = document.getElementById("opts");
-    var order = Game.shuffle(c.options.map(function(_,i){ return i; }));
+      '<button class="btn next" id="next">Weiter &rarr;</button>';
+    const opts = document.getElementById("opts");
+    const order = Game.shuffle(c.options.map((_, i) => i));
     shownCorrect = order.indexOf(c.correct);
-    order.forEach(function(origI, pos){
-      var b = document.createElement("button");
-      b.className = "opt"; b.textContent = c.options[origI]; b.onclick = function(){ answer(pos); };
+    order.forEach((origI, pos) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.innerHTML = c.options[origI]; b.onclick = () => answer(pos);
       opts.appendChild(b);
     });
     document.getElementById("next").onclick = advance;
+    renderMath(stage);
   }
-
   function answer(i){
-    var c = QUESTIONS[idx], opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
-    opts.forEach(function(o){ o.disabled = true; });
-    var right = i === shownCorrect;
+    const c = QUESTIONS[idx], opts = [...document.querySelectorAll(".opt")];
+    opts.forEach(o => o.disabled = true);
+    const right = i === shownCorrect;
     opts[shownCorrect].classList.add("correct");
     if (!right) opts[i].classList.add("wrong");
     if (right) correctCount++;
-    var fb = document.getElementById("fb");
+    const fb = document.getElementById("fb");
     fb.style.color = right ? "var(--good)" : "var(--bad)";
-    fb.innerHTML = (right ? "&#x2705; Richtig! " : "&#x274C; Nein. ") + '<span class="why">' + c.why + '</span>';
+    fb.innerHTML = (right ? "Richtig! " : "Nein. ") + '<span class="why">' + c.why + '</span>';
     document.getElementById("next").style.display = "inline-block";
-    if (window.renderMathInElement) renderMathInElement(stage, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    renderMath(fb);
   }
-
   function advance(){ idx++; (idx < QUESTIONS.length) ? renderQ() : renderResult(); }
 
   function renderResult(){
     prog.style.width = "100%";
-    var pct = Math.round(correctCount / QUESTIONS.length * 100);
-    var thisGrade = Game.gradeFromPct(pct);
-    var r = Game.recordBoss(KEY, BLOCK, pct);
-    var html = '<div class="result">';
+    const pct = Math.round(correctCount / QUESTIONS.length * 100);
+    const thisGrade = Game.gradeFromPct(pct);
+    const r = Game.recordBoss(KEY, BLOCK, pct);
+    let html = '<div class="result">';
     html += '<div class="bigpct ' + (r.online ? "on" : "off") + '">' + pct + '%</div>';
     html += '<div class="gradeline">Dieser Versuch: <b>Note ' + comma(thisGrade) + '</b> &middot; ' + correctCount + '/' + QUESTIONS.length + ' richtig</div>';
-    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zahlt furs Werk</div>';
+    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zählt für die Karte</div>';
     if (r.online) {
-      html += '<div class="online">&#x1F7E2; Subsystem ' + BLOCK + ' geht <b>ONLINE</b> &#x2605;<br><span>Die Kachel im Werk leuchtet jetzt &mdash; Note ' + comma(r.grade) + '.</span></div>';
+      html += '<div class="online">Baugruppe E ist <b>ONLINE</b><br><span>Die Karte zeigt es &mdash; Note ' + comma(r.grade) + '.</span></div>';
     } else {
-      html += '<div class="notonline">&#x1F512; Noch nicht online &mdash; notig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen.</div>';
+      html += '<div class="notonline">Abnahme noch offen &mdash; nötig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen, die Baugruppe bleibt nur grau.</div>';
     }
-    html += '<div class="actions"><button class="btn" id="retry">&#x21BB; Nochmal antreten</button>' +
-            '<a class="btn go" href="dashboard.html">&#x1F3ED; Zum Werk</a></div>';
-    if (DRILL) html += '<div class="drillnote">&#x1F4A1; Jetzt laut uben: <a href="' + DRILL + '">Transfer-Drill Block ' + BLOCK + '</a> (offen, nicht gewertet).</div>';
+    html += '<div class="actions"><button class="btn" id="retry">&#8635; Nochmal antreten</button>' +
+            '<a class="btn go" href="../index.html">&#8962; Zur Karte</a></div>';
+    if (DRILL) html += '<div class="drillnote">Jetzt laut üben: <a href="' + DRILL + '">Transfer-Drill Block E</a> (offen, nicht gewertet).</div>';
     html += '</div>';
     stage.innerHTML = html;
     document.getElementById("retry").onclick = function(){ idx = 0; correctCount = 0; renderQ(); };

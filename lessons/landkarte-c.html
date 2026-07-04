@@ -41,13 +41,12 @@
   .lknav a:hover{border-color:var(--accent)}
   .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block C &middot; Übersicht</span></div>
-  <div class="kicker">Modul Statistik &middot; Block C &middot; Übersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Lineare Regression <span style="color:var(--bad);font-weight:800">&#9733; Prüfungs-Schwerpunkt</span></h1>
-  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 3 &middot; &bdquo;Ein Muster modellieren&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block C &mdash; Überblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
@@ -66,6 +65,8 @@
       <a class="atom" href="0012-c1-kq-methode.html"><span class="id">C1 <span class="star">&#9733;</span></span><div class="d">KQ-Methode &amp; Regressionsgerade <span class="s">&mdash; b = s&#x2093;&#x1D67F; / s&#x2093;², a = &#x0233; &minus; b&#x0078;&#x0305;; Gerade durch den Schwerpunkt</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0013-c2-interpretation-prognose.html"><span class="id">C2 <span class="star">&#9733;</span></span><div class="d">Interpretation &amp; Prognose <span class="s">&mdash; b = Änderung von Y je Einheit X; &#x0177;&#x2080; = a + b&#x00B7;x&#x2080;; Extrapolationsvorsicht</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0014-c3-bestimmtheitsmass.html"><span class="id">C3 <span class="star">&#9733;</span></span><div class="d">Bestimmtheitsmaß R² <span class="s">&mdash; R² = SSE/SST = r² &isin; [0,1]; horizontale Gerade &Rightarrow; R² = 0 (Klausur 4e)</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-c.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme C — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-c.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill C — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -91,14 +92,13 @@
       <p><span class="aha">Aha:</span> <b>R² = r² = 0²  = 0</b> und die Gerade ist horizontal (b = s&#x2093;&#x1D67F; / s&#x2093;² = 0 / s&#x2093;² = 0). Die Regressionsgerade lautet dann &ycirc; = &#x0233; &mdash; sie prognostiziert für jedes x denselben Wert, nämlich den Mittelwert. Das ist Klausuraufgabe 4e.</p>
     </div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-c.html">&#9876; Block-Boss C</a>
-    <a href="../reference/dashboard.html">&#8617; Werk</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "C", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
+function rev(id){document.getElementById(id).classList.add('show');}
 </script>
 </body>
 </html>

@@ -41,13 +41,12 @@
   .lknav a:hover{border-color:var(--accent)}
   .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">↩ Werk</a><span>Block G · Übersicht</span></div>
-  <div class="kicker">Modul Statistik · Block G · Übersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Das Urteil fällen <span class="hot">🔴 Prüfungs-Schwerpunkt</span></h1>
-  <div class="here">📍 <b>Du bist hier:</b> Daten-Detektei › <b>Station 7 · „Das Urteil fällen"</b> › <b style="color:#e8ebf5">Block G — Überblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
@@ -74,6 +73,8 @@
       <a class="atom" href="0030-g4-t-test.html"><span class="id">G4 <span class="hot">🔴</span></span><div class="d">t-Test <span class="s">— σ unbekannt: T=(x̄−µ₀)/(s*/√n)~t_{n-1}; Probeklausur 8a; p-Wert aus Tabelle</span> <span class="go">· öffnen →</span></div></a>
       <a class="atom" href="0031-g5-stichprobenvergleich.html"><span class="id">G5</span><div class="d">Zwei-Stichproben-t-Test <span class="s">— H₀: µ₁=µ₂; gepoolte Varianz bei Varianzgleichheit; k Freiheitsgrade</span> <span class="go">· öffnen →</span></div></a>
       <a class="atom" href="0032-g6-chi-quadrat-test.html"><span class="id">G6 <span class="hot">🔴</span></span><div class="d">χ²-Unabhängigkeitstest <span class="s">— χ²=Σ(h−e)²/e~χ²_{(I-1)(J-1)}; induktives Pendant zu B2</span> <span class="go">· öffnen →</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-g.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme G — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-g.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill G — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -97,14 +98,13 @@
       <p><span class="aha">Aha:</span> <b>t-Test (G4).</b> Das Entscheidungskriterium ist nicht der Stichprobenumfang, sondern ob σ bekannt ist. Da σ unbekannt ist, schätzen wir es durch s* und verwenden die t-Verteilung mit n−1=4 Freiheitsgraden. Der Gauß-Test braucht bekanntes σ — bei n klein und σ unbekannt ist er falsch.</p>
     </div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-g.html">⚔ Block-Boss G</a>
-    <a href="../reference/dashboard.html">↩ Werk</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "G", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
+function rev(id){document.getElementById(id).classList.add('show');}
 </script>
 </body>
 </html>

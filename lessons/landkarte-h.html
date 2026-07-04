@@ -41,13 +41,12 @@
   .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
   .rel{display:inline-block;font-size:.75rem;font-weight:700;color:#37d399;background:rgba(55,211,153,.15);border:1px solid #37d399;border-radius:999px;padding:.1rem .5rem;margin-left:.3rem}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block H &middot; Übersicht</span></div>
-  <div class="kicker">Modul Statistik &middot; Block H &middot; Übersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Den Modell-Beweis absichern <span class="rel">&#x1F7E2; Vertiefung</span></h1>
-  <div class="here">&#x1F4CD; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 8 &middot; &#x201E;Den Modell-Beweis absichern&#x201C;</b> &rsaquo; <b style="color:#e8ebf5">Block H &mdash; Überblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
@@ -66,6 +65,8 @@
       <a class="atom" href="0033-h1-parameterschaetzung.html"><span class="id">H1</span><div class="d">Parameterschätzung &amp; Standardfehler <span class="s">&mdash; KQ-Schätzer $\hat{\beta}_0, \hat{\beta}_1$; Residualvarianz $\hat{\sigma}^2 = \tfrac{1}{n-2}\sum\hat{\varepsilon}_i^2$; SE($\hat{\beta}_1$); Modellannahmen (Linearität, Homoskedastizität, Normalverteilung)</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0034-h2-ki-signifikanz-koeffizienten.html"><span class="id">H2</span><div class="d">Konfidenzintervalle &amp; Signifikanztest <span class="s">&mdash; $T = \hat{\beta}_1 / \mathrm{SE}(\hat{\beta}_1) \sim t_{n-2}$; $H_0: \beta_1 = 0$; KI $\hat{\beta}_1 \pm t_{n-2;\,0{,}975} \cdot \mathrm{SE}$</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0035-h3-prognose.html"><span class="id">H3</span><div class="d">Prognose &amp; Prognoseintervall <span class="s">&mdash; Punktprognose $\hat{y}_0 = \hat{\beta}_0 + \hat{\beta}_1 x_0$; Prognoseintervall breiter als KI des Mittelwerts (Faktor $1 + \ldots$ unter Wurzel)</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-h.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme H — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-h.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill H — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -89,16 +90,13 @@
       <p><span class="aha">Aha:</span> <b>Zwei Parameter geschätzt.</b> Jeder geschätzte Parameter &bdquo;verbraucht&ldquo; einen Freiheitsgrad: $\hat{\beta}_0$ und $\hat{\beta}_1$ werden aus denselben Daten bestimmt, die auch für $\hat{\sigma}^2$ benutzt werden. Daher bleiben nur $n-2$ freie Informationseinheiten für die Residualvarianz &mdash; vergleiche $n-1$ beim t-Test, wo nur $\mu$ geschätzt wird.</p>
     </div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-h.html">&#x2694; Block-Boss H</a>
-    <a href="../reference/dashboard.html">&#8617; Werk</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "H", base: "../" };</script>
 <script src="../reference/_manifest.js"></script>
-<script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
+function rev(id){document.getElementById(id).classList.add('show');}
 </script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>

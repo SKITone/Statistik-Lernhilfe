@@ -150,14 +150,14 @@
     <span style="color:var(--muted);font-size:.85rem">Optional: Prüfer-Prompt + diese Drills für ChatGPT/Gemini.</span>
   </div>
   <div class="dnav">
-    <a href="dashboard.html">&#x21A9; Werk</a>
+    <a href="../index.html">&#x21A9; Zur Karte</a>
     <a href="../lessons/landkarte-d.html">&#x2191; Landkarte Block D</a>
   </div>
 </main>
+<script src="_manifest.js"></script>
 <script src="_game.js"></script>
 <script>
-  var MODULE_NAME = "Statistik";
-  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', { block: "D" }); };
 </script>
 </body>
 </html>

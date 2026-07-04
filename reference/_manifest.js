@@ -14,7 +14,11 @@ window.LP_MANIFEST = {
       kicker: "Lernpaket · schriftliche Klausur",
       emoji: "🕵️",
       hubLabel: "Start"
-    }
+    },
+    tools: [
+      { icon: "📐", title: "Formelsammlung", desc: "Alle Klausur-Formeln auf einen Blick", file: "reference/formelsammlung.html" },
+      { icon: "📊", title: "Verteilungstabellen", desc: "z-, t-, Chi-Quadrat-Tabellen", file: "reference/verteilungstabellen.html" }
+    ]
   },
   blocks: [
     { id: "0", title: "Das grosse Bild", desc: "Worum geht es hier — und wie haengen die Themengebiete zusammen?", atoms: [

@@ -81,11 +81,11 @@
   svg{max-width:100%;height:auto;display:block;margin:.6rem auto}
   @media(max-width:620px){.twocol{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div id="chip" class="chip"></div>
-  <div id="prog" class="prog"></div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <div class="kicker">Modul Statistik &middot; Block H &middot; Atom H3</div>
   <h1>Prognose &amp; Prognoseintervall</h1>
   <div class="src">Quelle: <b>Kapitel 10.5, Folien 450&ndash;454</b> &middot; Statistik-Foliensatz Teil II.</div>
@@ -224,25 +224,16 @@
     <button id="copyai" class="copyai">📋 Für KI kopieren</button>
     <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
   </div>
-
-  <nav class="lessonnav">
-    <a class="nav prev" href="0034-h2-ki-signifikanz-koeffizienten.html">&larr; H2 KI &amp; Signifikanztest</a>
-    <a class="nav up" href="landkarte-h.html">&uarr; Übersicht Block H</a>
-    <a class="nav drill" href="../reference/transfer-drill-h.html">&#x2694; Prüfer-Drill</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "H", atom: "H3", base: "../" };</script>
 <script src="../reference/_manifest.js"></script>
 <script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
-  const KEY="statistik";
-  const BLOCK="H", ATOM="H3";
-  const M=window.LP_MANIFEST;
-  const prog=document.getElementById('prog');
-  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
-  Game.renderProgress(prog, KEY, BLOCK, M);
-  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, () => Game.renderProgress(prog, KEY, BLOCK, M));
-  document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='H', ATOM='H3';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
 </script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>

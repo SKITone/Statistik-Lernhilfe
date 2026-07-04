@@ -40,13 +40,12 @@
   .lknav a:hover{border-color:var(--accent)}
   .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block B &middot; Ubersicht</span></div>
-  <div class="kicker">Modul Statistik &middot; Block B &middot; Ubersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Bivariate Daten &mdash; Spuren verknupfen <span class="star">&#x1F534;</span></h1>
-  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 2 &middot; &bdquo;Spuren verknupfen&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block B &mdash; Uberblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Satzen</h2>
@@ -66,6 +65,8 @@
       <a class="atom" href="0009-b2-chi-quadrat-kontingenz.html"><span class="id">B2 <span class="star">&#9733;</span></span><div class="d">Chi-Quadrat und Kontingenzkoeffizienten <span class="s">&mdash; &chi;&sup2;, Phi, Cramer V, Pearson C (korrigiert); Vergleichbarkeitsproblem</span> <span class="go">&middot; offnen &rarr;</span></div></a>
       <a class="atom" href="0010-b3-kovarianz.html"><span class="id">B3 <span class="star">&#9733;</span></span><div class="d">Kovarianz <span class="s">&mdash; s<sub>xy</sub> = (1/n)&Sigma;x<sub>i</sub>y<sub>i</sub> &minus; x&#772;y&#772;; Vorzeichen zeigt Richtung, nicht normiert</span> <span class="go">&middot; offnen &rarr;</span></div></a>
       <a class="atom" href="0011-b4-korrelation-bravais-pearson.html"><span class="id">B4 <span class="star">&#9733;</span></span><div class="d">Bravais-Pearson-Korrelation <span class="s">&mdash; r = s<sub>xy</sub>/(s<sub>x</sub>&middot;s<sub>y</sub>) &isin; [&minus;1, 1]; nur lineare Zusammenhange; r&sup2; = R&sup2;</span> <span class="go">&middot; offnen &rarr;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-b.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme B — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-b.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill B — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -87,14 +88,13 @@
     </div>
     <div class="reveal" id="r1"><p><span class="aha">Aha:</span> <b>Nein.</b> Die Kovarianz hangt von den Einheiten ab. Rechnet man in Cent statt Euro, wird s<sub>xy</sub> mit 100 multipliziert &mdash; der <em>Zusammenhang</em> andert sich nicht. Deshalb normiert man die Kovarianz zum <b>Korrelationskoeffizienten r</b> (B4), der dimensionslos ist und bei linearer Transformation unverandert bleibt.</p></div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-b.html">&#9876; Block-Boss B</a>
-    <a href="../reference/dashboard.html">&#8617; Werk</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "B", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
+function rev(id){document.getElementById(id).classList.add('show');}
 </script>
 <!-- KaTeX (lokal, offline + GitHub Pages) -->
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">

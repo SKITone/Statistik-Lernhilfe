@@ -75,11 +75,11 @@
   details.f .body{padding:.35rem .75rem .55rem;font-size:.9rem}
   svg{max-width:100%;height:auto;display:block;margin:.6rem auto}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div id="chip" class="chip"></div>
-  <div id="prog" class="prog"></div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <div class="kicker">Modul Statistik &middot; Block E &middot; Atom E4 &#x2605; Klausur-Schwerpunkt</div>
   <h1>Normalverteilung &amp; z-Standardisierung</h1>
   <div class="src">Quelle: <b>Kapitel 6, Folien 272&ndash;286</b> &middot; Def. 6.21, Satz 6.24, 6.28, Lemma 6.26, Bsp. 6.27, 6.30. Probeklausur Aufgabe 7.</div>
@@ -222,26 +222,16 @@
     <button id="copyai" class="copyai">&#x1F4CB; Fur KI kopieren</button>
     <span style="color:var(--muted);font-size:.82rem">Optional: Coach-Prompt + Lektion kopieren.</span>
   </div>
-
-  <nav class="lessonnav">
-    <a class="nav prev" href="0021-e3-binomialverteilung.html">&#x2190; E3 Binomialverteilung</a>
-    <a class="nav up" href="landkarte-e.html">&#x2191; Ubersicht Block E</a>
-    <a class="nav drill" href="../reference/transfer-drill-e.html">&#x2694; Transfer-Drill</a>
-    <a class="nav next" href="0023-e5-quantile-tabelle.html">E5 Quantile &amp; Tabelle &#x2192;</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "E", atom: "E4", base: "../" };</script>
 <script src="../reference/_manifest.js"></script>
 <script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
-  var KEY="statistik";
-  var BLOCK="E", ATOM="E4";
-  var M=window.LP_MANIFEST;
-  var prog=document.getElementById('prog');
-  Game.renderChip(document.getElementById('chip'), KEY, {block:BLOCK, atom:ATOM});
-  Game.renderProgress(prog, KEY, BLOCK, M);
-  Game.markDoneButton(document.getElementById('done'), KEY, ATOM, function(){ Game.renderProgress(prog, KEY, BLOCK, M); });
-  document.getElementById('copyai').onclick = function(){ Game.copyForAI('lesson', {block:BLOCK, atom:ATOM}); };
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='E', ATOM='E4';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
 </script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>

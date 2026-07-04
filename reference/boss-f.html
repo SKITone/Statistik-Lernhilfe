@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Block-Boss F &middot; Statistik</title>
+<title>Abnahme F · Parameterschätzung · Statistik</title>
 <style>
   :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
   *{box-sizing:border-box}
@@ -42,22 +42,31 @@
   .actions .btn.go{background:rgba(110,168,254,.16);border-color:#34407a;color:var(--accent)}
   .drillnote{color:var(--muted);font-size:.86rem;margin-top:.6rem}.drillnote a{color:var(--accent)}
 </style>
+<link rel="stylesheet" href="_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="dashboard.html">&#8617; Werk</a><span>Block F &middot; Boss</span></div>
-  <div class="kicker">&#9876; Block-Boss</div>
-  <h1>Boss F: Parameterschätzung</h1>
-  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Subsystem F online.</b> Bester Versuch zählt &mdash; du darfst beliebig oft antreten.</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
+  <div class="kicker">Abnahme &middot; Baugruppe F</div>
+  <h1>Abnahme F: Parameterschätzung</h1>
+  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Baugruppe F online.</b> Bester Versuch zählt &mdash; du darfst beliebig oft antreten.</div>
   <div class="progress"><i id="prog"></i></div>
   <div class="card" id="stage"></div>
 </main>
-
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "boss", block: "F" };</script>
+<script src="_manifest.js"></script>
 <script src="_game.js"></script>
+<script src="_shell.js"></script>
 <script>
-  const KEY = "statistik", BLOCK = "F";
+  const KEY = LP_MANIFEST.module.id, BLOCK = "F";
   const DRILL = "transfer-drill-f.html";
-
+  // Szenario-MC Block F -- v3-Wiring (Wortlaut/Rendering migriert), Fragen unveraendert aus v2.
+  function renderMath(el){
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    }
+  }
   const QUESTIONS = [
     {
       q: "Was unterscheidet die korrigierte Stichprobenvarianz $s^{*2}$ (induktiv) von der deskriptiven Varianz $s^2$?",
@@ -159,36 +168,33 @@
     setProg();
     const c = QUESTIONS[idx];
     stage.innerHTML =
-      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Exam-Modus</span></div>' +
+      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Abnahme-Modus</span></div>' +
       '<div class="q">' + c.q + '</div><div id="opts"></div><div class="fb" id="fb"></div>' +
       '<button class="btn next" id="next">Weiter &rarr;</button>';
     const opts = document.getElementById("opts");
-    const order = Game.shuffle(c.options.map(function(_, i){ return i; }));
+    const order = Game.shuffle(c.options.map((_, i) => i));
     shownCorrect = order.indexOf(c.correct);
-    order.forEach(function(origI, pos){
+    order.forEach((origI, pos) => {
       const b = document.createElement("button");
-      b.className = "opt"; b.innerHTML = c.options[origI]; b.onclick = function(){ answer(pos); };
+      b.className = "opt"; b.innerHTML = c.options[origI]; b.onclick = () => answer(pos);
       opts.appendChild(b);
     });
     document.getElementById("next").onclick = advance;
-    if (window.renderMathInElement) {
-      renderMathInElement(stage, {delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});
-    }
+    renderMath(stage);
   }
-
   function answer(i){
     const c = QUESTIONS[idx], opts = [...document.querySelectorAll(".opt")];
-    opts.forEach(function(o){ o.disabled = true; });
+    opts.forEach(o => o.disabled = true);
     const right = i === shownCorrect;
     opts[shownCorrect].classList.add("correct");
     if (!right) opts[i].classList.add("wrong");
     if (right) correctCount++;
     const fb = document.getElementById("fb");
     fb.style.color = right ? "var(--good)" : "var(--bad)";
-    fb.innerHTML = (right ? "&#x2705; Richtig! " : "&#x274C; Nein. ") + '<span class="why">' + c.why + '</span>';
+    fb.innerHTML = (right ? "Richtig! " : "Nein. ") + '<span class="why">' + c.why + '</span>';
     document.getElementById("next").style.display = "inline-block";
+    renderMath(fb);
   }
-
   function advance(){ idx++; (idx < QUESTIONS.length) ? renderQ() : renderResult(); }
 
   function renderResult(){
@@ -199,15 +205,15 @@
     let html = '<div class="result">';
     html += '<div class="bigpct ' + (r.online ? "on" : "off") + '">' + pct + '%</div>';
     html += '<div class="gradeline">Dieser Versuch: <b>Note ' + comma(thisGrade) + '</b> &middot; ' + correctCount + '/' + QUESTIONS.length + ' richtig</div>';
-    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zaehlt fuers Werk</div>';
+    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' &mdash; zählt für die Karte</div>';
     if (r.online) {
-      html += '<div class="online">&#x1F7E2; Subsystem ' + BLOCK + ' geht <b>ONLINE</b> &#9733;<br><span>Die Kachel im Werk leuchtet jetzt &mdash; Note ' + comma(r.grade) + '.</span></div>';
+      html += '<div class="online">Baugruppe F ist <b>ONLINE</b><br><span>Die Karte zeigt es &mdash; Note ' + comma(r.grade) + '.</span></div>';
     } else {
-      html += '<div class="notonline">&#x1F512; Noch nicht online &mdash; noetig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen.</div>';
+      html += '<div class="notonline">Abnahme noch offen &mdash; nötig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen, die Baugruppe bleibt nur grau.</div>';
     }
-    html += '<div class="actions"><button class="btn" id="retry">&#x21BB; Nochmal antreten</button>' +
-            '<a class="btn go" href="dashboard.html">&#x1F3ED; Zum Werk</a></div>';
-    if (DRILL) html += '<div class="drillnote">&#x1F4A1; Jetzt laut ueben: <a href="' + DRILL + '">Transfer-Drill Block ' + BLOCK + '</a> (offen, nicht gewertet).</div>';
+    html += '<div class="actions"><button class="btn" id="retry">&#8635; Nochmal antreten</button>' +
+            '<a class="btn go" href="../index.html">&#8962; Zur Karte</a></div>';
+    if (DRILL) html += '<div class="drillnote">Jetzt laut üben: <a href="' + DRILL + '">Transfer-Drill Block F</a> (offen, nicht gewertet).</div>';
     html += '</div>';
     stage.innerHTML = html;
     document.getElementById("retry").onclick = function(){ idx = 0; correctCount = 0; renderQ(); };
@@ -218,6 +224,6 @@
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <script defer src="vendor/katex/katex.min.js"></script>
 <script defer src="vendor/katex/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
 </body>
 </html>

@@ -42,13 +42,12 @@
   .lknav a:hover{border-color:var(--accent)}
   .lknav a.boss{color:#ff9d9d;border-color:#5a3340;background:rgba(255,107,107,.1)}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block A &middot; Ubersicht</span></div>
-  <div class="kicker">Modul Statistik &middot; Block A &middot; Ubersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Univariate Beschreibung <span style="color:var(--bad);font-weight:800">&#x1F534; Prufungs-Schwerpunkt</span></h1>
-  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station A &middot; "Den Fall sichten"</b> &rsaquo; <b style="color:#e8ebf5">Block A &mdash; Uberblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Satzen</h2>
@@ -77,6 +76,8 @@
       <a class="atom" href="0005-a5-streuungsmasse.html"><span class="id">A5 <span class="star">&#9733;</span></span><div class="d">Streuungsmase: Varianz, Std, VK <span class="s">&mdash; unkorrigierte Varianz s&sup2;=1/n&middot;&Sigma;x&sup2;&minus;x&overline;&sup2;, Standardabweichung, Variationskoeffizient</span> <span class="go">&middot; offnen &rarr;</span></div></a>
       <a class="atom" href="0006-a6-streuungszerlegung.html"><span class="id">A6 <span class="star">&#9733;</span></span><div class="d">Streuungszerlegung (klassiert) <span class="s">&mdash; Gesamtvarianz = interne + externe Streuung; Probeklausur Aufg. 2</span> <span class="go">&middot; offnen &rarr;</span></div></a>
       <a class="atom" href="0007-a7-schiefe-transformation.html"><span class="id">A7 <span class="star">&#9733;</span></span><div class="d">Schiefe &amp; lineare Transformation <span class="s">&mdash; Lagevergleich Mittel/Median/Modus, exakt vs. approximativ, Wahrungsumrechnung</span> <span class="go">&middot; offnen &rarr;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-a.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme A — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-a.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill A — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -98,14 +99,14 @@
     </div>
     <div class="reveal" id="r1"><p><span class="aha">Aha:</span> Nein &mdash; wenn nur Klassenmitten bekannt sind, ist das Ergebnis <b>approximativ</b>. Exakt ware es nur, wenn die tatsachlichen Klassenmitten (arithmetisches Mittel der Einzelwerte je Klasse) bekannt sind. Das ist genau der Unterschied zwischen Satz 2.13 und Bemerkung 2.14 im Skript &mdash; und Aufgabenteil 2c der Probeklausur fragt genau das!</p></div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-a.html">&#9876; Block-Boss A</a>
-    <a href="../reference/transfer-drill-a.html">&#127919; Transfer-Drill A</a>
-    <a href="../reference/dashboard.html">&#8617; Werk</a>
-  </nav>
 </main>
-<script>function rev(id){document.getElementById(id).classList.add('show');}</script>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "A", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
+<script>
+function rev(id){document.getElementById(id).classList.add('show');}
+</script>
 <link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
 <script defer src="../reference/vendor/katex/katex.min.js"></script>
 <script defer src="../reference/vendor/katex/contrib/auto-render.min.js"

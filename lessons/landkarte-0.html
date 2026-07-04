@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uebersicht &middot; Block 0 &mdash; Das grosse Bild</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:820px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2rem;margin:.2rem 0 .3rem;line-height:1.15}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .why{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}.why b{color:var(--gold)}
+  .atoms{display:flex;flex-direction:column;gap:.45rem;margin:.6rem 0}
+  .atom{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:baseline;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.55rem .85rem}
+  .atom .id{color:var(--accent);font-weight:800;font-size:.9rem;white-space:nowrap}
+  .atom .d{font-size:.93rem}.atom .d .s{color:var(--muted);font-size:.84rem}
+  a.atom{text-decoration:none;color:inherit;cursor:pointer}a.atom:hover{border-color:var(--accent)}
+  .atom .go{color:var(--good);font-weight:700;font-size:.82rem;white-space:nowrap}
+  .links{display:grid;grid-template-columns:1fr;gap:.55rem;margin:.4rem 0}
+  .lk{border-radius:10px;padding:.6rem .9rem;font-size:.93rem;border:1px solid #34407a;background:#10142a}
+  .lk.fwd{border-left:4px solid var(--good)}.lk.warn{border-left:4px solid var(--bad)}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:130px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+</style>
+<link rel="stylesheet" href="../reference/_shell.css">
+</head>
+<body>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
+  <div class="kicker">Block 0 &middot; Uebersicht</div>
+  <h1>Das grosse Bild</h1>
+  <div class="card">
+    <h2><span class="tag">Worum geht's</span> Der Block in 2 Saetzen</h2>
+    <p>Block 0 gibt dir den <b>Ueberblick, bevor du in Details eintauchst</b>: worum es im Modul geht (die Daten-Detektei), wie die acht Fach-Bloecke A&ndash;H zusammenhaengen und <b>wo die Grenze deskriptiv/induktiv verlaeuft</b>. Nach diesem Block weisst du bei jedem spaeteren Thema, an welcher Stelle des Erkenntniswegs du gerade stehst.</p>
+  </div>
+
+  <div class="card why">
+    <h2><span class="tag" style="background:#3a2a57;color:#ffe6a3">Warum</span> Wann &amp; wozu braucht man das?</h2>
+    <p>Zwei Gruende: <b>(1)</b> Top-Down-Lernen &mdash; wer das Ganze kennt, verliert bei Detailrechnungen nicht den Faden. <b>(2)</b> Die Klausur mischt oft Aufgabentypen &mdash; wer sofort erkennt &bdquo;das ist deskriptiv, Block B&ldquo; oder &bdquo;das ist ein Test, Block G&ldquo;, waehlt sofort die richtige Formel statt zu raten.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Der Weg</span> Die 4 Lektionen dieses Blocks</h2>
+    <div class="atoms">
+      <a class="atom" href="0-1-das-modul-als-prozess.html"><span class="id">0.1</span><div class="d">Das Modul als Prozess <span class="s">&mdash; die Daten-Detektei, der Erkenntnisweg A&ndash;H, die Grenze deskriptiv/induktiv und die Klausurpunkte je Block</span> <span class="go">&middot; oeffnen &rarr;</span></div></a>
+      <a class="atom" href="0-2-daten-beschreiben.html"><span class="id">0.2</span><div class="d">Daten beschreiben (A&middot;B&middot;C&middot;D) <span class="s">&mdash; wie die vier deskriptiven Bloecke aufeinander aufbauen: ein Merkmal, zwei Merkmale, ein Modell, ueber die Zeit</span> <span class="go">&middot; oeffnen &rarr;</span></div></a>
+      <a class="atom" href="0-3-zufall-verstehen.html"><span class="id">0.3</span><div class="d">Den Zufall verstehen (E) <span class="s">&mdash; warum Block E die Bruecke von der Beschreibung zum Schluss ist</span> <span class="go">&middot; oeffnen &rarr;</span></div></a>
+      <a class="atom" href="0-4-vom-sample-aufs-ganze.html"><span class="id">0.4</span><div class="d">Vom Sample aufs Ganze (F&middot;G&middot;H) <span class="s">&mdash; schaetzen, testen, absichern: das gemeinsame Muster der induktiven Bloecke</span> <span class="go">&middot; oeffnen &rarr;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-0.html" style="border-color:#6b5330;background:rgba(255,209,102,.08)"><span class="id" style="color:var(--gold)">&#128295;</span><div class="d" style="color:var(--gold)">Abnahme 0 &mdash; Das grosse Bild sitzt? <span class="go" style="color:var(--gold)">&middot; zur Abnahme &rarr;</span></div></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Einordnen</span> Cross-Links</h2>
+    <div class="links">
+      <div class="lk fwd">&#10145;&#65039; <b>Wird gebraucht fuer: alles.</b> Jede Block-Uebersicht (A&ndash;H) verortet sich auf dem Erkenntnisweg aus diesem Block. Wenn du spaeter in D oder G den Faden verlierst: hierher zurueckkommen, einordnen, weiter.</div>
+      <div class="lk warn">&#9888;&#65039; <b>Nicht verwechseln:</b> Block 0 gibt <b>Ueberblick</b>, keine Tiefe &mdash; die Rechenwege <i>innerhalb</i> eines Blocks (z. B. Laspeyres vs. Paasche) wohnen in den Fach-Bloecken. Wer nur Block 0 lernt, kann einordnen, aber keine Klausuraufgabe rechnen.</div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Ohne schon etwas gelernt zu haben &mdash; was glaubst du: Warum steht &bdquo;Zufall verstehen&ldquo; (E) in der Kette <u>vor</u> &bdquo;Vom Sample aufs Ganze&ldquo; (F&ndash;H)?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Weil Wahrscheinlichkeit einfacher ist als Testen</button>
+      <button class="pbtn" onclick="rev('r1')">Weil man ohne Verteilungsmodell keine Aussage ueber die Grundgesamtheit treffen kann</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> <b>Erst das Modell, dann der Schluss.</b> Jede Schaetzung (F), jeder Test (G) und jede Regressionspruefung (H) braucht eine Verteilungsannahme &mdash; die liefert erst Block E. Diese Reihenfolge (erst modellieren, dann schliessen) ist das Ordnungsprinzip der ganzen Karte.</p>
+    </div>
+  </div>
+</main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "0", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
+<script>
+function rev(id){document.getElementById(id).classList.add('show');}
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

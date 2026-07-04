@@ -1,42 +1,33 @@
-/* ════ Lern-Pipeline v2.3 · Gamification-Engine (dual-use Browser/Node) ════
-   Pure Funktionen für XP/Level/Note + Fortschritt + Coach-Prompt; State-IO + DOM-Helfer.
-   Werte tunebar. file://-sicher (kein fetch).
+/* ════ Lern-Pipeline v3 · Engine (dual-use Browser/Node) ════
+   Note (Abnahmen/Klausuren) + Fortschritt + Coach-Prompt; State-IO.
+   v3: XP/Level/Held-Deko entfernt — Theme ist die Inbetriebnahme (Abnahme bestanden
+   = Baugruppe online, siehe _shell.js). file://-sicher (kein fetch).
    ⚠️ Deutsche „…"-Quotes NUR in Text, nie als ASCII-" in JS-Strings (bricht Literal). */
 (function (root) {
   "use strict";
   // ---- Konstanten (tunebar) ----
   const GAME_NS = "lpv2_game_", LEITNER_NS = "lpv2_leitner_";
-  const XP = { lesson:50, box2:10, box3:20, archived:30, boss:200, bossTopBonus:100 };
-  const LEVEL_STEP = 500, BOSS_ONLINE_PCT = 80;
+  const BOSS_ONLINE_PCT = 80;
   const GRADES = [[95,1.0],[90,1.3],[85,1.7],[80,2.0],[75,2.3],[70,2.7],[65,3.0],[60,3.3],[55,3.7],[50,4.0]];
 
-  // ---- pure: XP/Level/Note ----
+  // ---- pure: Note ----
   function gradeFromPct(pct){ for (const [p,gr] of GRADES) if (pct>=p) return gr; return 5.0; }
-  function levelFromXp(xp){ return Math.floor(xp/LEVEL_STEP)+1; }
-  function computeXp(game, leitner){
-    let xp = 0;
-    xp += Object.keys((game&&game.lessonsDone)||{}).length * XP.lesson;
-    for (const id in (leitner||{})) {
-      const c = leitner[id];
-      if (c.archived) xp += XP.box2 + XP.box3 + XP.archived;
-      else if (c.box >= 3) xp += XP.box2 + XP.box3;
-      else if (c.box >= 2) xp += XP.box2;
-    }
-    for (const b in ((game&&game.boss)||{})) {
-      const bo = game.boss[b];
-      if (bo.bestPct >= BOSS_ONLINE_PCT) { xp += XP.boss; if (bo.grade <= 1.3) xp += XP.bossTopBonus; }
-    }
-    return xp;
+  // lessonsDone ist entweder das alte Objekt-Format {atomId:true} (Rueckwaertskompat.
+  // fuer bereits gebaute Module) oder ein Array/Set von Atom-IDs (lp_done_*-Format).
+  function _lessonsDoneHas(lessonsDone, atomId){
+    if (!lessonsDone) return false;
+    if (Array.isArray(lessonsDone)) return lessonsDone.indexOf(atomId) !== -1;
+    if (lessonsDone instanceof Set) return lessonsDone.has(atomId);
+    return !!lessonsDone[atomId];
   }
-  function blockOnline(game, block){ const bo=(game.boss||{})[block]; return !!bo && bo.bestPct>=BOSS_ONLINE_PCT; }
 
-  // ---- pure: Fortschritt + Text (v2.3) ----
+  // ---- pure: Fortschritt + Text ----
   function moduleProgress(game, manifest){
     const done = (game && game.lessonsDone) || {};
     const out = { module:{done:0,total:0}, block:{} };
     ((manifest && manifest.blocks) || []).forEach(b => {
       let bd=0, bt=0;
-      (b.atoms || []).forEach(a => { bt++; if (done[a.id]) bd++; });
+      (b.atoms || []).forEach(a => { bt++; if (_lessonsDoneHas(done, a.id)) bd++; });
       out.block[b.id] = { done:bd, total:bt };
       out.module.done += bd; out.module.total += bt;
     });
@@ -67,10 +58,30 @@
   }
 
   // ---- State-IO (nur Browser) ----
-  function loadGame(key){ try { return JSON.parse(localStorage.getItem(GAME_NS+key)) || {}; } catch(e){ return {}; } }
-  function saveGame(key, s){ localStorage.setItem(GAME_NS+key, JSON.stringify(s)); }
+  // Atom-Completion lebt in GENAU EINEM Store: localStorage['lp_done_'+key] (Array von
+  // Atom-IDs, key = LP_MANIFEST.module.id) — dieselbe Konvention wie _shell.js. game.lessonsDone
+  // ist kein eigener Speicher mehr, sondern wird beim Laden aus lp_done_* eingespiegelt, damit
+  // computeXp/moduleProgress/renderProgress unveraendert weiter darueber lesen koennen.
+  function _doneStorageKey(key){ return "lp_done_" + key; }
+  function _loadDoneArr(key){ try { return JSON.parse(localStorage.getItem(_doneStorageKey(key))) || []; } catch(e){ return []; } }
+  function _saveDoneArr(key, arr){ localStorage.setItem(_doneStorageKey(key), JSON.stringify(arr)); }
+  function loadGame(key){
+    let s; try { s = JSON.parse(localStorage.getItem(GAME_NS+key)) || {}; } catch(e){ s = {}; }
+    const done = {}; _loadDoneArr(key).forEach(id => { done[id] = true; });
+    s.lessonsDone = done;
+    return s;
+  }
+  function saveGame(key, s){
+    const copy = Object.assign({}, s);
+    delete copy.lessonsDone; // eigener Store (lp_done_*), nicht in GAME_NS duplizieren
+    localStorage.setItem(GAME_NS+key, JSON.stringify(copy));
+  }
   function loadLeitner(key){ try { return JSON.parse(localStorage.getItem(LEITNER_NS+key)) || {}; } catch(e){ return {}; } }
-  function markLessonDone(key, atom){ const s=loadGame(key); (s.lessonsDone=s.lessonsDone||{})[atom]=true; saveGame(key,s); return s; }
+  function markLessonDone(key, atom){
+    const arr = _loadDoneArr(key);
+    if (arr.indexOf(atom) === -1) { arr.push(atom); _saveDoneArr(key, arr); }
+    return loadGame(key);
+  }
   function recordBoss(key, block, pct){
     const s=loadGame(key); s.boss=s.boss||{};
     const prev=s.boss[block], grade=gradeFromPct(pct);
@@ -78,46 +89,15 @@
     saveGame(key,s);
     return { grade: s.boss[block].grade, bestPct: s.boss[block].bestPct, online: s.boss[block].bestPct>=BOSS_ONLINE_PCT };
   }
-  function overallGrade(game){
-    const gs=Object.values(game.boss||{}).map(b=>b.grade); if(!gs.length) return null;
-    return Math.round(gs.reduce((a,b)=>a+b,0)/gs.length*10)/10;
+  function recordExam(key, examId, points, maxPoints){
+    const s = loadGame(key); s.exam = s.exam || {};
+    const pct = Math.round(points / maxPoints * 100), grade = gradeFromPct(pct);
+    const prev = s.exam[examId];
+    if (!prev || points > prev.bestPoints) s.exam[examId] = { bestPoints:points, maxPoints, bestPct:pct, grade };
+    saveGame(key, s);
+    return s.exam[examId];
   }
-
-  // ---- Block-Status + DOM-Render-Helfer ----
-  function blockState(game, block, order){
-    if (blockOnline(game, block)) return "online";
-    const firstOpen = order.find(b => !blockOnline(game, b));
-    return block === firstOpen ? "current" : "locked";
-  }
-  function renderChip(el, key, ctx){ // ctx = {block, atom}
-    const s=loadGame(key), xp=computeXp(s, loadLeitner(key));
-    el.innerHTML =
-      '<a class="chip-home" href="../reference/dashboard.html">↩ Werk</a>'+
-      '<span class="chip-loc">Block '+ctx.block+' · '+ctx.atom+'</span>'+
-      '<span class="chip-xp">⚡ '+xp+' · ★ Lvl '+levelFromXp(xp)+'</span>';
-  }
-  // dünne Modul-Leiste + Label "Block X b/bt · Modul m/mt"; el ist ein eigener Container
-  function renderProgress(el, key, block, manifest){
-    if (!el) return;
-    const p = moduleProgress(loadGame(key), manifest);
-    const m = p.module, b = p.block[block] || { done:0, total:0 };
-    const pct = m.total ? Math.round(m.done / m.total * 100) : 0;
-    el.innerHTML =
-      '<div class="lp-bar"><div class="lp-fill" style="width:'+pct+'%"></div></div>'+
-      '<div class="lp-lbl">Block '+block+' '+b.done+'/'+b.total+' · Modul '+m.done+'/'+m.total+'</div>';
-  }
-  function markDoneButton(el, key, atom, onDone){
-    const done = !!(loadGame(key).lessonsDone||{})[atom];
-    el.innerHTML = done
-      ? '✓ Raum abgeschlossen (+'+XP.lesson+' XP)'
-      : '<button class="done-btn">✓ Raum abschließen (+'+XP.lesson+' XP)</button>';
-    const btn = el.querySelector("button");
-    if (btn) btn.onclick = () => {
-      markLessonDone(key, atom);
-      markDoneButton(el, key, atom, onDone);
-      if (typeof onDone === "function") onDone();
-    };
-  }
+  function loadExamState(key){ return loadGame(key).exam || {}; }
 
   // ---- BYO-KI: Coach-Prompt (pure) + Inhalts-Extraktion + Kopieren (impure) ----
   function buildAIPrompt(kind, ctx){
@@ -126,10 +106,10 @@
     const was = istDrill ? "Übungs-Drill" : "Lektion";
     const inhaltWort = istDrill ? "Übungs-Inhalt" : "Lektionsinhalt";
     const losBullet = istDrill
-      ? '• Sonst stell mir 2–3 klausurnahe RECHENAUFGABEN mit neuen Zahlen, eine nach der anderen.\n'+
-        '  Verlange den vollständigen Rechenweg mit Zwischenschritten, nicht nur das Ergebnis.\n'
-      : '• Sonst leg direkt los: rechne EIN Musterbeispiel Schritt für Schritt vor, dann gib mir\n'+
-        '  eine ähnliche Aufgabe mit neuen Zahlen zum Selbstrechnen.\n';
+      ? '• Sonst prüf mich direkt: 2–3 Transfer-Fragen zu NEUEN, fremden Szenarien (anwenden\n'+
+        '  und bewerten, nicht den Text abfragen), eine nach der anderen.\n'
+      : '• Sonst leg direkt los: 2–3 Transfer-Fragen zu NEUEN, fremden Szenarien (anwenden,\n'+
+        '  nicht den Text abfragen), eine nach der anderen.\n';
     return (
       'Du bist mein persönlicher Lern-Coach für das Modul "' + (c.moduleName||"") + '".\n'+
       'Aktueller Stand: '+(c.location||"")+'.\n'+
@@ -141,8 +121,8 @@
       '  anschaulich, knapp, mit Beispiel.\n'+
       losBullet+
       '  Danach eine Trennlinie "-----" und: "Oder hast du selbst eine Frage zum Stoff? Dann stell sie einfach."\n'+
-      '• Geh auf meine Antworten ein, prüfe Formelwahl und Einsetzen, decke typische Rechenfehler auf, benenne meine Lücke.\n'+
-      'Stil: schriftliche Rechenklausur — vollständiger Rechenweg mit Zwischenschritten, korrekte Formeln, am Ende eine ähnliche Aufgabe zum Selbstrechnen.\n\n'+
+      '• Geh auf meine Antworten ein, bohr nach, korrigiere knapp, benenne meine Lücke.\n'+
+      'Stil: mündliche Prüfung — Überblick + wesentliche Unterschiede zwischen den Verfahren, kein Auswendiglernen.\n\n'+
       '--- INHALT ---\n'+(c.content||"")
     );
   }
@@ -199,11 +179,10 @@
     return a;
   }
 
-  const API = { GAME_NS, LEITNER_NS, XP, LEVEL_STEP, BOSS_ONLINE_PCT,
-    gradeFromPct, levelFromXp, computeXp, blockOnline, shuffle,
+  const API = { GAME_NS, LEITNER_NS, BOSS_ONLINE_PCT,
+    gradeFromPct, shuffle,
     moduleProgress, normalizeWhitespace, ctxFromManifest,
-    loadGame, saveGame, loadLeitner, markLessonDone, recordBoss, overallGrade,
-    blockState, renderChip, renderProgress, markDoneButton,
+    loadGame, saveGame, loadLeitner, markLessonDone, recordBoss, recordExam, loadExamState,
     buildAIPrompt, collectLessonContent, copyForAI };
   if (typeof module !== "undefined" && module.exports) module.exports = API; // Node
   root.Game = API; // Browser (window.Game)

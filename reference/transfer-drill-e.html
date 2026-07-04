@@ -188,15 +188,19 @@
     <span style="color:var(--muted);font-size:.85rem">Optional: Pruf-Prompt + diese Drills fur ChatGPT/Gemini.</span>
   </div>
   <div class="dnav">
-    <a href="dashboard.html">&#x2B05; Werk</a>
+    <a href="../index.html">&#x2B05; Zur Karte</a>
     <a href="../lessons/landkarte-e.html">&#x2191; Landkarte Block E</a>
-    <a href="boss-e.html">&#x2694; Block-Boss E</a>
+    <a href="boss-e.html">&#x2694; Abnahme E (gewertet)</a>
   </div>
 </main>
+<script src="_manifest.js"></script>
 <script src="_game.js"></script>
 <script>
-  var MODULE_NAME = "Statistik";
-  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', MODULE_NAME); };
+  document.getElementById('copyai').onclick = function(){ Game.copyForAI('drill', { block: "E" }); };
 </script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
 </body>
 </html>

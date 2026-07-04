@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abnahme 0 &middot; Das grosse Bild</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2rem 1rem 4rem;}
+  main{max-width:760px;margin:0 auto}
+  .kicker{color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:1.8rem;margin:.2rem 0 .25rem}
+  .sub{color:var(--muted);font-size:.88rem;margin-bottom:1rem}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.82rem;margin-bottom:.5rem}
+  .pill{font-size:.72rem;font-weight:800;padding:.15rem .55rem;border-radius:999px;background:#3d3320;color:var(--gold)}
+  .q{font-size:1.18rem;font-weight:600;margin:.3rem 0 .9rem;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;margin:.45rem 0;padding:.75rem .95rem;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);cursor:pointer;font:inherit;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:rgba(55,211,153,.18);border-color:var(--good)}
+  .opt.wrong{background:rgba(255,107,107,.15);border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:.8rem;font-size:.96rem;min-height:1.2em}
+  .fb .why{color:var(--muted);display:block;margin-top:.3rem;font-size:.9rem}
+  .btn{font:inherit;border-radius:10px;border:1px solid #34407a;background:#10142a;color:var(--ink);padding:.55rem .95rem;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--accent)}
+  .next{margin-top:1rem;display:none}
+  .progress{height:7px;border-radius:6px;background:#10142a;border:1px solid #34407a;overflow:hidden;margin:.2rem 0 1rem}
+  .progress>i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#37d399);width:0;transition:width .3s}
+  .result{text-align:center}
+  .bigpct{font-size:3rem;font-weight:800;line-height:1;margin:.3rem 0}
+  .bigpct.on{color:var(--good)} .bigpct.off{color:var(--gold)}
+  .gradeline{font-size:1.05rem;margin:.3rem 0}
+  .bestline{color:var(--muted);font-size:.9rem;margin:.2rem 0 .4rem}
+  .online{background:rgba(55,211,153,.12);border:1px solid var(--good);border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#bdf3da}
+  .online b{color:var(--good)} .online span{color:var(--muted);font-size:.9rem}
+  .notonline{background:rgba(255,209,102,.1);border:1px solid #6b5330;border-radius:12px;padding:.9rem 1rem;margin:1rem 0;color:#ffe09f;font-size:.95rem}
+  .actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:1rem 0 .4rem}
+  .actions .btn.go{background:rgba(110,168,254,.16);border-color:#34407a;color:var(--accent)}
+</style>
+<link rel="stylesheet" href="_shell.css">
+</head>
+<body>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
+  <div class="kicker">Abnahme &middot; Baugruppe 0</div>
+  <h1>Abnahme 0: Das grosse Bild</h1>
+  <div class="sub">Gewertete Szenario-Runde. <b>Ab 80 % geht Baugruppe 0 online.</b> Bester Versuch zaehlt &mdash; du darfst beliebig oft antreten.</div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="card" id="stage"></div>
+</main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "boss", block: "0" };</script>
+<script src="_manifest.js"></script>
+<script src="_game.js"></script>
+<script src="_shell.js"></script>
+<script>
+  const KEY = LP_MANIFEST.module.id, BLOCK = "0";
+  // Szenario-MC Block 0 -- prueft die Einordnung (deskriptiv/induktiv), die Reihenfolge
+  // A-H und die Bruecken-Rolle von Block E (kein Rechnen, kein Detailwissen der Fach-Bloecke).
+  function renderMath(el){
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(el, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+    }
+  }
+  const QUESTIONS = [
+    { q: "Ein neuer, unbekannter Datensatz liegt vor. In welcher Reihenfolge geht die Daten-Detektei vor?",
+      options: [
+        "Einzelne Merkmale beschreiben (A) -> Zusammenhaenge (B) -> Muster modellieren (C) -> Zeit (D) -> Zufall verstehen (E) -> schaetzen/testen (F-H)",
+        "Erst testen (G), dann beschreiben (A) -- die Reihenfolge ist egal",
+        "Erst Regression (C), dann Haeufigkeiten (A), weil Modelle wichtiger sind als Rohdaten"],
+      correct: 0,
+      why: "Jede spaetere Stufe braucht die Kennzahlen der vorherigen: B braucht Mittelwerte aus A, C braucht die Kovarianz aus B, und F-H brauchen die Verteilungsannahme aus E. Ohne diese Kette waeren die Formeln gar nicht definiert." },
+    { q: "Du berechnest fuer zwei Merkmale die Kovarianz $s_{xy}$. Ist das ein deskriptiver oder ein induktiver Schritt?",
+      options: [
+        "Deskriptiv (Block B) -- es beschreibt nur, was in der vorliegenden Stichprobe steckt",
+        "Induktiv (Block G) -- es trifft eine Aussage ueber die Grundgesamtheit",
+        "Weder noch -- Kovarianz gehoert zur Wahrscheinlichkeitsrechnung"],
+      correct: 0,
+      why: "Kovarianz und Korrelation beschreiben nur die vorliegenden Daten (deskriptiv, Block B). Erst der Test 'ist der Zusammenhang signifikant?' waere induktiv (Block G)." },
+    { q: "Warum kannst du ohne Block E kein Konfidenzintervall in Block F berechnen?",
+      options: [
+        "Weil das Konfidenzintervall ein Quantil ($z$ oder $t$) aus einer Verteilung braucht -- genau das liefert Block E",
+        "Weil Block F den Mittelwert aus Block E kopiert",
+        "Kein Zusammenhang -- F und E sind unabhaengige Themen"],
+      correct: 0,
+      why: "Ein Konfidenzintervall hat die Form Schaetzer +/- Quantil * Standardfehler. Das Quantil ($z_{0,975}$, $t_{n-1}$ ...) kommt aus der Verteilungstabelle in Block E5 -- ohne Verteilungsannahme kein Intervall." },
+    { q: "Eine Klausuraufgabe verlangt zuerst $\\bar{x}$ und $s^2$, danach ein Konfidenzintervall fuer $\\mu$. Welche zwei Bloecke sind in dieser Reihenfolge gefragt?",
+      options: [
+        "Erst Block A, dann Block F",
+        "Erst Block F, dann Block A",
+        "Erst Block G, dann Block E"],
+      correct: 0,
+      why: "$\\bar{x}$ und $s^2$ sind deskriptive Kennzahlen aus Block A. Das Konfidenzintervall fuer $\\mu$ ist ein induktiver Schluss auf die Grundgesamtheit -- das ist Block F. A liefert die Bausteine, F baut das Intervall daraus." },
+    { q: "Welche Formel ist die deskriptive (Block A), welche die induktive Varianz (Block F)?",
+      options: [
+        "$s^2=\\frac{1}{n}\\sum(x_i-\\bar{x})^2$ ist deskriptiv (A); $s^{*2}=\\frac{1}{n-1}\\sum(x_i-\\bar{x})^2$ ist induktiv (F)",
+        "Beide Formeln sind identisch -- der Unterschied ist nur der Name",
+        "$s^2=\\frac{1}{n-1}\\sum(x_i-\\bar{x})^2$ ist deskriptiv (A); $s^{*2}=\\frac{1}{n}\\sum(x_i-\\bar{x})^2$ ist induktiv (F)"],
+      correct: 0,
+      why: "Block A rechnet mit der unkorrigierten Varianz (Nenner $n$) -- sie beschreibt nur die vorliegende Stichprobe. Block F korrigiert den Nenner auf $n-1$ ($s^{*2}$), damit der Schaetzer erwartungstreu fuer die Grundgesamtheit ist. Ein klassischer Klausur-Fallstrick." },
+    { q: "Ein Kommilitone berechnet fuer seine Stichprobe $r=0{,}6$ zwischen zwei Merkmalen und will wissen, ob dieser Zusammenhang auch fuer ALLE Studierenden der Hochschule gilt, nicht nur fuer seine Stichprobe. Welchen Block braucht er dafuer zusaetzlich zu Block B?",
+      options: [
+        "Block G -- ein Hypothesentest, ob $r$ signifikant von 0 verschieden ist",
+        "Block D -- er muss die Zeitreihe der Messungen glaetten",
+        "Block A -- er muss zuerst Median und Modus nachrechnen"],
+      correct: 0,
+      why: "$r$ berechnen (Block B) beschreibt nur die Stichprobe. Die Frage 'gilt das auch fuer die Grundgesamtheit?' ist ein Hypothesentest -- Block G. Genau diese Grenze deskriptiv/induktiv ist der Kern von Block 0." }
+  ];
+
+  const stage = document.getElementById("stage"), prog = document.getElementById("prog");
+  const comma = x => x.toFixed(1).replace(".", ",");
+  let idx = 0, correctCount = 0, shownCorrect = 0;
+
+  function setProg(){ prog.style.width = Math.round(idx / QUESTIONS.length * 100) + "%"; }
+
+  function renderQ(){
+    setProg();
+    const c = QUESTIONS[idx];
+    stage.innerHTML =
+      '<div class="meta"><span class="pill">Frage ' + (idx+1) + ' / ' + QUESTIONS.length + '</span><span>Abnahme-Modus</span></div>' +
+      '<div class="q">' + c.q + '</div><div id="opts"></div><div class="fb" id="fb"></div>' +
+      '<button class="btn next" id="next">Weiter &rarr;</button>';
+    const opts = document.getElementById("opts");
+    const order = Game.shuffle(c.options.map((_, i) => i));
+    shownCorrect = order.indexOf(c.correct);
+    order.forEach((origI, pos) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = c.options[origI]; b.onclick = () => answer(pos);
+      opts.appendChild(b);
+    });
+    document.getElementById("next").onclick = advance;
+    renderMath(stage);
+  }
+  function answer(i){
+    const c = QUESTIONS[idx], opts = [...document.querySelectorAll(".opt")];
+    opts.forEach(o => o.disabled = true);
+    const right = i === shownCorrect;
+    opts[shownCorrect].classList.add("correct");
+    if (!right) opts[i].classList.add("wrong");
+    if (right) correctCount++;
+    const fb = document.getElementById("fb");
+    fb.style.color = right ? "var(--good)" : "var(--bad)";
+    fb.innerHTML = (right ? "Richtig! " : "Nein. ") + '<span class="why">' + c.why + '</span>';
+    document.getElementById("next").style.display = "inline-block";
+    renderMath(fb);
+  }
+  function advance(){ idx++; (idx < QUESTIONS.length) ? renderQ() : renderResult(); }
+
+  function renderResult(){
+    prog.style.width = "100%";
+    const pct = Math.round(correctCount / QUESTIONS.length * 100);
+    const thisGrade = Game.gradeFromPct(pct);
+    const r = Game.recordBoss(KEY, BLOCK, pct);
+    let html = '<div class="result">';
+    html += '<div class="bigpct ' + (r.online ? "on" : "off") + '">' + pct + '%</div>';
+    html += '<div class="gradeline">Dieser Versuch: <b>Note ' + comma(thisGrade) + '</b> &middot; ' + correctCount + '/' + QUESTIONS.length + ' richtig</div>';
+    if (r.bestPct > pct) html += '<div class="bestline">Bester Versuch: <b>' + r.bestPct + '%</b> &middot; Note ' + comma(r.grade) + ' -- zaehlt fuer die Karte</div>';
+    if (r.online) {
+      html += '<div class="online">Baugruppe ' + BLOCK + ' ist <b>ONLINE</b><br><span>Die Karte zeigt es -- Note ' + comma(r.grade) + '. Weiter zu Block A!</span></div>';
+    } else {
+      html += '<div class="notonline">Abnahme noch offen -- noetig sind <b>&ge; ' + Game.BOSS_ONLINE_PCT + ' %</b>. Sanftes Gate: du darfst trotzdem weiterlernen, die Baugruppe bleibt nur grau.</div>';
+    }
+    html += '<div class="actions"><button class="btn" id="retry">&#8635; Nochmal antreten</button>' +
+            '<a class="btn go" href="../index.html">&#8962; Zur Karte</a></div>';
+    html += '</div>';
+    stage.innerHTML = html;
+    document.getElementById("retry").onclick = () => { idx = 0; correctCount = 0; renderQ(); };
+  }
+
+  renderQ();
+</script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

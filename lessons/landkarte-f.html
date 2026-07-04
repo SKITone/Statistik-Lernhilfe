@@ -48,13 +48,12 @@
   .rel{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .4rem;border-radius:6px;margin-left:.3rem}
   .rel.gelb{background:rgba(255,209,102,.15);color:var(--gold)}
 </style>
+<link rel="stylesheet" href="../reference/_shell.css">
 </head>
 <body>
-<main>
-  <div class="chip"><a href="../reference/dashboard.html">&#8617; Werk</a><span>Block F &middot; Übersicht</span></div>
-  <div class="kicker">Modul Statistik &middot; Block F &middot; Übersicht (Ebene 1)</div>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
   <h1>Parameterschätzung <span class="rel gelb">&#x1F7E1; Relevanz</span></h1>
-  <div class="here">&#128205; <b>Du bist hier:</b> Daten-Detektei &rsaquo; <b>Station 6 &middot; &bdquo;Vom Sample aufs Ganze schließen&ldquo;</b> &rsaquo; <b style="color:#e8ebf5">Block F &mdash; Überblick</b></div>
 
   <div class="card">
     <h2><span class="tag">Worum geht's</span> Der Block in 2 Sätzen</h2>
@@ -73,6 +72,8 @@
       <a class="atom" href="0024-f1-punktschaetzung.html"><span class="id">F1</span><div class="d">Punktschätzung &amp; Schätzer-Eigenschaften <span class="s">&mdash; Was macht einen guten Schätzer aus? Erwartungstreu, konsistent, effizient; korrigierte Varianz s*&sup2; mit 1/(n&minus;1)</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0025-f2-ki-mittelwert.html"><span class="id">F2 <span class="star">&#9733;</span></span><div class="d">KI für &mu; &mdash; &sigma; bekannt: z-Quantil; &sigma; unbekannt: t-Quantil; Breite des KI verstehen <span class="s">&mdash; Klausurkern</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
       <a class="atom" href="0026-f3-ki-varianz.html"><span class="id">F3 <span class="star">&#9733;</span></span><div class="d">KI für &sigma;<sup>2</sup> &mdash; &chi;<sup>2</sup>-Verteilung, asymmetrisches Intervall; Probeklausur Aufgabe 8b <span class="s">&mdash; Klausurkern</span> <span class="go">&middot; öffnen &rarr;</span></div></a>
+      <a class="atom boss-atom" href="../reference/boss-f.html" style="border-color:#5a3340;background:rgba(255,107,107,.08)"><span class="id" style="color:#ff9d9d">🔧</span><div class="d" style="color:#ff9d9d">Abnahme F — Prüfungssimulation <span class="go" style="color:#ff9d9d">· zur Abnahme →</span></div></a>
+      <a class="atom" href="../reference/transfer-drill-f.html" style="border-color:#3a4a82;background:rgba(196,163,255,.08)"><span class="id" style="color:var(--violet)">🎯</span><div class="d" style="color:var(--violet)">Transfer-Drill F — Klausuraufgaben laut üben <span class="go" style="color:var(--violet)">· zum Drill →</span></div></a>
     </div>
   </div>
 
@@ -97,14 +98,13 @@
       <p><span class="aha">Aha:</span> Die t-Verteilung entsteht, wenn man <em>den Mittelwert</em> mit der geschätzten Standardabweichung normiert: (&#x0058;&#x0305;&minus;&mu;)/(s*/&#x221A;n) &sim; t<sub>n&minus;1</sub>. Für die <em>Varianz selbst</em> gilt dagegen (n&minus;1)s*&sup2;/&sigma;&sup2; &sim; &chi;<sup>2</sup><sub>n&minus;1</sub> &mdash; das ist die passende Pivotgröße. Deshalb &chi;<sup>2</sup>-Verteilung im KI für &sigma;<sup>2</sup>.</p>
     </div>
   </div>
-
-  <nav class="lknav">
-    <a class="boss" href="../reference/boss-f.html">&#9876; Block-Boss F</a>
-    <a href="../reference/dashboard.html">&#8617; Werk</a>
-  </nav>
 </main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "landkarte", block: "F", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_shell.js"></script>
 <script>
-  function rev(id){document.getElementById(id).classList.add('show');}
+function rev(id){document.getElementById(id).classList.add('show');}
 </script>
 </body>
 </html>

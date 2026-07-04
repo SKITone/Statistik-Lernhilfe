@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0.1 Das Modul als Prozess &middot; Statistik</title>
+<style>
+  :root{--bg:#0f1220;--card:#1a1f35;--ink:#e8ebf5;--muted:#9aa3c0;--accent:#6ea8fe;--good:#37d399;--bad:#ff6b6b;--gold:#ffd166;--violet:#c4a3ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0f1220,#141937);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,sans-serif;padding:2.2rem 1rem 5rem;}
+  main{max-width:860px;margin:0 auto}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+  h1{font-size:2.2rem;margin:.2rem 0 .3rem;line-height:1.12}
+  .here{background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem;margin:.4rem 0 1.2rem;font-size:.82rem;color:#9aa3c0}.here b{color:#6ea8fe}
+  .lead{color:var(--muted);font-size:1.02rem;margin-bottom:1.2rem}.lead b{color:var(--gold)}
+  .card{background:var(--card);border:1px solid #2a3157;border-radius:16px;padding:1.3rem 1.5rem;margin:1.1rem 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .card h2{margin:.1rem 0 .7rem;font-size:1.25rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .tag{font-size:.7rem;padding:.15rem .55rem;border-radius:999px;background:#2a3157;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  ul{margin:.4rem 0 .2rem;padding-left:1.2rem}li{margin:.3rem 0}
+  code{background:#0c0f1d;padding:.1rem .4rem;border-radius:6px;color:#cfe0ff;font-size:.92em}
+  .hero{background:linear-gradient(135deg,#1e2a4a,#241f3f);border:1px solid #3a4a82}
+  .hero .goals{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.9rem 0 .2rem}
+  .goal{background:#10142a;border:1px solid #2a3157;border-radius:10px;padding:.7rem .9rem;font-size:.95rem}.goal b{color:var(--accent)}
+  .axis{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+  .ax{background:#10142a;border:1px solid #34407a;border-radius:12px;padding:.8rem .9rem;text-align:center;font-size:.92rem}
+  .ax b{display:block;color:var(--accent);margin-bottom:.2rem}.ax .q{color:var(--muted);font-size:.84rem}
+  .ax.here-ax{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+  .crisp{display:flex;flex-direction:column;gap:.4rem;margin:.8rem 0}
+  .crow{display:grid;grid-template-columns:200px 1fr;gap:.7rem;align-items:center;background:#10142a;border:1px solid #34407a;border-radius:10px;padding:.5rem .8rem;font-size:.92rem}
+  .crow .ph{color:var(--violet);font-weight:700}
+  .pipe{display:flex;flex-direction:column;gap:.5rem;margin:1rem 0}
+  .stn{display:grid;grid-template-columns:auto 1fr auto;gap:.9rem;align-items:center;background:#10142a;border:1px solid #34407a;border-radius:12px;padding:.7rem .9rem}
+  .num{width:34px;height:34px;border-radius:50%;background:#23284a;border:1px solid #4a5694;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent)}
+  .stn .body b{font-size:1rem}.stn .body .dom{color:var(--muted);font-size:.86rem}
+  .stn .body .aufg{color:var(--gold);font-size:.8rem;margin-top:.15rem}
+  .blk{font-size:.74rem;font-weight:800;padding:.2rem .6rem;border-radius:8px;white-space:nowrap;background:#23284a;color:#9fc1ff}
+  .blk.star{background:#3a2330;color:#ffb3c8}
+  .conn{text-align:center;color:#4a5694;font-size:1.1rem;margin:-.35rem 0}
+  .phase-sep{text-align:center;margin:.4rem 0;padding:.35rem .7rem;border-radius:8px;background:rgba(196,163,255,.1);border:1px solid #4a3f86;color:var(--violet);font-size:.82rem;font-weight:700;letter-spacing:.06em}
+  .map-note{color:var(--muted);font-size:.9rem;margin-top:.6rem}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1rem 0}
+  .fstep{background:#120f24;border:1px solid #4a3f86;border-radius:10px;padding:.7rem .6rem;text-align:center;font-size:.86rem}.fstep b{color:var(--violet);display:block;margin-bottom:.2rem}
+  .predict{background:#161b30;border:1px solid #4a3f86;border-left:4px solid var(--violet)}.predict .ask{font-weight:700;color:var(--violet)}
+  .pbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0 .3rem}
+  .pbtn{flex:1;min-width:120px;padding:.7rem .9rem;border-radius:10px;border:1px solid #4a3f86;background:#120f24;color:var(--ink);cursor:pointer;font:inherit;font-weight:600;transition:.15s}.pbtn:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .reveal{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:10px;display:none;background:rgba(110,168,254,.1);border:1px solid #3a4a82}.reveal.show{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .aha{color:var(--gold);font-weight:700}
+  .stn-link{text-decoration:none;color:inherit}
+  .stn-link:hover .stn{border-color:var(--accent)}
+  @media(max-width:620px){.axis,.flow,.hero .goals{grid-template-columns:1fr}.crow{grid-template-columns:1fr}}
+  .aibar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1.4rem 0 .2rem}
+  .copyai{font:inherit;font-weight:600;cursor:pointer;background:#10142a;color:var(--accent);border:1px solid #34407a;border-radius:10px;padding:.5rem .9rem}
+  .copyai:hover{border-color:var(--accent)}
+  .aihint{color:var(--muted);font-size:.82rem}
+</style>
+<link rel="stylesheet" href="../reference/_shell.css">
+</head>
+<body>
+<div id="lp-shell-header"></div>
+<main id="lp-content">
+  <div class="kicker">Modul Statistik &middot; Block 0 &middot; Atom 0.1</div>
+  <h1>Die Daten-Detektei</h1>
+  <div class="here">&#128205; <b>Du bist hier:</b> Block 0 &middot; Ueberblick &rsaquo; <b style="color:#e8ebf5">0.1 Das Modul als Prozess</b></div>
+  <p class="lead">Bevor wir in einzelne Verfahren tauchen, hier das <b>grosse Ganze</b>. Ein unbekannter Datensatz landet auf dem Tisch. Die Daten-Detektei klaert ihn Station fuer Station auf &mdash; vom ersten Sichten der Spuren bis zum belastbaren Urteil. Acht Bloecke, ein Erkenntnisweg &mdash; und der rote Faden fuer jede Klausuraufgabe.</p>
+
+  <div class="card hero">
+    <h2>Der Auftrag</h2>
+    <p>Du bist Analystin in der <b>Daten-Detektei</b>. Ein frischer, anonymer Datensatz liegt vor: kein Kontext, nur Zahlen. Die Aufgabe: Schritt fuer Schritt herausfinden, was in den Daten steckt &mdash; und am Ende ein belastbares, pruefbares Urteil faellen.</p>
+    <div class="goals">
+      <div class="goal"><b>Deskriptiv (A&ndash;E)</b><br>Den Datensatz kennenlernen: beschreiben, Muster finden, Zusammenhaenge aufdecken, Zufallsprozesse verstehen.</div>
+      <div class="goal"><b>Induktiv (F&ndash;H)</b><br>Vom Datensatz auf die Grundgesamtheit schliessen: schaetzen, testen, Regression absichern.</div>
+    </div>
+    <p class="map-note">Die Trennlinie zwischen deskriptiv und induktiv ist <b>die wichtigste Weggabelung in der Statistik</b> &mdash; und in der Klausur.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Modul als Prozess</span> Wo stehen wir im Daten-Analyse-Bogen?</h2>
+    <p>Datenanalyse laeuft auf zwei Ebenen &mdash; zuerst beschreiben, dann schliessen. Dieses Modul deckt <b>beide</b> ab, mit einer klaren Grenze zwischen ihnen.</p>
+    <div class="axis">
+      <div class="ax here-ax"><b>Deskriptiv</b> <span class="q">&bdquo;Was zeigen die Daten?&ldquo; &mdash; Bloecke A bis E: beschreiben, verknuepfen, modellieren, Zeit, Zufall <b>(Schwerpunkt der Klausur!)</b></span></div>
+      <div class="ax here-ax" style="border-color:var(--violet);box-shadow:0 0 0 1px var(--violet) inset"><b>Induktiv</b> <span class="q">&bdquo;Was gilt fuer die Grundgesamtheit?&ldquo; &mdash; Bloecke F bis H: schaetzen, testen, Regression pruefen</span></div>
+    </div>
+    <p class="map-note">Beide Haelften sind in der Klausur vertreten. Das Fundament (A&ndash;E) traegt mehr als die Haelfte der Punkte.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Die Landkarte</span> 8 Stationen &mdash; der Erkenntnisweg A&rarr;H</h2>
+    <p>So klaert die Daten-Detektei einen unbekannten Datensatz auf. Jede Station = ein Block. Klicke auf eine Station, um direkt zur zugehoerigen Uebersicht zu springen.</p>
+
+    <div class="phase-sep">&mdash; DESKRIPTIVE STATISTIK (BLOECKE A&ndash;E) &mdash;</div>
+
+    <div class="pipe">
+      <a class="stn-link" href="landkarte-a.html">
+        <div class="stn"><div class="num">A</div><div class="body"><b>Den Fall sichten &mdash; einzelne Spuren beschreiben</b><div class="dom">Haeufigkeiten, Lagemasse, Streuung, Quantile, Histogramm: jedes Merkmal fuer sich verstehen.</div><div class="aufg">Klausur: Aufg. 1+2 &mdash; 43 Punkte</div></div><div class="blk star">Block A</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-b.html">
+        <div class="stn"><div class="num">B</div><div class="body"><b>Spuren verknuepfen &mdash; haengen zwei Merkmale zusammen?</b><div class="dom">Kontingenztabellen, $\chi^2$, Kovarianz, Bravais-Pearson-Korrelation $r$.</div><div class="aufg">Klausur: Aufg. 3 &mdash; 18 Punkte</div></div><div class="blk star">Block B</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-c.html">
+        <div class="stn"><div class="num">C</div><div class="body"><b>Ein Muster modellieren &mdash; Geraden durch die Daten</b><div class="dom">KQ-Methode, Regressionsgerade $\hat{y}=a+bx$, Bestimmtheitsmass $R^2=r^2$.</div><div class="aufg">Klausur: Aufg. 4 &mdash; 18 Punkte</div></div><div class="blk star">Block C</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-d.html">
+        <div class="stn"><div class="num">D</div><div class="body"><b>Ueber die Zeit ermitteln &mdash; Indizes &amp; Trends</b><div class="dom">Laspeyres- und Paasche-Preisindex, gleitende Durchschnitte, exponentielle Glaettung.</div><div class="aufg">Klausur: Aufg. 5+6 &mdash; 14 Punkte</div></div><div class="blk">Block D</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-e.html">
+        <div class="stn"><div class="num">E</div><div class="body"><b>Den Zufall verstehen &mdash; Wahrscheinlichkeit &amp; Verteilungen</b><div class="dom">Diskrete/stetige Zufallsvariablen, Binomial- und Normalverteilung, $z$-Standardisierung.</div><div class="aufg">Klausur: Aufg. 7 &mdash; 7 Punkte</div></div><div class="blk star">Block E</div></div>
+      </a>
+    </div>
+
+    <div class="phase-sep">&mdash; INDUKTIVE STATISTIK (BLOECKE F&ndash;H) &mdash;</div>
+
+    <div class="pipe">
+      <a class="stn-link" href="landkarte-f.html">
+        <div class="stn"><div class="num">F</div><div class="body"><b>Vom Sample aufs Ganze schliessen &mdash; schaetzen</b><div class="dom">Punktschaetzer, Konfidenzintervall fuer $\mu$ und fuer $\sigma^2$.</div><div class="aufg">Klausur: Aufg. 8b &mdash; 4 Punkte</div></div><div class="blk">Block F</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-g.html">
+        <div class="stn"><div class="num">G</div><div class="body"><b>Das Urteil faellen &mdash; Hypothesen testen</b><div class="dom">$H_0$/$H_1$, Fehler 1./2. Art, $p$-Wert; Binomial-, Gauss-, $t$-Test; $\chi^2$-Unabhaengigkeitstest.</div><div class="aufg">Klausur: Aufg. 8a+8c &mdash; 16 Punkte</div></div><div class="blk star">Block G</div></div>
+      </a>
+      <div class="conn">&#9660;</div>
+      <a class="stn-link" href="landkarte-h.html">
+        <div class="stn"><div class="num">H</div><div class="body"><b>Das Modell absichern &mdash; Regression induktiv testen &amp; prognostizieren</b><div class="dom">Standardfehler der KQ-Schaetzer, Signifikanztest $\beta_1=0$, Konfidenz- vs. Prognoseintervall.</div><div class="aufg">Vertiefung &mdash; verbindet C mit F/G</div></div><div class="blk">Block H</div></div>
+      </a>
+    </div>
+
+    <p class="map-note">Bloecke mit rotem Stern sind <b>Klausur-Schwerpunkte</b>. Station A ist das Fundament &mdash; ohne sichere Lagemasse und Streuung geht in C, F und G nichts.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">Klausurpunkte</span> 8 Aufgaben &mdash; 120 Punkte</h2>
+    <p>So verteilen sich die Klausurpunkte auf die Bloecke &mdash; nur zur Einordnung, keine neuen Inhalte:</p>
+    <div class="crisp">
+      <div class="crow"><span class="ph">Block A (43 Pkt.)</span><span>Univariate Daten I+II &mdash; Lagemasse, Streuung, klassierte Daten, Streuungszerlegung.</span></div>
+      <div class="crow"><span class="ph">Block B (18 Pkt.)</span><span>Bivariate Daten &mdash; Kontingenztabelle, Abhaengigkeitsmass, Kovarianz/Korrelation.</span></div>
+      <div class="crow"><span class="ph">Block C (18 Pkt.)</span><span>Lineares Regressionsmodell &mdash; KQ-Gerade, Bestimmtheitsmass $R^2$.</span></div>
+      <div class="crow"><span class="ph">Block D (14 Pkt.)</span><span>Preisindizes (Laspeyres/Paasche) und Zeitreihen (gleitende Durchschnitte, Glaettung).</span></div>
+      <div class="crow"><span class="ph">Block E (7 Pkt.)</span><span>Normalverteilung &mdash; Standardisierung, Verteilungstabelle.</span></div>
+      <div class="crow"><span class="ph">Block F (4 Pkt.)</span><span>Konfidenzintervall fuer $\sigma^2$.</span></div>
+      <div class="crow"><span class="ph">Block G (16 Pkt.)</span><span>$t$-Test fuer $\mu$ und $p$-Wert-Bestimmung.</span></div>
+      <div class="crow"><span class="ph">Block H (Vertiefung)</span><span>Kein direkter Klausurpunkt &mdash; verbindet deskriptive Regression (C) mit induktiven Tests (G).</span></div>
+    </div>
+  </div>
+
+  <div class="card predict">
+    <h2><span class="tag" style="background:#3a2a57;color:#d6b3ff">Tipp ab</span></h2>
+    <p class="ask">Ohne schon etwas gelernt zu haben &mdash; was glaubst du: Warum steht Block E (Zufall) in der Kette <u>zwischen</u> den deskriptiven Bloecken A&ndash;D und den induktiven Bloecken F&ndash;H, statt einfach am Anfang oder am Ende?</p>
+    <div class="pbtns">
+      <button class="pbtn" onclick="rev('r1')">Weil Wahrscheinlichkeit chronologisch zuerst drankommt</button>
+      <button class="pbtn" onclick="rev('r1')">Weil E das Werkzeug liefert, mit dem man von der Stichprobe auf die Grundgesamtheit schliesst</button>
+    </div>
+    <div class="reveal" id="r1">
+      <p><span class="aha">Aha:</span> <b>E ist die Bruecke.</b> Solange du nur beschreibst (A&ndash;D), brauchst du keine Wahrscheinlichkeit &mdash; du rechnest einfach mit den vorliegenden Zahlen. Sobald du aber sagen willst, was fuer die <i>Grundgesamtheit</i> gilt (F&ndash;H), musst du modellieren, wie Stichproben durch Zufall schwanken &mdash; genau das liefert Block E (Verteilungen, Normalverteilung, $z$-Standardisierung).</p>
+      <p>Ohne E kein F, G oder H &mdash; deshalb liegt E genau in der Mitte der Kette.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">So lernst du hier</span> Die Schleife an jeder Station</h2>
+    <div class="flow">
+      <div class="fstep"><b>&#9312; Problem</b>Ein echtes Klausurproblem taucht auf (Beispiel zuerst)</div>
+      <div class="fstep"><b>&#9313; Tipp ab</b>Du rechnest oder raetst (lila Kasten)</div>
+      <div class="fstep"><b>&#9314; Aha</b>Musterloesung mit allen Zwischenschritten aufgedeckt</div>
+      <div class="fstep"><b>&#9315; Rechnen</b>Eigene Aufgabe &mdash; Schritt-fuer-Schritt-Loesung eingeklappt</div>
+    </div>
+    <p class="map-note">Jede Lektion hat ein <b>durchgerechnetes Musterbeispiel</b> und eine <b>eigene Klausuraufgabe</b> mit aufklappbarer Loesung. Formeln sind immer vollstaendig gesetzt &mdash; kein Abkuerzen. Neue Fachbegriffe stehen in Aufklappboxen.</p>
+  </div>
+
+  <div id="done" class="done"></div>
+  <div class="aibar">
+    <button id="copyai" class="copyai">&#128203; Fuer KI kopieren</button>
+    <span class="aihint">Optional: kopiert einen Coach-Prompt + diese Lektion.</span>
+  </div>
+</main>
+<div id="lp-shell-footer"></div>
+<script>window.LP_PAGE = { type: "lektion", block: "0", atom: "0.1", base: "../" };</script>
+<script src="../reference/_manifest.js"></script>
+<script src="../reference/_game.js"></script>
+<script src="../reference/_shell.js"></script>
+<script>
+function rev(id){document.getElementById(id).classList.add('show');}
+const BLOCK='0', ATOM='0.1';
+document.getElementById('copyai').onclick = () => Game.copyForAI('lesson', {block:BLOCK, atom:ATOM});
+</script>
+<link rel="stylesheet" href="../reference/vendor/katex/katex.min.css">
+<script defer src="../reference/vendor/katex/katex.min.js"></script>
+<script defer src="../reference/vendor/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+</body>
+</html>

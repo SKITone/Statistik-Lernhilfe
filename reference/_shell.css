@@ -1,0 +1,106 @@
+/* _shell.css — nur .lp-* Klassen + eigene Platzhalter. Kollidiert nicht mit Modul-/KaTeX-CSS.
+   Lern-Pipeline v3 — Hub-Seite (Hero + Erklaerung + Karte + Werkzeuge), Inbetriebnahme-Badges. */
+/* Content-Breite = main{max-width} der Lektions-/Landkarten-Templates (820px).
+   Shell-Elemente (Banner, Fortschritt, Buttons, Nav, Hub) zentriert deckungsgleich. */
+:root { --lp-content-width: 820px; }
+#lp-shell-header, #lp-shell-footer { font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  max-width: var(--lp-content-width); margin-left: auto; margin-right: auto; }
+
+/* ── Banner (alle Seiten ausser Hub) ───────────────────────────────────────── */
+.lp-banner { padding: .8rem 1rem; border-radius: 12px; background: linear-gradient(160deg,#141937,#0f1220);
+  border: 1px solid #2a3157; margin-bottom: .6rem; border-left: 4px solid var(--lp-accent,#6ea8fe); }
+.lp-banner-title { font-weight: 800; color: #e8ebf5; }
+.lp-banner-sub { color: #9aa3c0; font-size: .9rem; }
+.lp-flow { margin-top: .5rem; display: flex; align-items: center; flex-wrap: wrap; gap: .15rem; }
+.lp-chip { display: inline-flex; width: 1.9em; height: 1.9em; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid #34407a; color: #e8ebf5; text-decoration: none; font-weight: 700; cursor: pointer; }
+.lp-chip-done { background: rgba(55,211,153,.18); border-color: #37d399; }
+.lp-arrow { color: #55608f; }
+
+/* ── Fortschrittsbalken ────────────────────────────────────────────────────── */
+.lp-progress { position: relative; height: 1.4rem; background: #10142a; border: 1px solid #2a3157;
+  border-radius: 999px; overflow: hidden; margin-bottom: .8rem; }
+.lp-progress-fill { height: 100%; background: linear-gradient(90deg,#6ea8fe,#37d399); }
+.lp-progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; color: #e8ebf5; }
+
+/* ── Hub-Hero ──────────────────────────────────────────────────────────────── */
+.lp-hero { text-align: center; max-width: 720px; margin: 0 auto 1.4rem; padding: 1.4rem 1rem .4rem; }
+.lp-kicker { color: var(--lp-accent,#6ea8fe); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; }
+.lp-hero-title { font-size: 2.4rem; line-height: 1.1; margin: .3rem 0 .3rem; color: #e8ebf5; font-weight: 800; }
+.lp-hero-sub { color: #9aa3c0; font-size: 1.05rem; margin: 0 0 1.4rem; }
+.lp-flow-hero { justify-content: center; margin-top: 1.2rem; }
+
+/* ── Grosser gruener CTA + grosse Aktions-Buttons ──────────────────────────── */
+.lp-cta, .lp-btn-big { display: inline-block; text-decoration: none; font: inherit; font-weight: 800;
+  cursor: pointer; border: none; border-radius: 14px; padding: 1rem 2rem; font-size: 1.12rem;
+  background: linear-gradient(135deg,#37d399,#2bb583); color: #08231a;
+  box-shadow: 0 8px 22px rgba(55,211,153,.25); transition: transform .15s, box-shadow .15s; text-align: center; }
+.lp-cta:hover, .lp-btn-big:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(55,211,153,.35); }
+
+/* Primaere Aktionsleiste (verstanden + naechste) — gross & nebeneinander */
+.lp-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.4rem 0 .6rem; }
+.lp-actions .lp-btn-big { flex: 1; min-width: 200px; }
+/* 'verstanden'-Ausgangszustand: neutral-gruener Outline, gefuellt erst nach Klick */
+.lp-verstanden { background: #10142a; color: #37d399; border: 2px solid #37d399; box-shadow: none; }
+.lp-verstanden:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(55,211,153,.22); }
+.lp-verstanden.lp-done { background: linear-gradient(135deg,#37d399,#2bb583); color: #08231a; border-color: #37d399; }
+/* 'Naechste' Richtung Abnahme: warmer Ton */
+.lp-next-boss { background: linear-gradient(135deg,#ffd166,#f0b429); color: #2a1f05; box-shadow: 0 8px 22px rgba(255,209,102,.25); }
+.lp-next-boss:hover { box-shadow: 0 12px 28px rgba(255,209,102,.35); }
+
+/* ── Hub: "So funktioniert dieses Lernpaket" ───────────────────────────────── */
+.lp-h2 { font-size: 1rem; color: var(--lp-accent,#6ea8fe); margin: .2rem 0 .7rem;
+  text-transform: uppercase; letter-spacing: .05em; }
+.lp-howto { max-width: 720px; margin: 0 auto 1.6rem; background: #1a1f35; border: 1px solid #2a3157;
+  border-radius: 14px; padding: 1rem 1.3rem; }
+.lp-howto-intro { color: #e8ebf5; background: #10142a; border: 1px solid #34407a; border-left: 4px solid var(--lp-accent,#6ea8fe);
+  border-radius: 10px; padding: .6rem .9rem; margin: 0 0 .8rem; font-size: .95rem; }
+.lp-howto-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: .6rem; }
+.lp-how { background: #10142a; border: 1px solid #2a3157; border-radius: 10px; padding: .7rem .85rem; }
+.lp-how-ic { font-size: 1.25rem; display: block; }
+.lp-how-t { font-weight: 700; color: #e8ebf5; display: block; margin: .25rem 0 .15rem; }
+.lp-how-d { color: #9aa3c0; font-size: .86rem; display: block; }
+
+/* ── Werkzeug-Tiles (Grid) ─────────────────────────────────────────────────── */
+.lp-tiles { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: .8rem;
+  max-width: 720px; margin: 0 auto 1.6rem; }
+.lp-tile { background: #1a1f35; border: 1px solid #2a3157; border-radius: 14px; padding: 1rem 1.1rem;
+  text-decoration: none; color: #e8ebf5; transition: transform .15s, border-color .15s; display: block; }
+.lp-tile:hover { border-color: var(--lp-accent,#6ea8fe); transform: translateY(-2px); }
+.lp-tile-ic { font-size: 1.6rem; display: block; }
+.lp-tile-t { font-weight: 700; margin: .3rem 0 .1rem; display: block; }
+.lp-tile-d { color: #9aa3c0; font-size: .85rem; display: block; }
+
+/* ── Die Karte (Hub) — Baugruppen mit Status-Badges ────────────────────────── */
+.lp-stations { max-width: 720px; margin: 0 auto 1.6rem; background: #1a1f35; border: 1px solid #2a3157;
+  border-radius: 14px; padding: 1rem 1.3rem; }
+.lp-stations-sub { color: #9aa3c0; font-size: .88rem; margin: -.3rem 0 .6rem; }
+.lp-station { display: flex; align-items: center; gap: .8rem; padding: .6rem .2rem; text-decoration: none;
+  color: #e8ebf5; border-bottom: 1px solid #232a49; }
+.lp-station:last-child { border-bottom: none; }
+.lp-station:hover .lp-station-title { color: var(--lp-accent,#6ea8fe); }
+.lp-station-id { color: var(--lp-accent,#6ea8fe); font-weight: 800; min-width: 1.6em; }
+.lp-station-body { flex: 1; display: flex; flex-direction: column; }
+.lp-station-title { font-weight: 600; }
+.lp-station-desc { color: #9aa3c0; font-size: .84rem; }
+.lp-station-right { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; }
+.lp-station-prog { color: #9aa3c0; font-size: .85rem; white-space: nowrap; }
+.lp-station-done .lp-station-id { color: #37d399; }
+.lp-badge { font-size: .72rem; font-weight: 700; padding: .12rem .5rem; border-radius: 999px;
+  white-space: nowrap; border: 1px solid #2a3157; }
+.lp-badge-online { color: #37d399; border-color: #2f5e49; background: rgba(55,211,153,.12); }
+.lp-badge-arbeit { color: #ffd166; border-color: #6b5330; background: rgba(255,209,102,.1); }
+.lp-badge-offline { color: #9aa3c0; background: #10142a; }
+
+/* ── Sekundaere Navigation (klein) ─────────────────────────────────────────── */
+.lp-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.lp-nav a { color: #6ea8fe; text-decoration: none; border: 1px solid #34407a; border-radius: 8px; padding: .35rem .7rem; font-size: .9rem; }
+.lp-nav a:hover { border-color: #6ea8fe; }
+.lp-nav-home { margin-left: auto; }
+
+@media (max-width: 600px) {
+  .lp-hero-title { font-size: 1.9rem; }
+  .lp-actions .lp-btn-big { min-width: 100%; }
+  .lp-nav-home { margin-left: 0; }
+}
